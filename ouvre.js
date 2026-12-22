@@ -1,0 +1,564 @@
+// L'ouverture d'un paquet : on le déchire au doigt, il explose, puis chaque carte se retourne.
+import { RANGS, LUEURS, TOTAL, carte, face, fichier, garder, lireCarte, muet, photo } from "./cartes.js";
+import { CALME, FX, SON, vib } from "./fx.js";
+const app = document.getElementById("app"),
+  $ = (s, r = document) => r.querySelector(s),
+  att = (ms) => new Promise((r) => setTimeout(r, ms));
+const s = (n, m) => `${n} ${m}${n > 1 ? "s" : ""}`,
+  CLAIRES = ["", "#fff", "#7dbaff", "#d49bff", "#ffcf4a", "#ff8fab"];
+
+const ARC = ["#ff3d6e", "#ff9a3d", "#ffe14d", "#3ddc84", "#3da5ff", "#b44dff"],
+  COUL = (r) =>
+    r == 5 ? ARC : r == 4 ? ["#ffd24a", "#fff3b8", "#ff9d00"] : r == 3 ? ["#c46bff", "#f0c9ff", "#7a3cf0"] : r == 2 ? ["#4aa3ff", "#c9e4ff"] : ["#ffffff", "#e3d9c6"];
+const RESS = "cubic-bezier(.2,1.6,.35,1)",
+  an = (e, k, d, o = {}) => e.animate(k, { duration: CALME ? 1 : d, fill: "forwards", easing: "ease-out", ...o }).finished.catch(() => {});
+// cartes : ce que la base a tiré. avant : cartes dans l'album juste avant. reste : paquets encore à ouvrir. holo : un booster Holo.
+// Rend true si on veut en ouvrir un autre.
+export async function ouvrir(cartes, { avant = 0, reste = 0, n = 0, holo = false } = {}) {
+  SON.pret();
+  const L = cartes.map((c) => ({ ...lireCarte(c.carte), nouv: c.nouv, don: c.don })).sort((a, b) => a.x.rang - b.x.rang || (a.v > b.v ? 1 : -1)),
+    max = Math.max(...L.map((l) => l.x.rang)),
+    av = avant;
+  const d = document.createElement("div");
+  d.id = "ou";
+  if (holo) d.className = "holo";
+  d.setAttribute("role", "dialog");
+  d.setAttribute("aria-label", "Ouverture du paquet");
+  d.innerHTML = `<div class="ha"></div><div class="ry"><i></i><i></i></div><div class="sc"></div><div class="bl"></div><div class="hb"><button data-mu>${muet() ? "Son coupé" : "Son"}</button><button data-pa>Passer</button></div>`;
+  app.append(d);
+  const sc = $(".sc", d),
+    bl = $(".bl", d),
+    ry = $(".ry", d);
+  let non;
+  const pas = new Promise((_, n) => (non = n));
+  pas.catch(() => {});
+  $("[data-pa]", d).onclick = (e) => {
+    e.stopPropagation();
+    non("passe");
+  };
+  $("[data-mu]", d).onclick = (e) => {
+    e.stopPropagation();
+    garder("em-muet", muet() ? "0" : "1");
+    e.target.textContent = muet() ? "Son coupé" : "Son";
+  };
+  const w = (ms) => Promise.race([att(CALME ? Math.min(ms, 60) : ms), pas]),
+    q = (p) => Promise.race([p, pas]),
+    tap = () =>
+      q(
+        new Promise((r) => {
+          const f = (e) => {
+            if (e.target.closest(".hb")) return;
+            d.removeEventListener("click", f);
+            r(e);
+          };
+          d.addEventListener("click", f);
+        }),
+      );
+  const mid = (e) => {
+      const a = e.getBoundingClientRect(),
+        b = app.getBoundingClientRect();
+      return [a.left - b.left + a.width / 2, a.top - b.top + a.height / 2, a.width, a.height];
+    },
+    lum = (r, n) => {
+      d.style.setProperty("--h", LUEURS[r] == "#a9a196" ? "#fff" : LUEURS[r]);
+      d.classList.toggle("arc", r == 5 && !n);
+    };
+  const flash = (ms = 350, o = 1) => an(bl, [{ opacity: o }, { opacity: 0 }], ms),
+    secoue = (f, ms = 400) =>
+      CALME ||
+      sc.animate(
+        Array.from({ length: 12 }, (_, i) => ({
+          transform:
+            i == 11
+              ? "none"
+              : `translate(${(Math.random() - 0.5) * f * (1 - i / 12) * 2}px,${(Math.random() - 0.5) * f * (1 - i / 12) * 2}px) rotate(${(Math.random() - 0.5) * f * (1 - i / 12) * 0.12}deg)`,
+        })),
+        { duration: ms },
+      );
+  const im = L.map((l) => {
+    const i = new Image();
+    i.src = fichier(l.x);
+    return i.decode().catch(() => {});
+  });
+  try {
+    // 1. le paquet arrive et on le déchire au doigt
+    const f0 = face(n, holo);
+    sc.innerHTML = `<div class="hp"><span class="pq${holo ? " holo" : ""}"><span class="fa2"></span><span class="bas">${f0}</span><span class="fe"></span><span class="bre">${f0}</span><span class="bdr">${f0}</span><span class="po"></span></span></div><p class="di">Glisse pour déchirer</p>`;
+    const p = $(".pq", sc),
+      bre = $(".bre", p),
+      bdr = $(".bdr", p),
+      fe = $(".fe", p),
+      fa = $(".fa2", p);
+    SON.vent();
+    await q(
+      an(
+        p,
+        [
+          { transform: "translateY(-110%) rotate(-14deg)" },
+          { transform: "translateY(4%) scale(1.07,.9)", offset: 0.6 },
+          { transform: "translateY(-2%) scale(.97,1.04)", offset: 0.8 },
+          { transform: "none" },
+        ],
+        560,
+      ),
+    );
+    vib(15);
+    SON.tampon();
+    await q(
+      new Promise((fini) => {
+        let t = 0,
+          x0 = null,
+          bas = null,
+          boug = 0,
+          cran = 1,
+          der = 0,
+          auto = 0;
+        const W = p.offsetWidth;
+        const met = (v) => {
+          v = Math.min(1, v);
+          if (v <= t) return;
+          t = v;
+          bre.style.clipPath = `inset(-5% -5% 87% ${t * 100}%)`;
+          bdr.style.clipPath = `inset(-5% ${100 - t * 100}% 87% -5%)`;
+          bdr.style.transformOrigin = `${t * 100}% 13%`;
+          bdr.style.transform = `rotate(${t * 24}deg) translateY(${-t * 7}px)`;
+          fe.style.width = fa.style.width = t * 100 + "%";
+          fa.style.opacity = t * 0.75;
+          p.style.transform = `rotate(${Math.sin(t * 46) * 1.6}deg) scale(${1 + t * 0.05})`;
+          if (t - der > 0.035) {
+            der = t;
+            const [cx, cy, , h] = mid(p);
+            FX.feu(cx - W / 2 + t * W, cy - h / 2 + h * 0.13, 7, [...COUL(cran), "#fff"], 420, { a: -1.2, e: 1 });
+            SON.dechire(t);
+            vib(7);
+          }
+          for (const [s, r] of [
+            [0.35, 2],
+            [0.6, 3],
+            [0.82, 4],
+          ])
+            if (t > s && cran < r && max >= r) {
+              cran = r;
+              lum(r);
+              $(".ha", d).style.opacity = 0.2 + r * 0.13;
+              SON.cran(r);
+              vib(25);
+              const [cx, cy] = mid(p);
+              FX.anneau(cx, cy, LUEURS[r], 230, 14);
+            }
+          if (t >= 1) fini();
+        };
+        const seul = () => {
+          if (auto) return;
+          auto = 1;
+          const a = performance.now(),
+            t0 = t,
+            f = (n) => {
+              met(t0 + ((n - a) / (CALME ? 1 : 430)) * 1);
+              if (t < 1 && d.isConnected) requestAnimationFrame(f);
+            };
+          requestAnimationFrame(f);
+        };
+        d.onpointerdown = (e) => {
+          if (e.target.closest(".hb")) return;
+          x0 = e.clientX;
+          bas = t;
+          boug = 0;
+          $(".po", p).style.display = "none";
+          try {
+            d.setPointerCapture(e.pointerId);
+          } catch {}
+        };
+        d.onpointermove = (e) => {
+          if (x0 == null || auto) return;
+          const dx = Math.abs(e.clientX - x0);
+          boug = Math.max(boug, dx);
+          if (dx > 5) met(bas + (dx / W) * 1.15);
+        };
+        d.onpointerup = d.onpointercancel = (e) => {
+          if (x0 == null) return;
+          x0 = null;
+          if (boug < 12 || t > 0.45) seul();
+        };
+      }),
+    );
+    d.onpointerdown = d.onpointermove = d.onpointerup = d.onpointercancel = null;
+    $(".di", sc).style.visibility = "hidden";
+    // 2. la bande s'envole, tout tremble, ça explose
+    let [cx, cy, pw, ph] = mid(p);
+    const pc = getComputedStyle(p),
+      pap = [pc.getPropertyValue("--pk"), pc.getPropertyValue("--pk2"), "#fff"];
+    an(bdr, [{ transform: bdr.style.transform }, { transform: `translate(${pw * 0.7}px,-70vh) rotate(260deg)`, opacity: 0.9 }], 650, {
+      easing: "cubic-bezier(.2,.6,.5,1)",
+    });
+    SON.monte(max > 3 ? 0.75 : 0.38);
+    FX.aspire(cx, cy - ph * 0.37, max * 14 + 16, COUL(max), max > 3 ? 0.75 : 0.4);
+    const tr = max > 3 ? 760 : 380;
+    p.animate(
+      Array.from({ length: 18 }, (_, i) => ({
+        transform: `translate(${(i % 2 ? 1 : -1) * (1 + i * 0.45)}px,${i * 0.3}px) scale(${1.05 - i * 0.006},${1.05 - i * 0.009})`,
+      })),
+      { duration: tr, fill: "forwards" },
+    );
+    fa.animate([{ opacity: 0.7 }, { opacity: 1, transform: "scale(1.25,1.5)" }], { duration: tr, fill: "forwards" });
+    vib(Array.from({ length: (tr / 60) | 0 }, () => [18, 42]).flat());
+    await w(tr);
+    if (max == 5) lum(5);
+    SON.boum();
+    vib([60, 30, 90]);
+    flash(420);
+    secoue(10 + max * 4, 480);
+    FX.anneau(cx, cy - ph * 0.3, "#fff", 420, 34);
+    FX.anneau(cx, cy - ph * 0.3, COUL(max)[0], 330, 22, 0.08);
+    FX.conf(cx, cy - ph * 0.33, 46 + max * 9, [...pap, ...COUL(max)], 980, { a: -1.57, e: 1.1 });
+    FX.feu(cx, cy - ph * 0.33, 40 + max * 12, COUL(max), 900, { a: -1.57, e: 1.3 });
+    // les trois cartes jaillissent du paquet
+    const hp = $(".hp", sc);
+    hp.style.position = "absolute";
+    hp.style.zIndex = 4;
+    $(".di", sc).remove();
+    const dk = document.createElement("div");
+    dk.className = "dk";
+    dk.innerHTML = L.map(
+      ({ x, v }, i) =>
+        `<div class="pi" style="z-index:${3 - i}"><div class="au" style="--h:${LUEURS[x.rang]}"></div><div class="til"><div class="fa"><div class="do">Animaux<br>du monde</div>${carte(x, v, 1)}</div></div></div>`,
+    ).join("");
+    sc.append(dk);
+    sc.insertAdjacentHTML("beforeend", '<div class="inf"></div>');
+    const pi = [...dk.children],
+      pose = (i) => `translate(${i * 7}px,${-i * 7}px) rotate(${i * 2.6}deg)`;
+    an(p, [{ transform: "none" }, { transform: "translateY(-4%) scale(1.06,.96)", offset: 0.25 }, { transform: "translateY(130%) rotate(9deg)", opacity: 0.6 }], 620, {
+      easing: "ease-in",
+    });
+    await q(
+      Promise.all(
+        pi.map((e, i) =>
+          an(
+            e,
+            [
+              { transform: "translateY(30%) scale(.5)", opacity: 0 },
+              { transform: `translate(${(i - 1) * 62}%,${-34 - (i == 1) * 12}%) rotate(${(i - 1) * 20}deg) scale(.86)`, opacity: 1, offset: 0.45 },
+              { transform: `translate(${(i - 1) * 66}%,${-37 - (i == 1) * 12}%) rotate(${(i - 1) * 23}deg) scale(.86)`, offset: 0.62 },
+              { transform: pose(i), opacity: 1 },
+            ],
+            880,
+            { delay: i * 70, easing: "cubic-bezier(.3,.9,.3,1)" },
+          ),
+        ),
+      ),
+    );
+    hp.remove();
+    SON.tampon();
+    vib(20);
+    secoue(5, 180);
+    lum(1);
+    $(".ha", d).style.opacity = 0.2;
+    await q(Promise.race([Promise.all(im), att(4000)]));
+    // 3. chaque carte se retourne, avec plus ou moins de suspense
+    for (let i = 0; i < 3; i++) {
+      const { x, v, nouv, don } = L[i],
+        r = x.rang,
+        C = COUL(r),
+        e = pi[i],
+        f = $(".fa", e),
+        au = $(".au", e),
+        inf = $(".inf", sc);
+      inf.innerHTML = `<p>${i ? "" : "Touche la carte"}</p>`;
+      pi.slice(i).forEach((c, j) => j && an(c, [{ transform: pose(j) }], 220));
+      if (r > 2 || v == "b") {
+        lum(r);
+        $(".ha", d).style.opacity = 0.5;
+        au.classList.add("on");
+        SON.cran(r - 1);
+      }
+      const bob = CALME
+        ? null
+        : e.animate([{ transform: "none" }, { transform: "translateY(-9px) rotate(-1.2deg)" }], {
+            duration: r > 2 ? 260 : 900,
+            direction: "alternate",
+            iterations: Infinity,
+            easing: "ease-in-out",
+          });
+      await tap();
+      bob?.cancel();
+      [cx, cy] = mid(dk);
+      SON.pret();
+      if (r > 3) {
+        // légendaire et mythique : battements, gros plans, puis la carte tombe
+        for (let k = 0; k < 2; k++) {
+          SON.coeur();
+          vib([35, 120, 50]);
+          FX.anneau(cx, cy, C[k], 260 + k * 80, 16);
+          await q(
+            an(
+              e,
+              [
+                { transform: "scale(1)" },
+                { transform: "scale(1.09)", offset: 0.2 },
+                { transform: "scale(.97)", offset: 0.45 },
+                { transform: "scale(1.05)", offset: 0.6 },
+                { transform: "scale(.98)" },
+              ],
+              k ? 520 : 640,
+            ),
+          );
+        }
+        SON.monte(0.8);
+        FX.aspire(cx, cy, 80, C, 0.8);
+        an(
+          e,
+          Array.from({ length: 22 }, (_, n) => ({ transform: `translate(${(n % 2 ? 1 : -1) * n * 0.4}px,${((n % 3) - 1) * n * 0.25}px) scale(${0.98 - n * 0.008})` })),
+          800,
+        );
+        vib([20, 30, 20, 30, 30, 25, 40, 20, 50, 15, 60]);
+        await w(790);
+        e.style.visibility = "hidden";
+        pi.slice(i + 1).forEach((c) => (c.style.visibility = "hidden"));
+        flash(200);
+        if (!CALME) {
+          const cu = document.createElement("div");
+          cu.className = "cut";
+          d.append(cu);
+          const g = [
+            ["50% 34%", 2.5, 2.1],
+            ["38% 48%", 2, 1.7],
+            ["52% 42%", 1.5, 1.1],
+          ];
+          for (const [o, a, b] of r == 5 ? g : g.slice(1)) {
+            cu.innerHTML = `<i style="${photo(x, v, 1)}"></i>`;
+            SON.boum();
+            vib(30);
+            const t = $("i", cu);
+            t.style.transformOrigin = "50% 50%";
+            const [ox, oy] = o.split(" ").map(parseFloat);
+            t.animate(
+              [
+                { transform: `translate(-50%,-50%) scale(${a}) translate(${50 - ox}%,${50 - oy}%)` },
+                { transform: `translate(-50%,-50%) scale(${b}) translate(${(50 - ox) * 0.8}%,${(50 - oy) * 0.8}%)` },
+              ],
+              { duration: r == 5 ? 430 : 400, fill: "forwards", easing: "cubic-bezier(.1,.8,.3,1)" },
+            );
+            flash(140, 0.8);
+            await w(r == 5 ? 400 : 370);
+          }
+          cu.remove();
+        }
+        e.style.visibility = "";
+        f.style.transform = "rotateY(180deg)";
+        ry.style.opacity = 1;
+        $(".ha", d).style.opacity = 0.75;
+        au.classList.remove("on");
+        SON.vent();
+        await q(
+          an(
+            e,
+            [
+              { transform: "scale(3.4) rotate(-16deg)", opacity: 0 },
+              { transform: "scale(.9) rotate(2deg)", opacity: 1, offset: 0.55 },
+              { transform: "scale(1.05)", offset: 0.78 },
+              { transform: "none", opacity: 1 },
+            ],
+            520,
+            { easing: "cubic-bezier(.4,0,.6,1)" },
+          ).constructor
+            ? new Promise((k) => setTimeout(k, CALME ? 1 : 285))
+            : 0,
+        );
+        SON.boum();
+        SON.gain(r);
+        flash(500);
+        secoue(r == 5 ? 34 : 26, 620);
+        vib([120, 40, 60, 40, 200]);
+        [0, 0.1, 0.22].forEach((t, n) => FX.anneau(cx, cy, C[n % C.length], 460 - n * 60, 40 - n * 8, t));
+        FX.feu(cx, cy, 130, C, 1200);
+        FX.conf(0, app.clientHeight, 70, [...C, "#fff"], 1500, { a: -1.1, e: 0.35, d: 0.4 });
+        FX.conf(app.clientWidth, app.clientHeight, 70, [...C, "#fff"], 1500, { a: -2.04, e: 0.35, d: 0.4 });
+        if (r == 5) setTimeout(() => d.isConnected && FX.pluie(110, C), 500);
+        await w(330);
+      } else {
+        const ch = [0, 60, 170, 480][r] + (v == "b" ? 160 : 0);
+        if (ch > 100) {
+          SON.monte(ch / 1000);
+          FX.aspire(cx, cy, r * 16, C, ch / 1000);
+          an(
+            e,
+            Array.from({ length: 12 }, (_, n) => ({ transform: `translate(${(n % 2 ? 1 : -1) * n * 0.35 * (r - 1)}px,0) scale(${1 - n * 0.008})` })),
+            ch,
+          );
+          vib(12);
+        } else an(e, [{ transform: "scale(.94)" }], 60);
+        await w(ch);
+        SON.vent();
+        const T = r == 3 ? 540 : 180,
+          D = r == 3 ? 620 : r == 2 ? 430 : 340;
+        f.style.transform = "rotateY(180deg)";
+        an(f, [{ transform: "rotateY(0)" }, { transform: `rotateY(${T + 14}deg)`, offset: 0.75 }, { transform: `rotateY(${T}deg)` }], D, {
+          easing: "cubic-bezier(.4,.1,.3,1)",
+        });
+        an(
+          e,
+          [{ transform: "scale(.95)" }, { transform: "translateY(-24px) scale(1.16)", offset: 0.5 }, { transform: "scale(.97)", offset: 0.82 }, { transform: "none" }],
+          D + 90,
+        );
+        await w(D * (r == 3 ? 0.72 : 0.55));
+        au.classList.remove("on");
+        SON.pop();
+        SON.gain(r);
+        vib(r == 3 ? [50, 30, 70] : r == 2 ? 30 : 12);
+        if (r > 1) {
+          FX.anneau(cx, cy, C[0], r == 3 ? 380 : 270, r * 8);
+          if (r == 3) {
+            FX.anneau(cx, cy, "#fff", 300, 12, 0.1);
+            secoue(13, 380);
+            flash(260, 0.55);
+            ry.style.opacity = 0.6;
+            FX.conf(cx, cy, 46, [...C, "#fff"], 820);
+          }
+        }
+        FX.feu(cx, cy, [0, 16, 44, 90][r] + (v == "b" ? 40 : 0), v == "b" ? [...ARC, "#fff"] : C, 350 + r * 190);
+        await w(D * 0.4);
+      }
+      if (v == "b") {
+        FX.feu(cx, cy, 50, [...ARC, "#fff"], 700);
+        SON.cran(5);
+      }
+      // la carte suit le doigt
+      const til = $(".til", e);
+      $(".ct", e).insertAdjacentHTML("beforeend", '<span class="rf"></span>');
+      d.onpointermove = (m) => {
+        const b = dk.getBoundingClientRect(),
+          a = Math.max(-0.7, Math.min(0.7, (m.clientX - b.left) / b.width - 0.5)),
+          c = Math.max(-0.7, Math.min(0.7, (m.clientY - b.top) / b.height - 0.5));
+        til.style.setProperty("--ry", a * 30 + "deg");
+        til.style.setProperty("--rx", -c * 24 + "deg");
+        til.style.setProperty("--gx", 50 + a * 90 + "%");
+        til.style.setProperty("--gy", 50 + c * 90 + "%");
+      };
+      const mot = RANGS[r] + (v == "b" ? " ✦" : "");
+      inf.innerHTML = `<b style="color:${CLAIRES[r]}">${[...mot].map((c) => `<span>${c == " " ? "&nbsp;" : c}</span>`).join("")}</b><p>${x.fait}</p>`;
+      [...inf.querySelectorAll("b span")].forEach((s, n) =>
+        s.animate(
+          [
+            { transform: "translateY(26px) scale(.2)", opacity: 0 },
+            { transform: "none", opacity: 1 },
+          ],
+          { duration: CALME ? 1 : 360, delay: n * 28, fill: "backwards", easing: RESS },
+        ),
+      );
+      const tp = document.createElement("span");
+      tp.className = "tp" + (nouv ? "" : " g");
+      tp.textContent = nouv ? "Nouvelle !" : `+${s(don, "croquette")}`;
+      e.append(tp);
+      SON.tampon();
+      vib(22);
+      an(
+        tp,
+        [
+          { transform: "scale(3.2) rotate(26deg)", opacity: 0 },
+          { transform: "scale(.88) rotate(7deg)", opacity: 1, offset: 0.6 },
+          { transform: "rotate(9deg)", opacity: 1 },
+        ],
+        280,
+      );
+      if (don) FX.vole(cx, cy, [cx + dk.offsetWidth * 0.42, cy - dk.offsetHeight * 0.5], Math.min(14, 4 + don), "#ffc56b");
+      await w(r > 3 ? 700 : 200);
+      await tap();
+      d.onpointermove = null;
+      ry.style.opacity = 0;
+      $(".ha", d).style.opacity = 0.2;
+      d.classList.remove("arc");
+      pi.slice(i + 1).forEach((c) => (c.style.visibility = ""));
+      SON.vent();
+      an(e, [{ transform: "none" }, { transform: "translate(-135%,-22%) rotate(-24deg) scale(.8)", opacity: 0.9 }], 260, { easing: "ease-in" }).then(
+        () => (e.style.visibility = "hidden"),
+      );
+      lum(1);
+      await w(120);
+    }
+  } catch (z) {
+    if (z != "passe") console.error(z);
+  }
+  // 4. le bilan
+  d.onpointerdown = d.onpointermove = d.onpointerup = null;
+  FX.vide();
+  ry.style.opacity = 0;
+  d.classList.remove("arc");
+  d.style.setProperty("--h", LUEURS[max]);
+  $("[data-pa]", d).remove();
+  $(".cut", d)?.remove();
+  const nv = L.filter((l) => l.nouv).length;
+  sc.innerHTML = `<div class="fin"><h1>${nv ? s(nv, "nouvelle") + (nv > 1 ? " cartes !" : " carte !") : "Que des doublons"}</h1><div class="gr">${L.map(({ x, v }) => carte(x, v)).join("")}</div><div class="ba"><i style="width:${(av / TOTAL) * 100}%"></i></div><p class="cpt"><span class="n">${av}</span> cartes sur ${TOTAL}</p>${reste ? `<button class="bt" data-enc>Encore un paquet<small>il t’en reste ${reste}</small></button>` : ""}<button class="bt cl">Ranger dans l’album</button></div>`;
+  [...sc.querySelectorAll(".gr .ct")].forEach((c, i) => {
+    c.animate(
+      [{ transform: `translateY(70vh) rotate(${(i - 1) * 40}deg) scale(1.3)` }, { transform: "translateY(-7%) scale(1.05)", offset: 0.7 }, { transform: "none" }],
+      { duration: CALME ? 1 : 520, delay: i * 110, fill: "backwards", easing: "cubic-bezier(.2,.8,.3,1)" },
+    );
+    if (!CALME)
+      setTimeout(
+        () => {
+          if (!c.isConnected) return;
+          SON.tampon();
+          vib(14);
+          const [x, y] = mid(c);
+          FX.feu(x, y, 12 + L[i].x.rang * 7, COUL(L[i].x.rang), 420);
+        },
+        380 + i * 110,
+      );
+  });
+  const fin = new Promise(
+    (r) =>
+      (d.onclick = (e) => {
+        const b = e.target.closest(".bt");
+        if (b) r("enc" in b.dataset);
+      }),
+  );
+  if (nv)
+    setTimeout(
+      () => {
+        if (!sc.isConnected) return;
+        const i = $(".fin .ba i", sc);
+        if (i) i.style.width = ((av + nv) / TOTAL) * 100 + "%";
+        for (let k = 1; k <= nv; k++)
+          setTimeout(() => {
+            const n = $(".n", sc);
+            if (n) {
+              n.textContent = av + k;
+              SON.tic();
+            }
+          }, k * 170);
+      },
+      CALME ? 0 : 750,
+    );
+  const enc = await fin;
+  d.remove();
+  FX.vide();
+  return enc;
+}
+// un paquet gagné tombe sur la pile
+export function gagne() {
+  const p = $(".pile .pq:last-child");
+  if (!p || CALME) return;
+  SON.pret();
+  p.classList.remove("fl");
+  p.animate(
+    [
+      { transform: "translateY(-120%) rotate(-18deg)" },
+      { transform: "translateY(3%) scale(1.09,.88)", offset: 0.62 },
+      { transform: "translateY(-3%) scale(.96,1.05)", offset: 0.8 },
+      { transform: "none" },
+    ],
+    { duration: 620, easing: "ease-in" },
+  ).finished.then(() => p.classList.add("fl"));
+  setTimeout(() => {
+    const a = p.getBoundingClientRect(),
+      b = app.getBoundingClientRect(),
+      x = a.left - b.left + a.width / 2,
+      y = a.bottom - b.top - 20,
+      c = getComputedStyle(app);
+    SON.boum();
+    SON.gain(2);
+    vib([40, 30, 40]);
+    FX.conf(x, y, 60, [c.getPropertyValue("--pk"), c.getPropertyValue("--pk2"), c.getPropertyValue("--ac"), "#fff"], 900, { a: -1.57, e: 1.2 });
+    FX.anneau(x, y, "#fff", 240, 18);
+  }, 385);
+}

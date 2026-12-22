@@ -1,8 +1,8 @@
 {
   "id": "./", "name": "Expédition Ménage", "short_name": "Expédition",
-  "description": "Le ménage à deux : on note, on partage, on gagne de l'or.",
+  "description": "Le ménage à deux : chaque tâche donne un paquet d'animaux à collectionner.",
   "lang": "fr", "start_url": "./", "scope": "./", "display": "standalone", "orientation": "portrait",
-  "background_color": "#fbf3f1", "theme_color": "#d6456f",
+  "background_color": "#ffc93c", "theme_color": "#ffc93c",
   "icons": [
     { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
     { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },

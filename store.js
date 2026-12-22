@@ -17,7 +17,7 @@ const essayer = (requete) => Promise.resolve(requete).then((x) => x, () => ({ st
 const passager = (r) => !r.status || r.status >= 500 || [401, 408, 429].includes(r.status);
 
 let moi = null;                 // { uid, email }
-let copie = null;               // ce que dit le serveur : { membres: [], taches: [], achats: [], code }. null = pas encore chargé
+let copie = null;               // ce que dit le serveur : { membres: [], taches: [], cartes: [], joueurs: [], code }. null = pas encore chargé
 let file = [];                  // écritures pas encore confirmées, dans l'ordre
 let dire = () => {}, refus = () => {};
 let vue = null;
@@ -105,7 +105,7 @@ async function vider() {
 }
 
 // ---------- Recevoir ----------
-const CLES = { membres: (x) => x.user_id, taches: (x) => x.id, achats: (x) => x.user_id + x.article };
+const CLES = { membres: (x) => x.user_id, taches: (x) => x.id, cartes: (x) => x.carte, joueurs: (x) => x.user_id };
 let changements = 0;            // une lecture commencée avant un changement est périmée : on la refait
 function ranger(table, ligne) {
   if (!copie) return;
@@ -122,15 +122,17 @@ function oublier(table, id) {
   garder(CLE_COPIE, { uid: moi.uid, ...copie });
   prevenir();
 }
-async function toutesLesTaches() {
+async function toutes(table, colonnes, ordre) {
   const l = [];
   for (;;) {                    // 1000 lignes : le maximum que le serveur donne d'un coup
-    const r = await essayer(sb.from("menage_taches").select("id, tache, qui, jour, auteur, cree, merci").order("id").range(l.length, l.length + 999));
+    const r = await essayer(sb.from("menage_" + table).select(colonnes).order(ordre).range(l.length, l.length + 999));
     if (r.error) return r;
     l.push(...r.data);
     if (r.data.length < 1000) return { data: l };
   }
 }
+const toutesLesTaches = () => toutes("taches", "id, tache, qui, jour, auteur, cree, merci", "id");
+const toutesLesCartes = () => toutes("cartes", "carte, n, qui, cree", "carte");
 let enCours = null, encore = false, minuteurSynchro, essaisSynchro = 0;
 export function synchroniser() {
   if (enCours) { encore = true; return enCours; }
@@ -139,12 +141,12 @@ export function synchroniser() {
     const u = moi, avant = changements;
     encore = false;
     if (!u) return;
-    const l = await Promise.all([essayer(sb.from("menage_membres").select("*")), toutesLesTaches(), essayer(sb.from("menage_achats").select("*")), essayer(sb.from("menage_couples").select("code"))]);
+    const l = await Promise.all([essayer(sb.from("menage_membres").select("*")), toutesLesTaches(), toutesLesCartes(), essayer(sb.from("menage_joueurs").select("*")), essayer(sb.from("menage_couples").select("code"))]);
     if (moi !== u) return;
     if (l.some((r) => r.error)) { minuteurSynchro = setTimeout(synchroniser, Math.min(60000, 3000 * 2 ** essaisSynchro++)); return; }
     essaisSynchro = 0;
     if (changements !== avant) { encore = true; return; }
-    copie = { membres: l[0].data, taches: l[1].data, achats: l[2].data, code: l[3].data[0]?.code || null };
+    copie = { membres: l[0].data, taches: l[1].data, cartes: l[2].data, joueurs: l[3].data, code: l[4].data[0]?.code || null };
     garder(CLE_COPIE, { uid: u.uid, ...copie });
     prevenir();
     vider();
@@ -160,7 +162,7 @@ async function brancher() {
   if (moi !== u || !u) return;
   if (canal) sb.removeChannel(canal);
   canal = sb.channel("menage");
-  for (const table of ["membres", "taches", "achats"]) canal.on("postgres_changes", { event: "*", schema: "public", table: "menage_" + table }, (p) => {
+  for (const table of ["membres", "taches", "cartes", "joueurs"]) canal.on("postgres_changes", { event: "*", schema: "public", table: "menage_" + table }, (p) => {
     if (p.eventType === "DELETE") return table === "taches" && p.old?.id ? oublier(table, p.old.id) : synchroniser();
     if (p.errors?.length || !p.new || !CLES[table](p.new) || !copie) return synchroniser();
     const nouveau = table === "membres" && !copie.membres.some((m) => m.user_id === p.new.user_id);
@@ -173,18 +175,26 @@ const reveil = () => { if (moi && !document.hidden) { synchroniser(); vider(); }
 addEventListener("online", reveil);
 document.addEventListener("visibilitychange", reveil);
 
-// ---------- Couple et boutique (il faut du réseau) ----------
+// ---------- Couple et cartes (il faut du réseau) ----------
 const LISIBLES = { P0002: "code-inconnu", P0001: "pas-assez" };
 async function appeler(nom, args) {
   const r = await essayer(sb.rpc(nom, args));
   if (r.error) throw erreur(passager(r) ? "reseau" : LISIBLES[r.error.code] || r.error.message || "inconnu");
   changements++;
-  if (enCours) await enCours;
-  await synchroniser();
+  const suite = (async () => { if (enCours) await enCours; await synchroniser(); })();
+  if (nom.endsWith("couple") || nom.endsWith("rejoindre")) await suite;
+  return r.data;
 }
 export const creerCouple = async (prenom) => { await appeler("menage_creer_couple", { p_prenom: prenom }); brancher(); };
 export const rejoindre = async (code, prenom) => { await appeler("menage_rejoindre", { p_code: code, p_prenom: prenom }); brancher(); };
-export const acheter = (article) => appeler("menage_acheter", { p_article: article });
+// Une tâche notée à l'instant doit être arrivée avant d'ouvrir son paquet.
+async function toutEnvoyer() {
+  for (let i = 0; i < 40 && file.length; i++) { vider(); await new Promise((ok) => setTimeout(ok, 100)); }
+  if (file.length) throw erreur("reseau");
+}
+export const ouvrirPaquet = async (holo) => { await toutEnvoyer(); return appeler("menage_ouvrir", { p_holo: holo }); };
+export const prendreBonus = async (quoi) => { await toutEnvoyer(); return appeler("menage_bonus", { p_quoi: quoi }); };
+export const choisirCarte = (carte) => appeler("menage_choisir", { p_carte: carte });
 
 // ---------- Connexion ----------
 function definir(u) {
@@ -199,7 +209,7 @@ function definir(u) {
   }
   garder(CLE_MOI, u);
   const c = lire(CLE_COPIE);
-  if (c?.uid === u.uid) { const { uid: _, ...reste } = c; copie = reste; }
+  if (c?.uid === u.uid) { const { uid: _, ...reste } = c; copie = { cartes: [], joueurs: [], ...reste }; }
   file = (lire(CLE_FILE) || []).filter((o) => o.uid === u.uid);
   rafraichir();
   brancher();

@@ -40,22 +40,19 @@ test("un titre demande 2 fois dans le mois, et disparaît à égalité", () => {
   assert.deepEqual(balai([t(b, A), t(b, A), t(b, B), t(b, B)]), { tache: b, suite: "du balai", n: 2, premiers: [A, B], porteur: null });
   assert.equal(balai([t(b, A, "2026-11-30"), t(b, A)]).porteur, null);
 });
-test("les niveaux", () => {
-  assert.deepEqual([0, 10, 20, 49, 50, 90].map(r.niveauDe), [1, 1, 2, 2, 3, 4]);
-  for (let n = 1; n < 200; n++) { assert.equal(r.niveauDe(r.seuil(n)), n); if (n > 1) assert.equal(r.niveauDe(r.seuil(n) - 10), n - 1); }
-  assert.ok(r.lieu(1).nom && r.lieu(99).nom);
-});
-test("les quêtes et l'or", () => {
+test("les quêtes", () => {
   const l = [1, 2, 3, 4, 5, 6, 0].flatMap((i) => [t("x", A, `2026-12-${21 + i}`, { merci: "2026-12-28T00:00:00Z" }), t("y", B, `2026-12-${21 + i}`)]);
   assert.ok(r.quetes(l, [A, B], "2026-12-21").every((q) => q.ok && q.fait === q.but));
   assert.equal(r.quetes(l, [A, B], "2026-12-28")[0].fait, 0);
-  const un = [t("x", A)];
-  assert.equal(r.bilan(A, un, [A, B]).or, 10 + r.coffre(A, "2026-12-22"));
-  assert.equal(r.bilan(A, un, [A, B], [{ user_id: A, prix: 800 }]).or, 0);
-  assert.equal(r.bilan(B, un, [A, B]).or, 0);
 });
 test("la série ne casse pas avant la fin de la journée", () => {
   assert.equal(r.serie([t("x", A, "2026-12-22"), t("x", B, "2026-12-21")], D), 2);
   assert.equal(r.serie([t("x", A, "2026-12-23"), t("x", B, "2026-12-22")], D), 2);
   assert.equal(r.serie([t("x", A, "2026-12-21")], D), 0);
+});
+
+test("le record de jours d'affilée", () => {
+  const l = (...j) => j.map((jour) => ({ jour }));
+  assert.equal(r.recordSerie([]), 0);
+  assert.equal(r.recordSerie(l("2026-03-29", "2026-03-28", "2026-03-30", "2026-03-30", "2026-04-02")), 3);
 });

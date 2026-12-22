@@ -4,7 +4,8 @@ import * as r from "./regles.js";
 import * as jeu from "./jeu.js";
 import { $, el, bouton, toast, demander, ouvrirFeuille, fermerFeuille, confettis, photoCarree } from "./outils.js";
 
-let e = null;                   // l'état affiché (voir store.js) : { moi, email, membres, taches, achats, code, attente }
+let e = null;                   // l'état affiché (voir store.js) : { moi, email, membres, taches, cartes, joueurs, code, attente }
+let onglet = "paquets";
 let periode = "tout", combien = 20;
 const PERIODES = [["semaine", "Semaine"], ["mois", "Mois"], ["tout", "En tout"]];
 const VIDES = { semaine: "Rien de noté cette semaine.", mois: "Rien de noté ce mois-ci.", tout: "Rien de noté pour l'instant." };
@@ -33,29 +34,46 @@ function noterVisite() {
   if (!document.hidden) localStorage.setItem(cleVu(), derniere);
 }
 
-// ---------- Écran principal ----------
+// ---------- Les quatre écrans ----------
+const ONGLETS = [["paquets", "Paquets"], ["menage", "Ménage"], ["album", "Album"], ["bonus", "Bonus"]];
+function aller(o) { onglet = o; combien = 20; afficher(true); $("#ecran").scrollTop = 0; }
+let signature = "";
 function afficher(anime) {
-  const faites = r.historique(r.dansPeriode(e.taches, periode)), sc = r.scores(faites, uids()), total = faites.length;
   noterVisite();
-  const choix = el("div", { className: "periode", role: "group", ariaLabel: "Période", style: `--pos:${PERIODES.findIndex(([p]) => p === periode)}` },
-    ...PERIODES.map(([p, nom]) => bouton(nom, () => { periode = p; combien = 20; afficher(true); }, { className: p === periode ? "on" : "", ariaPressed: String(p === periode) })));
-  const ecran = $("#ecran");
-  ecran.classList.toggle("anime", !!anime);
-  ecran.replaceChildren(...[
-    e.attente ? el("p", { className: "attente", textContent: navigator.onLine ? "Envoi en cours…" : `Hors ligne : ${e.attente} changement${r.s(e.attente)} partir${e.attente > 1 ? "ont" : "a"} au retour du réseau.` }) : null,
-    lautre() ? null : carteInvitation(), jeu.carteJoueur(e), choix, carteScores(sc, total), ...carteTitres(), ...jeu.carteQuetes(e),
-    ...(total ? [el("h2", { textContent: "Qui fait quoi" }), carteQuiFaitQuoi(faites), el("h2", { textContent: "Historique" }), ...lignesHistorique(faites)]
-      : [el("p", { className: "rien", textContent: `${VIDES[periode]} Touche ＋ quand tu viens de faire une tâche.` })]),
+  const ecran = $("#ecran"), p = jeu.paquets(e), b = jeu.bonusPrets(e), neuves = onglet === "menage" ? 0 : e.taches.filter(estNouveau).length;
+  ecran.className = onglet + (anime ? " anime" : "");
+  $("#titre").textContent = onglet === "paquets" ? (p ? `${p} paquet${r.s(p)} à ouvrir` : "Plus de paquet") : { menage: "Ménage", album: "Album", bonus: "Bonus" }[onglet];
+  // Paquets : on ne refait l'écran que s'il change, pour ne pas couper une animation.
+  const horsLigne = !navigator.onLine, sig = onglet === "paquets" ? `${jeu.signaturePaquets(e)} ${horsLigne && e.attente}` : "";
+  if (!sig || sig !== signature || anime) ecran.replaceChildren(...[
+    e.attente && (horsLigne || !sig) ? el("p", { className: "attente", textContent: !horsLigne ? "Envoi en cours…" : `Hors ligne : ${e.attente} changement${r.s(e.attente)} partir${e.attente > 1 ? "ont" : "a"} au retour du réseau.` }) : null,
+    ...{ paquets: () => jeu.ecranPaquets(e, () => ouvrirTache()), menage: ecranMenage, album: () => jeu.ecranAlbum(e), bonus: () => jeu.ecranBonus(e) }[onglet](),
   ].filter(Boolean));
+  signature = sig;
   $("#btn-profil").replaceChildren(avatar(e.moi, "moyen"));
+  $("nav").replaceChildren(...ONGLETS.map(([o, nom]) => {
+    const n = { paquets: p, menage: neuves, bonus: b }[o];
+    return el("button", { type: "button", className: o === onglet ? "on" : "", onclick: () => aller(o), ariaLabel: n ? `${nom}, ${n}` : nom, ariaCurrent: o === onglet ? "page" : null }, nom, n ? el("i", { textContent: n > 99 ? "99+" : n }) : "");
+  }));
+}
+jeu.brancher(() => afficher(), aller);
+
+function ecranMenage() {
+  const faites = r.historique(r.dansPeriode(e.taches, periode)), sc = r.scores(faites, uids()), total = faites.length, serie = r.serie(e.taches);
+  const choix = el("div", { className: "periode", role: "group", ariaLabel: "Période", style: `--pos:${PERIODES.findIndex(([p]) => p === periode)}` },
+    ...PERIODES.map(([p, nom]) => bouton(nom, () => { periode = p; combien = 20; afficher(); }, { className: p === periode ? "on" : "", ariaPressed: String(p === periode) })));
+  return [bouton("J'ai fait une tâche", () => ouvrirTache(), { className: "principal gros" }), lautre() ? null : carteInvitation(), choix, carteScores(sc, total),
+    serie > 1 ? el("p", { className: "attente", textContent: `${serie} jours d'affilée avec au moins une tâche.` }) : null, ...carteTitres(),
+    ...(total ? [el("h2", { textContent: "Qui fait quoi" }), carteQuiFaitQuoi(faites), el("h2", { textContent: "Historique" }), ...lignesHistorique(faites)]
+      : [el("p", { className: "rien", textContent: VIDES[periode] })])];
 }
 
 function carteScores(sc, total) {
   return el("section", { className: "carte bilan" },
     el("div", { className: "scores" + (sc.length < 2 ? " seul" : "") }, ...sc.map((x) => {
-      const m = membre(x.uid), surnom = jeu.surnom(m);
-      return el("div", { className: `score ${jeu.fond(m)}` + (x.tete ? " tete" : "") }, x.tete && el("span", { className: "couronne", role: "img", ariaLabel: "En tête", textContent: "👑" }),
-        avatar(x.uid, "grand"), el("b", { className: "nombre", textContent: x.n }), el("b", { textContent: m.prenom }), surnom && el("em", { textContent: surnom }),
+      const m = membre(x.uid);
+      return el("div", { className: "score" + (x.tete ? " tete" : "") }, x.tete && el("span", { className: "couronne", role: "img", ariaLabel: "En tête", textContent: "👑" }),
+        avatar(x.uid, "grand"), el("b", { className: "nombre", textContent: x.n }), el("b", { textContent: m.prenom }),
         el("small", { textContent: total ? `${x.pct} %` : "tâche" }));
     })),
     total && sc.length > 1 ? el("div", { className: "partage" }, ...sc.map((x) => el("i", { style: `width:${(x.n / total) * 100}%;background:${jeu.couleur(membre(x.uid))}` }))) : "",
@@ -102,12 +120,9 @@ function lignesHistorique(faites) {
 // ---------- Les mercis ----------
 function direMerci(x, b) {
   if (x.merci) return store.modifierTache(x.id, { merci: null });
-  confettis(b, jeu.forme(membre(e.moi)));
+  confettis(b);
   toast(`Merci envoyé à ${prenom(x.qui)} ♥`);
-  const avant = e;
   store.modifierTache(x.id, { merci: new Date().toISOString() });
-  const sem = r.lundi(r.versDate(x.jour)), q = (l) => r.quetes(l, uids(), sem).find((y) => y.id === "mercis").ok;
-  if (!q(avant.taches) && q(store.etat().taches)) toast(`💌 Quête réussie : 3 mercis échangés (+${r.OR_QUETE} 🪙 chacun)`);
 }
 // Les mercis reçus depuis la dernière fois. « Déjà fêté » est rangé dans la base : une seule fois, même avec deux téléphones.
 function feterMercis() {
@@ -115,7 +130,7 @@ function feterMercis() {
   if (!recus.length) return;
   const dernier = recus.reduce((a, x) => (ms(x.merci) > ms(a) ? x.merci : a), recus[0].merci);
   toast(`${lautre()?.prenom || "L'autre"} te dit merci pour ${recus.length > 1 ? `${recus.length} tâches` : `« ${recus[0].tache} »`} ♥`);
-  confettis($(".bilan"), jeu.forme(moi), 40);
+  confettis($("header"), 40);
   store.modifierMoi({ merci_vu: dernier });
 }
 
@@ -152,10 +167,12 @@ function ouvrirTache(faite) {
       if (Object.keys(changes).length) { store.modifierTache(faite.id, changes); toast("C'est corrigé."); }
       return;
     }
-    const avant = e, mois = r.iso(new Date()).slice(0, 7), t1 = r.titresDu(mois, avant.taches, uids());
+    const mois = r.iso(new Date()).slice(0, 7), t1 = r.titresDu(mois, e.taches, uids()), pourMoi = qui === e.moi;
     store.creerTache(v);
-    const apres = store.etat(), gagne = r.titresDu(mois, apres.taches, uids()).find((t, i) => t.porteur === qui && t1[i].porteur !== qui), pourMoi = qui === e.moi;
-    jeu.recompenser(avant, apres, v, gagne ? `👑 ${pourMoi ? "Te voilà" : prenom(qui) + " devient"} ${r.mot(membre(qui))} ${gagne.suite} !` : pourMoi ? "Noté, merci ♥" : `Noté pour ${prenom(qui)} ♥`);
+    const gagne = r.titresDu(mois, store.etat().taches, uids()).find((t, i) => t.porteur === qui && t1[i].porteur !== qui);
+    if (gagne) toast(`${pourMoi ? "Te voilà" : prenom(qui) + " devient"} ${r.mot(membre(qui))} ${gagne.suite} !`);
+    toast(pourMoi ? "Merci ! Tu gagnes un paquet." : `Noté. ${prenom(qui)} gagne un paquet.`);
+    if (pourMoi) { aller("paquets"); jeu.paquetGagne(); }
   });
 }
 
@@ -277,30 +294,22 @@ function ecranCouple() {
 
 // ---------- Démarrage ----------
 function montrer(id) { for (const x of ["chargement", "accueil", "app"]) $("#" + x).hidden = x !== id; if (id !== "accueil") etape = ""; }
-function theme(m) {
-  const t = m ? m.equipe.theme || "" : localStorage.getItem("em-theme") || "";
-  document.documentElement.dataset.t = t;
-  localStorage.setItem("em-theme", t);
-}
-theme();
 let dernierMoi = null;
 store.demarrer({
   surEtat(u, etat) {
     e = etat;
-    if (u?.uid !== dernierMoi) { dernierMoi = u?.uid; visite = null; for (const d of document.querySelectorAll("dialog[open]")) d.close(); }
+    if (u?.uid !== dernierMoi) { dernierMoi = u?.uid; visite = null; onglet = "paquets"; for (const d of document.querySelectorAll("dialog[open]")) d.close(); }
     if (!u) return ecranConnexion();
     if (!e) return montrer("chargement");
     if (!membre(e.moi)) return ecranCouple();
     const premier = $("#app").hidden;
     montrer("app");
-    theme(membre(e.moi));
     afficher(premier);
-    jeu.rafraichirBoutique();
     feterMercis();
+    jeu.annoncerTrouvailles(e);
   },
   surRefus: () => toast("Un changement n'a pas pu être enregistré."),
 });
-$("#ajouter").onclick = () => ouvrirTache();
 $("#btn-profil").onclick = ouvrirProfil;
 document.addEventListener("visibilitychange", () => {
   if (!e || !membre(e.moi) || document.hidden) return;

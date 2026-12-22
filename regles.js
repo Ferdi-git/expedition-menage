@@ -1,4 +1,4 @@
-// Toutes les règles de l'app, sans écran ni réseau : scores, titres, niveaux, or, quêtes.
+// Toutes les règles de l'app, sans écran ni réseau : scores, titres, quêtes.
 // Tout se calcule à partir des tâches : corriger ou supprimer une tâche met donc tout à jour.
 // Une tâche : { id, tache, qui, jour: "AAAA-MM-JJ", auteur, cree, merci }.
 
@@ -81,23 +81,7 @@ export function titresDu(mois, taches, uids) {
 export const mot = (membre) => (MOTS.includes(membre?.titre) ? membre.titre : "As");
 
 // ---------- Le jeu ----------
-// Chaque tâche rapporte pareil, quelle qu'elle soit. La base refait ce calcul avant un achat (fonction menage_or) :
-// si tu changes un chiffre ici, change-le aussi là-bas.
-export const XP_TACHE = 10, OR_TACHE = 10, OR_NIVEAU = 20, OR_QUETE = 30, OR_TOUTES = 50;
-export const seuil = (niveau) => 5 * (niveau - 1) * (niveau + 2);        // expérience totale pour atteindre ce niveau
-export const niveauDe = (xp) => Math.floor((-1 + Math.sqrt(9 + (4 * xp) / 5)) / 2);
-const LIEUX = [[20, "Dans les étoiles", "🌌"], [16, "Au sommet", "🏔️"], [12, "Sur le glacier", "🧊"], [8, "Sur les crêtes", "⛰️"], [5, "Dans la forêt", "🌲"], [3, "Sur le sentier", "🥾"], [1, "Au camp de base", "⛺"]];
-export const lieu = (niveau) => { const [, nom, emoji] = LIEUX.find(([n]) => niveau >= n); return { nom, emoji }; };
-
-// Le coffre du jour : un par jour où j'ai fait au moins une tâche. Son contenu est une surprise, mais toujours la même pour un jour donné.
-export function coffre(uid, jour) {
-  let h = 0;
-  for (const c of uid + jour) h = (h * 31 + c.charCodeAt(0)) % 1000003;
-  const p = h % 100;
-  return p < 45 ? 5 : p < 75 ? 10 : p < 92 ? 20 : p < 99 ? 40 : 100;
-}
-
-// Les quêtes de la semaine se gagnent à deux, et rapportent à tous les deux.
+// Les quêtes de la semaine se gagnent à deux, et rapportent des paquets à tous les deux. La base les vérifie aussi (menage_bonus).
 export function quetes(taches, uids, sem) {
   const fin = iso(new Date(versDate(sem).setDate(versDate(sem).getDate() + 7)));
   const l = taches.filter((x) => x.jour >= sem && x.jour < fin);
@@ -110,26 +94,16 @@ export function quetes(taches, uids, sem) {
   return q.map((x) => ({ ...x, fait: Math.min(x.fait, x.but), ok: x.fait >= x.but }));
 }
 
-// Tout ce que quelqu'un a gagné et dépensé.
-export function bilan(uid, taches, uids, achats = []) {
-  const miennes = taches.filter((x) => x.qui === uid), xp = miennes.length * XP_TACHE, niveau = niveauDe(xp);
-  let or = miennes.length * OR_TACHE + (niveau - 1) * OR_NIVEAU;
-  for (const j of new Set(miennes.map((x) => x.jour))) or += coffre(uid, j);
-  const parSemaine = Map.groupBy ? Map.groupBy(taches, (x) => lundi(versDate(x.jour))) : grouper(taches);
-  for (const [sem, l] of parSemaine) {
-    const k = quetes(l, uids, sem).filter((q) => q.ok).length;
-    or += k * OR_QUETE + (k === 4 ? OR_TOUTES : 0);
+// La plus longue suite de jours avec au moins une tâche, depuis le début.
+export function recordSerie(taches) {
+  let max = 0, n = 0, veille = "";
+  for (const j of [...new Set(taches.map((x) => x.jour))].sort()) {
+    const d = versDate(j);
+    n = iso(new Date(d.getFullYear(), d.getMonth(), d.getDate() - 1)) === veille ? n + 1 : 1;
+    max = Math.max(max, n); veille = j;
   }
-  for (const a of achats) if (a.user_id === uid) or -= a.prix;
-  // Une tâche supprimée après un achat peut rendre le compte négatif : on affiche 0, et on ne reprend rien.
-  return { xp, niveau, dans: xp - seuil(niveau), besoin: seuil(niveau + 1) - seuil(niveau), or: Math.max(0, or) };
+  return max;
 }
-function grouper(taches) {
-  const m = new Map();
-  for (const x of taches) { const k = lundi(versDate(x.jour)); m.has(k) ? m.get(k).push(x) : m.set(k, [x]); }
-  return m;
-}
-
 // Jours d'affilée où l'un de vous deux a fait une tâche. Tant que la journée n'est pas finie, elle ne casse rien.
 export function serie(taches, d = new Date()) {
   const jours = new Set(taches.map((x) => x.jour));

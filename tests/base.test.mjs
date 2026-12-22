@@ -1,10 +1,10 @@
-// Vérifie la base (règles d'accès, code d'invitation, mercis, or) dans un Postgres de test. Il faut @electric-sql/pglite :
+// Vérifie la base (règles d'accès, code d'invitation, mercis, cartes) dans un Postgres de test. Il faut @electric-sql/pglite :
 //   PGLITE=/chemin/vers/node_modules/@electric-sql/pglite node --test tests/
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import fs from "node:fs";
-import { bilan, coffre } from "../regles.js";
-import { ARTICLES } from "../catalogue.js";
+import { ANIMAUX } from "../animaux.js";
+import { CHANCE, CHANCE_HOLO, BRILLANTES_HOLO, DON, PRIX, BADGES } from "../cartes.js";
 
 const racine = process.env.PGLITE;
 test("la base", { skip: !racine && "PGLITE non défini" }, async (t) => {
@@ -81,34 +81,93 @@ test("la base", { skip: !racine && "PGLITE non défini" }, async (t) => {
     await refuse(noter(ana, "a".repeat(41), ana, "2026-12-01"));
   });
 
-  await t.test("l'or est le même dans l'app et dans la base", async () => {
-    const taches = [];
-    for (let n = 0; n < 160; n++) {
-      const j = new Date(Date.UTC(2026, 9, 1 + ((n * 7) % 60))).toISOString().slice(0, 10);
-      taches.push(await noter(ana, "T" + (n % 5), n % 3 ? ana : sam, j));
-      if (n % 4 === 1) await comme(sam, "update menage_taches set merci=now() where id=$1 and qui<>$2", [taches.at(-1), sam]);
+  await t.test("les paquets : un par tâche, tirés par la base", async () => {
+    const joueur = async (u) => (await db.query("select * from menage_joueurs where user_id=$1", [u])).rows[0];
+    const ouvrir = async (u) => (await comme(u, "select menage_ouvrir() l"))[0].l;
+    const faites = (await db.query("select count(*)::int n from menage_taches where qui=$1", [ana])).rows[0].n;
+    for (let n = 0; n < faites + 3; n++) assert.equal((await ouvrir(ana)).length, 3);
+    await refuse(ouvrir(ana), /plus de paquet/);
+    await noter(ana, "🧹 Passer le balai", ana, "2026-12-10");
+    await ouvrir(ana); await refuse(ouvrir(ana), /plus de paquet/);
+    await ouvrir(sam);                                                             // les siens sont à lui
+    const vues = await comme(sam, "select * from menage_cartes");
+    assert.equal(vues.reduce((t, c) => t + c.n, 0), (faites + 5) * 3);             // mais l'album est commun
+    assert.equal((await comme(zoe, "select * from menage_cartes")).length, 0);
+    assert.equal((await comme(zoe, "select * from menage_joueurs")).length, 0);
+    await refuse(comme(max, "select menage_ouvrir()"), /non connecté/);
+    await refuse(comme("", "select menage_ouvrir()"), /permission/);
+    await refuse(comme(ana, "update menage_joueurs set bonus = 99"), /permission/);
+    await refuse(comme(ana, "insert into menage_cartes (couple_id, carte) select couple_id, 'lion-a' from menage_membres"), /permission/);
+
+    // Les chances, les garanties et les croquettes, sur 3000 paquets.
+    await db.query("update menage_joueurs set bonus = 5000, sans = 0, sansm = 0 where user_id = $1", [ana]);
+    const rangs = [0, 0, 0, 0, 0, 0]; let brillantes = 0, sansL = 0, sansM = 0, dons = (await joueur(ana)).croquettes;
+    for (let n = 0; n < 60; n++) {
+      const l = (await db.transaction(async (tx) => { await tx.exec(`set local app.uid = '${ana}'`); return tx.query("select menage_ouvrir() l from generate_series(1, 50)"); })).rows;
+      for (const { l: cartes } of l) {
+        sansL = cartes.some((c) => c.rang >= 4) ? 0 : sansL + 1; sansM = cartes.some((c) => c.rang === 5) ? 0 : sansM + 1;
+        assert.ok(sansL < 15 && sansM < 60 && cartes[2].rang >= 2);
+        for (const c of cartes) {
+          const [cle, v] = c.carte.split("-"); assert.equal(ANIMAUX.find((a) => a[0] === cle)[3], c.rang);
+          rangs[c.rang]++; brillantes += v === "b"; dons += c.don; assert.equal(c.don, c.nouv ? 0 : DON[c.rang] * (v === "b" ? 3 : 1));
+        }
+      }
     }
-    const lignes = (await db.query("select id, tache, qui, to_char(jour,'YYYY-MM-DD') jour, cree, merci from menage_taches")).rows;
-    for (const u of [ana, sam]) {
-      const l = lignes.filter((x) => [ana, sam].includes(x.qui));
-      const attendu = bilan(u, l, [ana, sam]).or;
-      assert.ok(attendu > 500);
-      assert.equal((await db.query("select menage_or($1) o", [u])).rows[0].o, attendu);
-    }
-    assert.equal((await db.query("select menage_coffre($1,'2026-12-24') o", [ana])).rows[0].o, coffre(ana, "2026-12-24"));
+    assert.equal((await joueur(ana)).croquettes, dons);
+    assert.ok(Math.abs(brillantes / 9000 - 0.1) < 0.02);
+    assert.ok(Math.abs(rangs[3] / 9000 - CHANCE[3] / 100) < 0.02 && rangs[4] / 9000 > 0.03 && rangs[5] / 9000 > 0.007 && rangs[5] / 9000 < 0.025, rangs.join());
   });
 
-  await t.test("la boutique", async () => {
-    const cat = Object.fromEntries((await db.query("select * from menage_catalogue")).rows.map((x) => [x.article, x.prix]));
-    assert.deepEqual(cat, Object.fromEntries(ARTICLES.map((a) => [a.id, a.prix])));
-    const or = async () => (await db.query("select menage_or($1) o", [ana])).rows[0].o, avant = await or();
-    await refuse(comme(ana, `update menage_membres set equipe='{"coiffe":"coiffe-fleur"}' where user_id=$1`, [ana]), /non acheté/);
-    await comme(ana, "select menage_acheter('coiffe-fleur')");
-    await comme(ana, "select menage_acheter('coiffe-fleur')");
-    assert.equal(await or(), avant - 60);
-    await comme(ana, `update menage_membres set equipe='{"coiffe":"coiffe-fleur"}' where user_id=$1`, [ana]);
-    await refuse(comme(ana, `update menage_membres set equipe='{"cadre":"coiffe-fleur"}' where user_id=$1`, [ana]), /non acheté/);
-    await refuse(comme(zoe, "select menage_acheter('coiffe-fleur')"), /pas assez/);
+  await t.test("les boosters Holo : meilleures chances, comptés à part", async () => {
+    await refuse(comme(ana, "select menage_ouvrir(true)"), /plus de booster/);
+    const avant = (await db.query("update menage_joueurs set holo = 1000, sans = 0, sansm = 0 where user_id = $1 returning ouverts", [ana])).rows[0].ouverts, rangs = [0, 0, 0, 0, 0, 0]; let brillantes = 0;
+    const l = (await db.transaction(async (tx) => { await tx.exec(`set local app.uid = '${ana}'`); return tx.query("select menage_ouvrir(true) l from generate_series(1, 1000)"); })).rows;
+    for (const { l: cartes } of l) { assert.ok(cartes[2].rang >= 3); for (const c of cartes) brillantes += c.carte.endsWith("-b"); for (const c of cartes.slice(0, 2)) rangs[c.rang]++; }
+    CHANCE_HOLO.forEach((p, i) => assert.ok(Math.abs(rangs[i] / 20 - p) < 4, rangs.join()));
+    assert.ok(Math.abs(brillantes / 3000 - BRILLANTES_HOLO / 100) < 0.03);
+    assert.deepEqual((await db.query("select holo, ouverts from menage_joueurs where user_id=$1", [ana])).rows[0], { holo: 0, ouverts: avant });
+  });
+
+  await t.test("choisir une carte, et les bonus", async () => {
+    assert.deepEqual((await db.query("select cle, groupe, rang from menage_animaux order by cle collate \"C\"")).rows, ANIMAUX.map(([cle, , groupe, rang]) => ({ cle, groupe, rang })).sort((a, b) => (a.cle < b.cle ? -1 : 1)));
+    await db.query("delete from menage_cartes where carte = 'lion-b'");
+    const avant = (await db.query("update menage_joueurs set croquettes = 450 where user_id=$1 returning croquettes", [ana])).rows[0].croquettes;
+    await comme(ana, "select menage_choisir('lion-b')"); await comme(ana, "select menage_choisir('lion-b')");
+    assert.equal((await db.query("select croquettes c from menage_joueurs where user_id=$1", [ana])).rows[0].c, avant - PRIX[4] * 2);
+    await refuse(comme(ana, "select menage_choisir('licorne-a')"), /inconnue/);
+    await comme(zoe, "select menage_bonus('jour')"); await refuse(comme(zoe, "select menage_bonus('jour')"), /déjà pris/);
+    await refuse(comme(zoe, "select menage_choisir('lion-a')"), /pas assez/);
+    await refuse(comme(zoe, "select menage_bonus('a:vingt')"), /pas encore/);
+    await refuse(comme(zoe, "select menage_bonus('n''importe')"), /pas encore/);
+    for (const b of BADGES) if (b.id.startsWith("a:") && b.id !== "a:tous") assert.equal((await comme(ana, "select menage_bonus($1) n", [b.id]))[0].n, b.gain);
+    await refuse(comme(ana, "select menage_bonus('a:chat')"), /déjà pris/);
+    const [{ sem }] = (await db.query("select to_char(date_trunc('week', now() at time zone 'Europe/Paris'), 'YYYY-MM-DD') sem")).rows, q = (id) => `s:${sem}:${id}`;
+    await refuse(comme(ana, "select menage_bonus($1)", [q("chacun")]), /pas encore/);
+    for (let n = 0; n < 3; n++) { await noter(ana, "x", ana, sem); await noter(sam, "x", sam, sem); }
+    assert.equal((await comme(ana, "select menage_bonus($1) n", [q("chacun")]))[0].n, 2);
+    assert.equal((await comme(sam, "select menage_bonus($1) n", [q("chacun")]))[0].n, 2);
+    await refuse(comme(ana, "select menage_bonus($1)", [q("dix")]), /pas encore/);
+    await refuse(comme(ana, "select menage_bonus('s:2026-01-05:chacun')"), /passée/);
+
+    // Les badges du ménage : refusés juste avant le but, donnés au but.
+    const faire = (n, qui, tache = () => "x", jour = () => "2026-11-02") => Promise.all([...Array(n).keys()].map((i) => noter(qui, tache(i), qui, jour(i)))), bonus = (id) => comme(ana, "select menage_bonus($1) n", [id]);
+    await db.query("delete from menage_taches where couple_id = (select couple_id from menage_membres where user_id = $1)", [ana]); await db.query("update menage_joueurs set holo = 0, pris = '{}' where user_id = $1", [ana]);
+    await refuse(bonus("m:premiere"), /pas encore/); await faire(6, ana, (i) => "t" + i, (i) => `2026-11-0${i + 1}`);
+    await bonus("m:premiere"); await refuse(bonus("m:touche"), /pas encore/); await refuse(bonus("m:serie"), /pas encore/); await refuse(bonus("m:dix"), /pas encore/);
+    await faire(1, sam, () => "x", () => "2026-11-07"); await bonus("m:serie"); await refuse(bonus("m:touche"), /pas encore/);
+    await faire(4, ana, (i) => "u" + i); await bonus("m:touche"); await bonus("m:dix"); await refuse(bonus("m:mercis"), /pas encore/);
+    await comme(sam, "update menage_taches set merci = now() where qui = $1", [ana]); await bonus("m:mercis");
+    await faire(90, ana); await bonus("m:cinquante"); await bonus("m:cent"); await refuse(bonus("m:cent"), /déjà pris/);
+    assert.equal((await db.query("select holo from menage_joueurs where user_id=$1", [ana])).rows[0].holo, BADGES.filter((b) => b.id.startsWith("m:")).reduce((t, b) => t + b.gain, 0));
+  });
+
+  await t.test("commencer seul puis rejoindre : les cartes suivent", async () => {
+    const seules = await comme(zoe, "select menage_ouvrir() l"); assert.equal(seules[0].l.length, 3);
+    await comme(max, "select menage_creer_couple('Max')");
+    const [{ code }] = await comme(max, "select code from menage_couples");
+    await comme(zoe, "select menage_rejoindre($1, 'Zoé')", [code]);
+    assert.equal((await comme(max, "select * from menage_cartes")).reduce((t, c) => t + c.n, 0), 3);
+    assert.equal((await comme(max, "select * from menage_joueurs")).length, 1);
   });
 
   await t.test("la reprise de Nous Deux", async () => {

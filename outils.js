@@ -26,6 +26,7 @@ function suivant() {
   t.showPopover();              // au-dessus de tout, même d'une feuille ouverte
   setTimeout(suivant, attente.length ? 2200 : 3500);
 }
+export const taire = () => { attente.length = 0; if ($("#toast").matches(":popover-open")) $("#toast").hidePopover(); };   // rien par-dessus une ouverture
 $("#toast").onclick = () => $("#toast").hidePopover();
 
 // ---------- Feuille qui monte du bas ----------
@@ -38,7 +39,7 @@ export function ouvrirFeuille(contenu, valider) {
   if (!fiche.open) fiche.showModal();
   form.scrollTop = 0;
 }
-for (const d of document.querySelectorAll("dialog.feuille, dialog.fete")) d.addEventListener("click", (e) => { if (e.target === d) d.close(); });   // toucher le fond grisé ferme
+for (const d of document.querySelectorAll("dialog.feuille")) d.addEventListener("click", (e) => { if (e.target === d) d.close(); });   // toucher le fond grisé ferme
 // Glisser vers le bas pour fermer.
 {
   let depart = null, y = 0, actif = false;
@@ -75,13 +76,12 @@ export function demander({ titre, texte, oui, non = "Annuler", danger = true }) 
 
 // ---------- Confettis ----------
 const COULEURS = ["#ff8a65", "#d6456f", "#f5a524", "#5b7cfa", "#2f9e6b"];
-// forme : un emoji, ou rien pour les confettis de base avec des cœurs.
-export function confettis(depuis, forme, combien = 28) {
+export function confettis(depuis, combien = 28) {
   if (calme() || !depuis) return;
   const r = depuis.getBoundingClientRect(), ou = [...document.querySelectorAll("dialog[open]")].at(-1) || document.body;
   for (let i = 0; i < combien; i++) {
-    const angle = Math.random() * 2 * Math.PI, force = 50 + Math.random() * 100, texte = forme || (i % 4 ? "" : "♥");
-    const b = el("i", { className: "confetti" + (texte ? " en-forme" : ""), textContent: texte, ariaHidden: "true",
+    const angle = Math.random() * 2 * Math.PI, force = 50 + Math.random() * 100, coeur = i % 4 === 0;
+    const b = el("i", { className: "confetti" + (coeur ? " en-forme" : ""), textContent: coeur ? "♥" : "", ariaHidden: "true",
       style: `left:${r.left + r.width / 2}px;top:${r.top + r.height / 2}px;--c:${COULEURS[i % 5]};--x:${Math.cos(angle) * force}px;--y:${Math.sin(angle) * force - 50}px;--r:${Math.random() * 720 - 360}deg` });
     ou.append(b);
     setTimeout(() => b.remove(), 1400);
