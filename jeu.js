@@ -28,7 +28,7 @@ export const signaturePaquets = (e) => `${paquets(e)}/${holos(e)}/${joueur(e).ou
 export function ecranPaquets(e, noter) {
   const p = paquets(e), h = holos(e), n = joueur(e).ouverts, pile = el("button", { type: "button", className: "pile", ariaLabel: "Ouvrir un paquet", disabled: !p, onclick: () => lancer(e.moi) });
   pile.innerHTML = (p > 2 ? c.paquet(n + 2, "so so2", h > 2) : "") + (p > 1 ? c.paquet(n + 1, "so so1", h > 1) : "") + c.paquet(n, p ? "fl" : "vide", h > 0)   // les Holo d'abord;
-  return [el("p", { className: "sous-titre", textContent: h ? "Booster Holo : de bien meilleures chances !" : p ? "Plus un animal est connu, plus il est rare." : "Une tâche faite, un paquet gagné." }), pile,
+  return [el("p", { className: "sous-titre", textContent: h ? "Booster Holo : meilleures chances !" : p ? "Plus un animal est connu, plus il est rare." : "Une tâche faite, un paquet gagné." }), pile,
     p ? el("button", { type: "button", className: "bt", onclick: () => lancer(e.moi), textContent: h ? "Ouvrir le booster Holo" : "Ouvrir un paquet" }) : null,
     el("button", { type: "button", className: "bt" + (p ? " cl" : ""), onclick: noter }, "J'ai fait une tâche de ménage", el("small", { textContent: "+1 paquet" }))];
 }
