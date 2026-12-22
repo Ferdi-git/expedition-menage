@@ -16,3 +16,4 @@ Bon à savoir :
 - Un fichier changé : monter la version dans `sw.js`.
 - Tests : `node --test tests/*.mjs` (la partie base demande `PGLITE`, voir `tests/base.test.mjs`).
 - Police : Nunito (licence SIL OFL, `nunito-LICENSE.txt`). Bibliothèque : @supabase/supabase-js 2.121.0.
+- Mettre en ligne : `git push origin main main:gh-pages` (le site est servi depuis la branche `gh-pages`).
