@@ -90,8 +90,8 @@ test("la base", { skip: !racine && "PGLITE non défini" }, async (t) => {
     await noter(ana, "🧹 Passer le balai", ana, "2026-12-10");
     await ouvrir(ana); await refuse(ouvrir(ana), /plus de paquet/);
     await ouvrir(sam);                                                             // les siens sont à lui
-    const vues = await comme(sam, "select * from menage_cartes");
-    assert.equal(vues.reduce((t, c) => t + c.n, 0), (faites + 5) * 3);             // mais l'album est commun
+    const vues = await comme(sam, "select * from menage_cartes"), exemplaires = (u) => vues.filter((c) => c.qui === u).reduce((t, c) => t + c.n, 0);
+    assert.equal(exemplaires(ana), (faites + 4) * 3); assert.equal(exemplaires(sam), 3);      // chacun son album, et on voit celui de l'autre
     assert.equal((await comme(zoe, "select * from menage_cartes")).length, 0);
     assert.equal((await comme(zoe, "select * from menage_joueurs")).length, 0);
     await refuse(comme(max, "select menage_ouvrir()"), /non connecté/);
@@ -176,11 +176,11 @@ test("la base", { skip: !racine && "PGLITE non défini" }, async (t) => {
     assert.ok(sorti >= 6, "vœu sorti " + sorti);                                      // sans le vœu, on en attendrait 3 ou 4
     // Les collections.
     await db.query("delete from menage_cartes where couple_id=$1", [couple]);
-    for (const k of ["lion-a", "elephant-b", "girafe-a", "zebre-a", "guepard-a"]) await db.query("insert into menage_cartes (couple_id, carte) values ($1, $2)", [couple, k]);
-    await refuse(comme(ana, "select menage_bonus('c:savane')"), /pas encore/); await db.query("insert into menage_cartes (couple_id, carte) values ($1, 'hippopotame-a')", [couple]);
+    for (const k of ["lion-a", "elephant-b", "girafe-a", "zebre-a", "guepard-a"]) await db.query("insert into menage_cartes (couple_id, carte, qui) values ($1, $2, $3)", [couple, k, ana]);
+    await refuse(comme(ana, "select menage_bonus('c:savane')"), /pas encore/); await db.query("insert into menage_cartes (couple_id, carte, qui) values ($1, 'hippopotame-a', $2)", [couple, ana]);
     const holo = (await j()).holo; assert.equal((await comme(ana, "select menage_bonus('c:savane') n"))[0].n, 2); assert.equal((await j()).holo, holo + 2);
     await refuse(comme(ana, "select menage_bonus('c:savane')"), /déjà pris/); await refuse(comme(ana, "select menage_bonus('c:rien')"), /pas encore/);
-    assert.equal((await comme(sam, "select menage_bonus('c:savane') n"))[0].n, 2);
+    await refuse(comme(sam, "select menage_bonus('c:savane')"), /pas encore/);           // la page d'Ana ne compte pas pour Sam
     // La pioche : après un merci d'aujourd'hui, une fois par jour.
     await db.query("update menage_taches set merci = null where couple_id=$1", [couple]);
     await refuse(comme(ana, "select menage_pioche()"), /pas encore/); await noter(sam, "x", sam, "2026-12-01"); await comme(ana, "update menage_taches set merci = now() where qui = $1", [sam]);
