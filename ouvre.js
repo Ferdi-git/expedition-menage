@@ -93,6 +93,21 @@ export async function ouvrir(cartes, { avant = 0, reste = 0, n = 0, holo = false
     );
     vib(15);
     SON.tampon();
+    // L'indice : autant d'éclairs que de belles cartes (épique ou mieux) dans le paquet.
+    const belles = L.filter((l) => l.x.rang >= 3).length,
+      marque = $(".di", sc);
+    for (let k = 0; k < belles; k++)
+      setTimeout(
+        () => {
+          if (!marque.isConnected) return;
+          const [cx, cy, pw, ph] = mid(p);
+          FX.anneau(cx, cy, "#fff", pw * 0.75, 6);
+          FX.feu(cx + (k - (belles - 1) / 2) * pw * 0.3, cy - ph * 0.5, 16, ["#c46bff", "#ffd24a", "#fff"], 800, { a: -1.57, e: 1 });
+          SON.cran(k + 1);
+          vib(20);
+        },
+        450 + k * 330,
+      );
     await q(
       new Promise((fini) => {
         let t = 0,

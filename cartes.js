@@ -7,7 +7,7 @@ export const LUEURS = ["", "#a9a196", "#2f8fff", "#b44dff", "#ffb300", "#ff3d6e"
 export const CHANCE = [0, 56, 28, 11, 4, 1], DON = [0, 1, 3, 6, 15, 40], PRIX = [0, 15, 40, 90, 200, 500];
 // Le booster Holo : jamais de commun, plus de cartes brillantes, la dernière carte au moins épique.
 export const CHANCE_HOLO = [0, 0, 60, 27, 10, 3], BRILLANTES_HOLO = 25;
-export const BRILLANTES = 10, SUR_LEGENDAIRE = 15, SUR_MYTHIQUE = 60, DORE = 1, DORE_HOLO = 2, VOEU = 30;
+export const BRILLANTES = 10, SUR_LEGENDAIRE = 15, SUR_MYTHIQUE = 60, DORE = 1, DORE_HOLO = 2, AU_CHOIX = 40;
 export const GROUPES = [["tous", "Tous"], ["m", "Mammifères"], ["o", "Oiseaux"], ["e", "Mer"], ["r", "Reptiles"], ["i", "Insectes"]];
 
 export const ANIMAUX_LISTE = ANIMAUX.map(([cle, nom, groupe, rang, fait, a, b], i) => ({ cle, nom, espece: groupe, groupe: groupe.length > 1 ? "m" : groupe, rang, fait, photo: { a, b }, i }));
@@ -50,6 +50,19 @@ export const COLLECTIONS = [
   ["chats", "Tous les chats", "europeen roux noir siamois mainecoon ragdoll"],
   ["chiens", "Tous les chiens", "golden labrador husky corgi shiba berger"],
 ].map(([id, nom, cles]) => ({ id: "c:" + id, nom, animaux: cles.split(" ").map((k) => PAR_CLE.get(k)), gain: id === "chats" || id === "chiens" ? 5 : 2 }));
+// Les expéditions. Mêmes chiffres dans la base (menage_partir, menage_rentrer).
+export const LIEUX = [
+  { id: "foret", nom: "Forêt", heures: 2, base: 8, holo: 5, groupe: "o", aime: "les oiseaux", image: "hibou" },
+  { id: "ocean", nom: "Océan", heures: 8, base: 20, holo: 15, groupe: "e", aime: "la mer", image: "dauphin" },
+  { id: "savane", nom: "Savane", heures: 20, base: 40, holo: 35, groupe: "m", aime: "les mammifères", image: "girafe" },
+];
+export const gainExpedition = (lieu, animaux) => Math.round(lieu.base * (10 + animaux.reduce((t, x) => t + x.rang + (x.groupe === lieu.groupe ? 2 : 0), 0)) / 10);
+export const animal = (cle) => PAR_CLE.get(cle);
+// La route à deux : une étape toutes les 5 tâches du couple (menage_etape).
+export const PAS = 5, ETAPES = ["Jardin", "Ferme", "Forêt", "Rivière", "Montagne", "Océan", "Banquise", "Désert", "Savane", "Jungle"];
+export const IMAGES_ETAPES = ["coccinelle", "vache", "cerf", "loutre", "marmotte", "baleine", "ourspolaire", "dromadaire", "zebre", "toucan"];
+// Le cadeau du jour : 7 cadeaux, sans devoir venir tous les jours (menage_bonus).
+export const CADEAUX = [1, 1, 2, 1, 1, 1, 3];
 // Les doubles donnent des étoiles à la carte.
 const ETOILES = [2, 4, 8];
 export const etoiles = (n) => ETOILES.filter((x) => n >= x).length;

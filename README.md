@@ -1,12 +1,12 @@
 # Expédition Ménage
 
 L'app où un couple note les tâches ménagères faites, voit si le partage est équitable, et collectionne les animaux du monde.
-Une tâche faite = un paquet de 3 cartes. Plus un animal est connu, plus il est rare. Le cadeau du jour et les badges donnent un booster Holo, aux meilleures chances.
+Une tâche faite = un paquet de 3 cartes. Plus un animal est connu, plus il est rare. Le cadeau du jour et les badges donnent un booster Holo, aux meilleures chances. Aussi : expéditions, route à deux, vœu garanti, légendaire au choix tous les 40 paquets.
 HTML/CSS/JS sans compilation, Supabase pour les comptes et les données, GitHub Pages pour la mise en ligne.
 
 - `regles.js` : les calculs du ménage (scores, titres, quêtes). Tout vient des tâches, rien n'est enregistré à part.
 - `cartes.js` : raretés, chances, badges, dessin des cartes et des paquets. `animaux.js` : la liste des animaux.
-- `jeu.js` : les écrans Paquets, Album et Bonus. `ouvre.js` et `fx.js` : l'ouverture d'un paquet, les éclats et les sons.
+- `jeu.js` : les écrans Paquets, Album et Bonus, et la route à deux. `voyage.js` : les expéditions. `ouvre.js` et `fx.js` : l'ouverture d'un paquet, les éclats et les sons.
 - `pioche.js` : la pioche merci (une carte cachée par jour, après avoir dit merci).
 - `store.js` : tout ce qui parle à Supabase, le mode hors ligne, la connexion.
 - `app.js`, `outils.js` : l'écran Ménage, le profil, la connexion.

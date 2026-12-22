@@ -4,7 +4,7 @@ import * as r from "./regles.js";
 import * as c from "./cartes.js";
 import { ouvrir, gagne } from "./ouvre.js";
 import { piocher } from "./pioche.js";
-import { $, el, bouton, toast, taire, ouvrirFeuille, fermerFeuille } from "./outils.js";
+import { $, el, bouton, toast, taire, demander, ouvrirFeuille, fermerFeuille } from "./outils.js";
 
 let redessiner = () => {}, aller = () => {};
 export const brancher = (f, g) => { redessiner = f; aller = g; };
@@ -14,14 +14,14 @@ export const couleur = (m) => ["#3f62e0", "#c93a62"][m?.rang ?? 0];
 export const avatar = (m, classe = "") => el("span", { className: "avatar " + classe, title: m?.prenom || "", style: `--c:${couleur(m)}` },
   el("i", { textContent: m?.photo ? "" : (m?.prenom || "?").charAt(0).toUpperCase(), style: m?.photo ? `background-image:url("${m.photo}")` : "" }));
 
-const pl = (n, mot) => `${n} ${mot}${r.s(n)}`;
-const html = (texte) => { const t = document.createElement("template"); t.innerHTML = texte; return t.content.firstElementChild; };   // seulement pour les dessins de cartes.js
-const joueur = (e) => e.joueurs.find((j) => j.user_id === e.moi) || { ouverts: 0, bonus: 3, holo: 0, croquettes: 0, cadeau: null, pris: [] };
+export const pl = (n, mot) => `${n} ${mot}${r.s(n)}`;
+export const html = (texte) => { const t = document.createElement("template"); t.innerHTML = texte; return t.content.firstElementChild; };   // seulement pour les dessins de cartes.js
+export const joueur = (e) => e.joueurs.find((j) => j.user_id === e.moi) || { ouverts: 0, bonus: 3, holo: 0, croquettes: 0, cadeau: null, pris: [] };
 const holos = (e) => joueur(e).holo || 0;
 export const paquets = (e) => { const j = joueur(e); return Math.max(0, r.compte(e.taches, e.moi) + j.bonus - j.ouverts) + holos(e); };
 const uids = (e) => e.membres.map((m) => m.user_id);
 const ERREURS = { reseau: "Il faut du réseau pour ça. Réessaie dans un instant.", "pas-assez": "Pas encore possible." };
-const surErreur = (err) => toast(ERREURS[err.code] || "Ça n'a pas marché. Réessaie.");
+export const surErreur = (err) => toast(ERREURS[err.code] || "Ça n'a pas marché. Réessaie.");
 
 // ---------- Paquets ----------
 let occupe = false;
@@ -105,7 +105,7 @@ function toutesLesCartes(e) {
   return [el("div", { className: "fi", role: "group", ariaLabel: "Trier" }, ...c.GROUPES.map(([k, nom]) => bouton(nom, () => { filtre = k; redessiner(); }, { className: k === filtre ? "on" : "", ariaPressed: String(k === filtre) }))),
     ...rangs.flat().filter(Boolean)];
 }
-const jauge = (part) => el("div", { className: "ba" }, el("i", { style: `width:${Math.min(1, part) * 100}%` }));
+export const jauge = (part) => el("div", { className: "ba" }, el("i", { style: `width:${Math.max(0, Math.min(1, part)) * 100}%` }));
 function fiche(id) {
   const e = store.etat(), { x, v } = c.lireCarte(id), a = e.cartes.find((k) => k.carte === id), prix = c.prixDe(x, v), sous = joueur(e).croquettes, qui = e.membres.find((m) => m.user_id === a?.qui);
   const auteur = x.photo[v], flickr = auteur.endsWith("*");
@@ -124,8 +124,33 @@ function fiche(id) {
   ouvrirFeuille([dessin, el("h3", { className: "centre", textContent: x.nom + (v === "b" ? " ✦" : ""), tabIndex: -1, autofocus: true }), el("p", { className: "sous centre", textContent: c.RANGS[x.rang] + (v === "b" ? ", version brillante" : "") }),
     a ? [el("p", { className: "centre", textContent: x.fait }), el("p", { className: "sous centre", textContent: `${pl(a.n, "exemplaire")}${c.etoiles(a.n) < 3 ? `, encore ${c.manque(a.n)} pour ${c.etoiles(a.n) ? "une étoile de plus" : "la première étoile"}` : ", toutes les étoiles !"}` }), el("p", { className: "sous centre", textContent: `${qui ? `Trouvé par ${qui.prenom}. ` : ""}Photo : ${auteur.replace("*", "")}, ${flickr ? "Flickr, CC BY 2.0" : "Unsplash"}.` })]
       : el("button", { type: "button", className: "bt", disabled: sous < prix, onclick: choisir }, "Choisir cette carte", el("small", { textContent: `${prix} croquettes, tu en as ${sous}` })),
-    connu ? null : bouton(voeu ? "Retirer mon vœu" : "♥ Faire un vœu", souhaiter), connu || voeu ? null : el("p", { className: "sous centre", textContent: `Un seul vœu à la fois. Quand une carte ${c.RANGS[x.rang].toLowerCase()} sort, c'est lui ${c.VOEU} fois sur 100 au moins.` }),
+    connu ? null : bouton(voeu ? "Retirer mon vœu" : "♥ Faire un vœu", souhaiter), connu || voeu ? null : el("p", { className: "sous centre", textContent: `Un seul vœu à la fois. Quand une carte ${c.RANGS[x.rang].toLowerCase()} sort, c'est lui une fois sur deux. S'il rate, il est sûr la fois d'après.` }),
     a ? null : el("p", { className: "sous centre", textContent: "Les cartes en double donnent des croquettes." }), bouton("Fermer", fermerFeuille)].flat());
+}
+
+// ---------- La route à deux ----------
+const etapesFaites = (e) => Math.floor(e.taches.length / c.PAS);
+export const etapePrete = (e) => etapesFaites(e) > (joueur(e).etapes || 0);
+export function carteRoute(e) {
+  const prise = joueur(e).etapes || 0, faites = etapesFaites(e), prete = faites > prise, reste = c.PAS - (e.taches.length % c.PAS), debut = Math.max(0, prise - 1);
+  const rond = (k) => { const n = k + 1, holo = n % 5 === 0; return el("span", { className: "etape" + (n <= prise ? " prise" : n <= faites ? " prete" : "") + (holo ? " grande" : "") }, el("i", { style: c.image(c.IMAGES_ETAPES[k % c.ETAPES.length]) }), el("small", { textContent: holo ? "2 Holo" : c.ETAPES[k % c.ETAPES.length] })); };
+  return el("section", { className: "carte route" }, el("div", { className: "tete-page" }, el("h2", { textContent: "Votre route" }), prete ? bouton("Prendre le cadeau", prendreEtape, { className: "bt" }) : el("small", { textContent: `Encore ${pl(reste, "tâche")}` })),
+    el("div", { className: "chemin" }, ...[0, 1, 2, 3].map((k) => rond(debut + k))), jauge(prete ? 1 : (c.PAS - reste) / c.PAS));
+}
+async function prendreEtape(ev) {
+  ev.currentTarget.disabled = true;
+  try { const n = await store.prendreEtape(); await store.synchroniser(); aller("paquets"); gagne(); toast(`Étape ${n} : ${c.ETAPES[(n - 1) % c.ETAPES.length]} ! ${n % 5 ? "+1 paquet" : "+2 boosters Holo"}`); } catch (err) { surErreur(err); redessiner(); }
+}
+
+// ---------- Légendaire au choix ----------
+function choisirLegendaire() {
+  const e = store.etat(), a = new Map(e.cartes.map((x) => [x.carte, x.n]));
+  const prendreLe = async (x) => {
+    if (!await demander({ titre: `Prendre ${x.nom} ?`, texte: a.has(x.cle + "-a") ? "Tu l'as déjà : ce sera un double." : "Cette carte rejoint votre album.", oui: "Oui", non: "Non", danger: false })) return;
+    try { await store.elire(x.cle); fermerFeuille(); toast(`${x.nom} rejoint l'album !`); } catch (err) { surErreur(err); }
+  };
+  ouvrirFeuille([el("h3", { textContent: "Choisis ton légendaire", tabIndex: -1, autofocus: true }), el("div", { className: "six" }, ...c.ANIMAUX_LISTE.filter((x) => x.rang === 4).sort((x, y) => a.has(x.cle + "-a") - a.has(y.cle + "-a")).map((x) => {
+    const b = el("button", { type: "button", onclick: () => prendreLe(x), ariaLabel: x.nom, className: a.has(x.cle + "-a") ? "deja" : "" }); b.innerHTML = c.carte(x, "a", false, a.get(x.cle + "-a") || 1); return b; })), bouton("Plus tard", fermerFeuille)]);
 }
 
 // ---------- Bonus ----------
@@ -142,7 +167,7 @@ function listeBonus(e) {
   };
 }
 const pret = (b) => !b.pris && b.fait >= b.but;
-export const bonusPrets = (e) => { const l = listeBonus(e); return [l.jour, ...l.semaine, ...l.badges].filter(pret).length + (piocheEtat(e) === "prete" ? 1 : 0); };
+export const bonusPrets = (e) => { const l = listeBonus(e); return [l.jour, ...l.semaine, ...l.badges].filter(pret).length + (piocheEtat(e) === "prete" ? 1 : 0) + (joueur(e).choix >= c.AU_CHOIX ? 1 : 0); };
 async function prendre(b, ev) {
   const bt = ev.currentTarget;
   bt.disabled = true;
@@ -161,7 +186,11 @@ export function ecranBonus(e) {
   const l = listeBonus(e), etat = piocheEtat(e), lui = e.membres.find((m) => m.user_id !== e.moi)?.prenom;
   const pioche = lui ? el("div", { className: "li" }, el("div", {}, el("span", { textContent: "Pioche merci" }), el("br"), el("small", { textContent: { prete: "Une carte cachée à choisir parmi cinq", prise: "Reviens demain", attend: `Dis merci à ${lui} pour une tâche` }[etat] })),
     el("button", { type: "button", className: "bt", disabled: etat !== "prete", onclick: lancerPioche, textContent: etat === "prise" ? "Prise" : "Piocher" })) : null;
-  return [ligne(l.jour, l.jour.pris ? "Cadeau du jour : reviens demain" : "Cadeau du jour", "+1 Holo"), pioche,
+  const nj = (joueur(e).jours || 0) - (l.jour.pris ? 1 : 0), ici = nj % 7, nc = joueur(e).choix || 0;
+  const semaine7 = el("section", { className: "carte cadeaux" }, el("div", { className: "tete-page" }, el("h2", { textContent: "Cadeau du jour" }), el("button", { type: "button", className: "bt", disabled: !pret(l.jour), onclick: (ev) => prendre(l.jour, ev), textContent: l.jour.pris ? "Pris" : `+${c.CADEAUX[ici]} Holo` })),
+    el("div", { className: "sept" }, ...c.CADEAUX.map((n, k) => el("span", { className: k < ici || (k === ici && l.jour.pris) ? "pris" : k === ici ? "ici" : "" }, String(n)))), el("small", { textContent: l.jour.pris ? "Reviens demain. Un jour manqué ne fait rien perdre." : "Sept cadeaux de suite, même si tu manques un jour." }));
+  const elu = el("div", { className: "li" }, el("div", {}, el("span", { textContent: "Légendaire au choix" }), jauge(nc / c.AU_CHOIX), el("small", { textContent: `${Math.min(nc, c.AU_CHOIX)} paquets ouverts sur ${c.AU_CHOIX}` })), el("button", { type: "button", className: "bt", disabled: nc < c.AU_CHOIX, onclick: choisirLegendaire, textContent: "Choisir" }));
+  return [semaine7, pioche, elu,
     el("h2", { className: "rang" }, el("span", { textContent: "Mes badges" }), el("span", { textContent: `${l.badges.filter((b) => b.pris).length} / ${l.badges.length}` })),
     el("p", { className: "sous", textContent: "Chaque badge donne un booster Holo." }), el("div", { className: "badges" }, ...l.badges.map(badge)),
     el("h2", { textContent: "Cette semaine, à deux" }), ...l.semaine.map((b) => ligne(b, b.nom, "+" + pl(b.gain, "paquet"))),

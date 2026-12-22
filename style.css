@@ -14,7 +14,7 @@ b { font-weight: 700; }
 h1, h2, h3 { font-family: var(--ft), sans-serif; font-weight: var(--fw); line-height: 1.12; }
 h1 { font-size: var(--tz); } h2 { font-size: calc(var(--tz) * .74); } h3 { font-size: calc(var(--tz) * .85); }
 h3:focus { outline: none; }
-small { font-size: 13px; } small:not(.pq small, .bt small) { color: var(--doux); }
+small { font-size: 13px; } small:not(.pq small, .bt small, .lieu small) { color: var(--doux); }
 button, input { font: inherit; color: inherit; }
 :where(button) { cursor: pointer; min-height: 44px; background: var(--champ); border: 0; border-radius: calc(var(--ra) * .8); padding: 10px 16px; font-weight: 700; touch-action: manipulation; transition: transform .12s; }
 :where(button):active { transform: scale(.96); }
@@ -54,7 +54,7 @@ header { position: relative; z-index: 2; display: flex; justify-content: space-b
 #ecran > h2, .entete { margin-top: 10px; }
 .entete { display: flex; align-items: center; justify-content: space-between; gap: 12px; } .entete .lien { flex: none; }
 nav { position: relative; z-index: 3; display: flex; background: var(--pan); padding: 6px 6px max(8px, env(safe-area-inset-bottom)); }
-nav button { flex: 1; height: 52px; padding: 0; background: none; font-size: 16px; color: var(--gr); position: relative; } nav .on { background: var(--bt); color: var(--bti); }
+nav button { flex: 1; height: 52px; padding: 0; background: none; font-size: clamp(12.5px, 3.9vw, 16px); color: var(--gr); position: relative; } nav .on { background: var(--bt); color: var(--bti); }
 nav i { position: absolute; top: 2px; right: 6%; background: var(--ac); color: var(--aci); font-style: normal; font-size: 13px; min-width: 21px; line-height: 21px; border-radius: 11px; padding: 0 5px; } nav .on i { background: var(--b2); color: var(--b2i); }
 .anime > * { animation: monte .35s both; }
 .anime > :nth-child(2) { animation-delay: .04s; } .anime > :nth-child(3) { animation-delay: .08s; } .anime > :nth-child(n+4) { animation-delay: .12s; }

@@ -2,6 +2,7 @@
 import * as store from "./store.js";
 import * as r from "./regles.js";
 import * as jeu from "./jeu.js";
+import * as voyage from "./voyage.js";
 import { $, el, bouton, toast, demander, ouvrirFeuille, fermerFeuille, confettis, photoCarree } from "./outils.js";
 
 let e = null;                   // l'état affiché (voir store.js) : { moi, email, membres, taches, cartes, joueurs, code, attente }
@@ -35,34 +36,36 @@ function noterVisite() {
 }
 
 // ---------- Les quatre écrans ----------
-const ONGLETS = [["paquets", "Paquets"], ["menage", "Ménage"], ["album", "Album"], ["bonus", "Bonus"]];
+const ONGLETS = [["paquets", "Paquets"], ["menage", "Ménage"], ["album", "Album"], ["voyage", "Voyage"], ["bonus", "Bonus"]];
 function aller(o) { onglet = o; combien = 20; afficher(true); $("#ecran").scrollTop = 0; }
 let signature = "";
 function afficher(anime) {
   noterVisite();
   const ecran = $("#ecran"), p = jeu.paquets(e), b = jeu.bonusPrets(e), pages = jeu.collectionsPretes(e), neuves = onglet === "menage" ? 0 : e.taches.filter(estNouveau).length;
   ecran.className = onglet + (anime ? " anime" : "");
-  $("#titre").textContent = onglet === "paquets" ? (p ? `${p} paquet${r.s(p)} à ouvrir` : "Plus de paquet") : { menage: "Ménage", album: "Album", bonus: "Bonus" }[onglet];
+  $("#titre").textContent = onglet === "paquets" ? (p ? `${p} paquet${r.s(p)} à ouvrir` : "Plus de paquet") : { menage: "Ménage", album: "Album", voyage: "Expéditions", bonus: "Bonus" }[onglet];
   // Paquets : on ne refait l'écran que s'il change, pour ne pas couper une animation.
   const horsLigne = !navigator.onLine, sig = onglet === "paquets" ? `${jeu.signaturePaquets(e)} ${horsLigne && e.attente}` : "";
   if (!sig || sig !== signature || anime) ecran.replaceChildren(...[
     e.attente && (horsLigne || !sig) ? el("p", { className: "attente", textContent: !horsLigne ? "Envoi en cours…" : `Hors ligne : ${e.attente} changement${r.s(e.attente)} partir${e.attente > 1 ? "ont" : "a"} au retour du réseau.` }) : null,
-    ...{ paquets: () => jeu.ecranPaquets(e, () => ouvrirTache()), menage: ecranMenage, album: () => jeu.ecranAlbum(e), bonus: () => jeu.ecranBonus(e) }[onglet](),
+    ...{ paquets: () => jeu.ecranPaquets(e, () => ouvrirTache()), menage: ecranMenage, album: () => jeu.ecranAlbum(e), voyage: () => voyage.ecran(e), bonus: () => jeu.ecranBonus(e) }[onglet](),
   ].filter(Boolean));
   signature = sig;
   $("#btn-profil").replaceChildren(avatar(e.moi, "moyen"));
   $("nav").replaceChildren(...ONGLETS.map(([o, nom]) => {
-    const n = { paquets: p, menage: neuves, album: pages, bonus: b }[o];
+    const n = { paquets: p, menage: neuves, album: pages, voyage: voyage.aFaire(e), bonus: b }[o];
     return el("button", { type: "button", className: o === onglet ? "on" : "", onclick: () => aller(o), ariaLabel: n ? `${nom}, ${n}` : nom, ariaCurrent: o === onglet ? "page" : null }, nom, n ? el("i", { textContent: n > 99 ? "99+" : n }) : "");
   }));
 }
 jeu.brancher(() => afficher(), aller);
+voyage.brancher(() => afficher());
+setInterval(() => { if (e && membre(e.moi) && !document.hidden && !$("#app").hidden && !document.querySelector("dialog[open], #ou")) afficher(); }, 30000);   // les heures des expéditions
 
 function ecranMenage() {
   const faites = r.historique(r.dansPeriode(e.taches, periode)), sc = r.scores(faites, uids()), total = faites.length, serie = r.serie(e.taches);
   const choix = el("div", { className: "periode", role: "group", ariaLabel: "Période", style: `--pos:${PERIODES.findIndex(([p]) => p === periode)}` },
     ...PERIODES.map(([p, nom]) => bouton(nom, () => { periode = p; combien = 20; afficher(); }, { className: p === periode ? "on" : "", ariaPressed: String(p === periode) })));
-  return [bouton("J'ai fait une tâche", () => ouvrirTache(), { className: "principal gros" }), lautre() ? null : carteInvitation(), choix, carteScores(sc, total),
+  return [bouton("J'ai fait une tâche", () => ouvrirTache(), { className: "principal gros" }), lautre() ? null : carteInvitation(), jeu.carteRoute(e), choix, carteScores(sc, total),
     serie > 1 ? el("p", { className: "attente", textContent: `${serie} jours d'affilée avec au moins une tâche.` }) : null, ...carteTitres(),
     ...(total ? [el("h2", { textContent: "Qui fait quoi" }), carteQuiFaitQuoi(faites), el("h2", { textContent: "Historique" }), ...lignesHistorique(faites)]
       : [el("p", { className: "rien", textContent: VIDES[periode] })])];
