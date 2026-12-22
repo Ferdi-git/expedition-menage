@@ -1,12 +1,13 @@
 // Les cartes d'animaux : raretés, badges, dessin d'une carte et d'un paquet.
 import { ANIMAUX } from "./animaux.js";
+import { VERSIONS } from "./versions.js";
 
-export const RANGS = ["", "Commun", "Rare", "Épique", "Légendaire", "Mythique"];
-export const LUEURS = ["", "#a9a196", "#2f8fff", "#b44dff", "#ffb300", "#ff3d6e"];
+export const RANGS = ["", "Commun", "Rare", "Épique", "Légendaire", "Mythique", "Fantastique"];
+export const LUEURS = ["", "#a9a196", "#2f8fff", "#b44dff", "#ffb300", "#ff3d6e", "#19e0d0"];
 // Ces chiffres sont aussi dans la base (menage_ouvrir, menage_choisir, menage_bonus) : c'est elle qui tire les cartes.
-export const CHANCE = [0, 56, 28, 11, 4, 1], DON = [0, 1, 3, 6, 15, 40], PRIX = [0, 15, 40, 90, 200, 500];
+export const CHANCE = [0, 56, 28, 11, 4, 0.8, 0.2], DON = [0, 1, 3, 6, 15, 40, 100], PRIX = [0, 15, 40, 90, 200, 500, 1500];
 // Le booster Holo : jamais de commun, plus de cartes brillantes, la dernière carte au moins épique.
-export const CHANCE_HOLO = [0, 0, 60, 27, 10, 3], BRILLANTES_HOLO = 25;
+export const CHANCE_HOLO = [0, 0, 60, 27, 10, 2.5, 0.5], BRILLANTES_HOLO = 25;
 export const BRILLANTES = 10, SUR_LEGENDAIRE = 15, SUR_MYTHIQUE = 60, DORE = 1, DORE_HOLO = 2, VOEU = 30;
 export const GROUPES = [["tous", "Tous"], ["m", "Mammifères"], ["o", "Oiseaux"], ["e", "Mer"], ["r", "Reptiles"], ["i", "Insectes"]];
 
@@ -15,7 +16,22 @@ const PAR_CLE = new Map(ANIMAUX_LISTE.map((x) => [x.cle, x]));
 export const TOTAL = ANIMAUX_LISTE.length * 2;
 // « lion-b » → { x: le lion, v: "b" }
 export const lireCarte = (id) => { const [cle, v] = id.split("-"); return { x: PAR_CLE.get(cle), v }; };
-export const prixDe = (x, v) => PRIX[x.rang] * (v === "b" ? 2 : 1);
+
+// Les versions rares : « lion-t ». Chance sur 100 cartes communes, rares ou épiques, doublée dans un booster Holo. `niveau` = son éclat, comme un rang.
+export const RARES = {
+  t: { nom: "Alt art", chance: 0.65, niveau: 4, don: 30, prix: 300 }, e: { nom: "Bébé", chance: 0.65, niveau: 4, don: 30, prix: 300 },
+  p: { nom: "Panorama", chance: 1.2, niveau: 3, don: 10, prix: 120 }, d: { nom: "Dessinée", chance: 1.6, niveau: 3, don: 15, prix: 150 }, r: { nom: "Arc-en-ciel", chance: 0.3, niveau: 5, don: 60 }, o: { nom: "Or", chance: 0.2, niveau: 5, don: 100 },
+};
+export const rare = (v) => (v > "0" && v < "4" ? RARES.p : RARES[v]);
+// Celles qui ont leur photo, une par carte : un panorama en fait trois.
+export const RARES_LISTE = VERSIONS.flatMap(([cle, v, nom, auteur]) => (v === "p" ? ["1", "2", "3"] : [v]).map((k) => ({ x: PAR_CLE.get(cle), v: k, nom, auteur }))).map((k, i) => ({ ...k, i }));
+const PAR_CARTE = new Map(RARES_LISTE.map((k) => [`${k.x.cle}-${k.v}`, k]));
+export const rareDe = (x, v) => PAR_CARTE.get(`${x.cle}-${v}`);
+export const niveau = (x, v) => rare(v)?.niveau || x.rang;
+export const sorteDe = (x, v) => rare(v)?.nom || RANGS[x.rang] + (v === "b" ? " ✦" : "");
+export const nomCarte = (x, v) => (v === "e" ? rareDe(x, v).nom : rare(v) === RARES.p ? `${x.nom} ${v}/3` : x.nom);
+export const classiques = (cartes) => cartes.filter((c) => /-[ab]$/.test(c.carte)).length;
+export const prixDe = (x, v) => rare(v)?.prix || PRIX[x.rang] * (v === "b" ? 2 : 1);
 
 // Les badges : chacun gagne les siens, une seule fois, et reçoit `gain` boosters Holo. « m: » = ménage, « a: » = album.
 export const BADGES = [
@@ -33,7 +49,7 @@ export const BADGES = [
   { id: "a:mer", nom: "10 animaux de la mer", but: 10, gain: 1, espece: "e", image: "clown" },
   { id: "a:chat", nom: "Un chat", but: 1, gain: 1, espece: "chat", image: "siamois" },
   { id: "a:chien", nom: "Un chien", but: 1, gain: 1, espece: "chien", image: "golden" },
-  { id: "a:tous", nom: "Tous les animaux", but: ANIMAUX_LISTE.length, gain: 5, image: "lion" },
+  { id: "a:tous", nom: "Tous les animaux", but: ANIMAUX_LISTE.filter((x) => x.rang < 6).length, gain: 5, image: "lion" },
 ];
 // Les collections : tous les animaux d'une page (normal ou brillant) = des boosters Holo. Même liste dans la table menage_collections.
 export const COLLECTIONS = [
@@ -63,14 +79,18 @@ export function trouves(cartes, espece) {
 
 // ---------- Dessins (du HTML fait seulement avec la liste ci-dessus, jamais avec un texte tapé) ----------
 // Grande photo : 3 animaux par fichier, normale à gauche, brillante à droite. Vignette : 30 animaux par fichier.
-export const fichier = (x) => `animaux/g${Math.floor(x.i / 3)}.webp`;
+// Une version rare avec sa photo a son fichier ; ses vignettes sont dans w0.webp. L'arc-en-ciel et l'or recolorent la photo normale.
+export const fichier = (x, v) => rareDe(x, v) ? `animaux/${x.cle}-${v > "0" && v < "4" ? "p" : v}.webp` : `animaux/g${Math.floor(x.i / 3)}.webp`;
 export function photo(x, v, grande) {
+  const k = rareDe(x, v), p = "123".indexOf(v);
+  if (k && grande) return `background:url(${fichier(x, v)}) ${p < 0 ? 0 : p * 50}% 0/${p < 0 ? 100 : 300}% 100%`;
+  if (k) return `background:url(animaux/w0.webp) ${((k.i % 10) / 9) * 100}% ${(Math.floor(k.i / 10) / (Math.ceil(RARES_LISTE.length / 10) - 1)) * 100}%/1000% ${Math.ceil(RARES_LISTE.length / 10) * 100}%`;
   if (grande) return `background:url(${fichier(x)}) ${v === "b" ? 100 : 0}% ${(x.i % 3) * 50}%/200% 300%`;
   const q = x.i % 30, colonne = (q % 5) * 2 + (v === "b");
   return `background:url(animaux/v${Math.floor(x.i / 30)}.webp) ${(colonne / 9) * 100}% ${Math.floor(q / 5) * 20}%/1000% 600%`;
 }
-export const carte = (x, v, grande, n = 1) => `<span class="ct r${x.rang}${v === "b" ? " br" : ""}${etoiles(n) === 3 ? " max" : ""}"><span class="im" style="${photo(x, v, grande)}"></span><span class="no"><span>${x.nom}</span></span>${v === "b" ? '<span class="et">✦</span>' : ""}${n > 1 ? `<span class="ets">${"★".repeat(etoiles(n))}</span>` : ""}</span>`;
-export const manquante = (x, v) => `<span class="ct mq"><span><b>${v === "b" ? "✦" : "?"}</b><br>${x.nom}</span></span>`;
+export const carte = (x, v, grande, n = 1) => `<span class="ct ${rare(v) ? `v${rare(v) === RARES.p ? "p" : v}` : `r${x.rang}${v === "b" ? " br" : ""}`}${etoiles(n) === 3 ? " max" : ""}"><span class="im" style="${photo(x, v, grande)}"></span>${rare(v) ? '<span class="ef"></span>' : ""}<span class="no"><span>${nomCarte(x, v)}</span></span>${v === "b" ? '<span class="et">✦</span>' : ""}${n > 1 ? `<span class="ets">${"★".repeat(etoiles(n))}</span>` : ""}</span>`;
+export const manquante = (x, v) => `<span class="ct mq"><span><b>${v === "b" ? "✦" : "?"}</b><br>${nomCarte(x, v)}</span></span>`;
 
 const TRIOS = [["panda", "roux", "macareux"], ["tigre", "golden", "ara"], ["ara", "lion", "pandaroux"], ["girafe", "loup", "rainette"], ["loup", "corgi", "clown"], ["lion", "rainette", "lapin"]];
 export const face = (n, sorte) => `<span class="pf"><span class="ph">${TRIOS[n % 6].map((k) => `<b><i style="${photo(PAR_CLE.get(k), "a", true)}"></i></b>`).join("")}</span><em><span>Animaux<br>du monde</span><small>${{ holo: "Booster Holo", dore: "Paquet doré" }[sorte] || "3 cartes"}</small></em><span class="vol"></span><span class="lu"></span></span>`;

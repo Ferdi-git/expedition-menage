@@ -4,7 +4,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import { ANIMAUX } from "../animaux.js";
-import { CHANCE, CHANCE_HOLO, BRILLANTES_HOLO, DON, PRIX, BADGES, COLLECTIONS } from "../cartes.js";
+import { CHANCE, CHANCE_HOLO, BRILLANTES_HOLO, DON, PRIX, BADGES, COLLECTIONS, RARES, RARES_LISTE, niveau, rare, lireCarte } from "../cartes.js";
 
 const racine = process.env.PGLITE;
 test("la base", { skip: !racine && "PGLITE non défini" }, async (t) => {
@@ -101,29 +101,32 @@ test("la base", { skip: !racine && "PGLITE non défini" }, async (t) => {
 
     // Les chances, les garanties et les croquettes, sur 3000 paquets.
     await db.query("update menage_joueurs set bonus = 5000, sans = 0, sansm = 0 where user_id = $1", [ana]);
-    const rangs = [0, 0, 0, 0, 0, 0]; let brillantes = 0, sansL = 0, sansM = 0, dons = (await joueur(ana)).croquettes;
+    const rangs = [0, 0, 0, 0, 0, 0, 0]; const versions = {}; let brillantes = 0, sansL = 0, sansM = 0, dons = (await joueur(ana)).croquettes;
     for (let n = 0; n < 60; n++) {
       const l = (await db.transaction(async (tx) => { await tx.exec(`set local app.uid = '${ana}'`); return tx.query("select menage_ouvrir() l from generate_series(1, 50)"); })).rows;
       for (const { l: cartes } of l) {
-        sansL = cartes.some((c) => c.rang >= 4) ? 0 : sansL + 1; sansM = cartes.some((c) => c.rang === 5) ? 0 : sansM + 1;
+        sansL = cartes.some((c) => /[ab]$/.test(c.carte) && c.rang >= 4) ? 0 : sansL + 1; sansM = cartes.some((c) => /[ab]$/.test(c.carte) && c.rang >= 5) ? 0 : sansM + 1;
         assert.ok(sansL < 15 && sansM < 60 && cartes[2].rang >= 2);
         for (const c of cartes) {
-          const [cle, v] = c.carte.split("-"); assert.equal(ANIMAUX.find((a) => a[0] === cle)[3], c.rang);
-          rangs[c.rang]++; brillantes += v === "b"; dons += c.don; assert.equal(c.don, c.nouv ? 0 : DON[c.rang] * (v === "b" ? 3 : 1));
+          const { x, v } = lireCarte(c.carte), sp = rare(v); assert.equal(niveau(x, v), c.rang); dons += c.don;
+          if (sp) { versions[sp.nom] = (versions[sp.nom] || 0) + 1; assert.ok(x.rang < 6); assert.equal(c.don, c.nouv ? 0 : sp.don); continue; }
+          rangs[c.rang]++; brillantes += v === "b"; assert.equal(c.don, c.nouv ? 0 : DON[c.rang] * (v === "b" ? 3 : 1));
         }
       }
     }
     assert.equal((await joueur(ana)).croquettes, dons);
     assert.ok(Math.abs(brillantes / 9000 - 0.1) < 0.02);
-    assert.ok(Math.abs(rangs[3] / 9000 - CHANCE[3] / 100) < 0.02 && rangs[4] / 9000 > 0.03 && rangs[5] / 9000 > 0.007 && rangs[5] / 9000 < 0.025, rangs.join());
+    assert.ok(Math.abs(rangs[3] / 9000 - CHANCE[3] / 100) < 0.02 && rangs[4] / 9000 > 0.03 && rangs[5] / 9000 > 0.005 && rangs[5] / 9000 < 0.025 && rangs[6] > 4 && rangs[6] < 40, rangs.join());
+    for (const s of Object.values(RARES)) assert.ok(Math.abs(versions[s.nom] / 86.4 - s.chance) < 0.45, `${s.nom} : ${versions[s.nom]}`);
   });
 
   await t.test("les boosters Holo : meilleures chances, comptés à part", async () => {
     await refuse(comme(ana, "select menage_ouvrir(true)"), /plus de booster/);
-    const avant = (await db.query("update menage_joueurs set holo = 1000, sans = 0, sansm = 0 where user_id = $1 returning ouverts", [ana])).rows[0].ouverts, rangs = [0, 0, 0, 0, 0, 0]; let brillantes = 0;
+    const avant = (await db.query("update menage_joueurs set holo = 1000, sans = 0, sansm = 0 where user_id = $1 returning ouverts", [ana])).rows[0].ouverts, rangs = [0, 0, 0, 0, 0, 0, 0]; let brillantes = 0;
     const l = (await db.transaction(async (tx) => { await tx.exec(`set local app.uid = '${ana}'`); return tx.query("select menage_ouvrir(true) l from generate_series(1, 1000)"); })).rows;
-    for (const { l: cartes } of l) { assert.ok(cartes[2].rang >= 3); for (const c of cartes) brillantes += c.carte.endsWith("-b"); for (const c of cartes.slice(0, 2)) rangs[c.rang]++; }
-    CHANCE_HOLO.forEach((p, i) => assert.ok(Math.abs(rangs[i] / 20 - p) < 4, rangs.join()));
+    for (const { l: cartes } of l) { assert.ok(cartes[2].rang >= 3); for (const c of cartes) brillantes += c.carte.endsWith("-b"); for (const c of cartes.slice(0, 2)) if (/[ab]$/.test(c.carte)) rangs[c.rang]++; }
+    const prise = Object.values(RARES).reduce((t, s) => t + s.chance * 2, 0) / 100;          // les versions rares prennent la place des rangs 1 à 3
+    CHANCE_HOLO.forEach((p, i) => assert.ok(Math.abs(rangs[i] / 20 - p * (i < 4 ? 1 - prise : 1)) < 4, rangs.join()));
     assert.ok(Math.abs(brillantes / 3000 - BRILLANTES_HOLO / 100) < 0.03);
     assert.deepEqual((await db.query("select holo, ouverts from menage_joueurs where user_id=$1", [ana])).rows[0], { holo: 0, ouverts: avant });
   });
@@ -134,7 +137,11 @@ test("la base", { skip: !racine && "PGLITE non défini" }, async (t) => {
     const avant = (await db.query("update menage_joueurs set croquettes = 450 where user_id=$1 returning croquettes", [ana])).rows[0].croquettes;
     await comme(ana, "select menage_choisir('lion-b')"); await comme(ana, "select menage_choisir('lion-b')");
     assert.equal((await db.query("select croquettes c from menage_joueurs where user_id=$1", [ana])).rows[0].c, avant - PRIX[4] * 2);
-    await refuse(comme(ana, "select menage_choisir('licorne-a')"), /inconnue/);
+    await refuse(comme(ana, "select menage_choisir('licorn-a')"), /inconnue/);
+    for (const k of ["lion-r", "lion-o", "okapi-t", "lion-1", "lion", "lion-t-x"]) await refuse(comme(ana, "select menage_choisir($1)", [k]), /inconnue/);
+    assert.deepEqual((await db.query("select cle || '-' || v c from menage_versions")).rows.map((x) => x.c).sort(), RARES_LISTE.map((k) => `${k.x.cle}-${k.v}`).sort());
+    await db.query("delete from menage_cartes where carte = 'lion-t'"); await db.query("update menage_joueurs set croquettes = 299 where user_id=$1", [ana]); await refuse(comme(ana, "select menage_choisir('lion-t')"), /pas assez/);
+    await db.query("update menage_joueurs set croquettes = 450 where user_id=$1", [ana]); await comme(ana, "select menage_choisir('lion-t')"); assert.equal((await db.query("select croquettes c from menage_joueurs where user_id=$1", [ana])).rows[0].c, 150);
     await comme(zoe, "select menage_bonus('jour')"); await refuse(comme(zoe, "select menage_bonus('jour')"), /déjà pris/);
     await refuse(comme(zoe, "select menage_choisir('lion-a')"), /pas assez/);
     await refuse(comme(zoe, "select menage_bonus('a:vingt')"), /pas encore/);
@@ -166,7 +173,7 @@ test("la base", { skip: !racine && "PGLITE non défini" }, async (t) => {
     const liste = (await db.query("select 'c:' || id id, array_agg(cle order by cle) l from menage_collections group by id order by 1")).rows;
     assert.deepEqual(liste.map((x) => [x.id, x.l]), COLLECTIONS.map((k) => [k.id, k.animaux.map((x) => x.cle).sort()]).sort((a, b) => (a[0] < b[0] ? -1 : 1)));
     // Le vœu sort bien plus souvent, puis s'efface.
-    await db.query("delete from menage_cartes where couple_id=$1", [couple]); await refuse(comme(ana, "select menage_voeu('licorne')"), /foreign key/);
+    await db.query("delete from menage_cartes where couple_id=$1", [couple]); await refuse(comme(ana, "select menage_voeu('licorn')"), /foreign key/);
     await db.query("update menage_joueurs set bonus = bonus + 100000 where user_id=$1", [ana]);
     let sorti = 0;
     for (let n = 0; n < 40; n++) {
@@ -176,7 +183,7 @@ test("la base", { skip: !racine && "PGLITE non défini" }, async (t) => {
     assert.ok(sorti >= 6, "vœu sorti " + sorti);                                      // sans le vœu, on en attendrait 3 ou 4
     // Les collections.
     await db.query("delete from menage_cartes where couple_id=$1", [couple]);
-    for (const k of ["lion-a", "elephant-b", "girafe-a", "zebre-a", "guepard-a"]) await db.query("insert into menage_cartes (couple_id, carte, qui) values ($1, $2, $3)", [couple, k, ana]);
+    for (const k of ["lion-a", "elephant-e", "girafe-o", "zebre-2", "guepard-a"]) await db.query("insert into menage_cartes (couple_id, carte, qui) values ($1, $2, $3)", [couple, k, ana]);
     await refuse(comme(ana, "select menage_bonus('c:savane')"), /pas encore/); await db.query("insert into menage_cartes (couple_id, carte, qui) values ($1, 'hippopotame-a', $2)", [couple, ana]);
     const holo = (await j()).holo; assert.equal((await comme(ana, "select menage_bonus('c:savane') n"))[0].n, 2); assert.equal((await j()).holo, holo + 2);
     await refuse(comme(ana, "select menage_bonus('c:savane')"), /déjà pris/); await refuse(comme(ana, "select menage_bonus('c:rien')"), /pas encore/);

@@ -1,7 +1,7 @@
 // Les animaux du jeu, dans l'ordre des photos du dossier animaux/ (en ajouter un : toujours à la fin).
-// [clé, nom, groupe, rang de 1 (peu connu) à 5 (le plus connu), petit fait, photo de qui, photo brillante de qui]
-// Groupes : m mammifères, o oiseaux, e mer, r reptiles et amphibiens, i insectes et petites bêtes, chat, chien.
-// Photos : Unsplash, ou Flickr sous licence CC BY 2.0 quand le nom finit par *.
+// [clé, nom, groupe, rang de 1 (peu connu) à 5 (le plus connu), 6 pour les fantastiques, petit fait, photo de qui, photo brillante de qui]
+// Groupes : m mammifères, o oiseaux, e mer, r reptiles et amphibiens, i insectes et petites bêtes, chat, chien, f fantastiques.
+// Photos : Unsplash, ou Flickr sous licence CC BY 2.0 quand le nom finit par *. « The Met » : œuvre du musée, domaine public.
 export const ANIMAUX = [
   ["europeen", "Chat européen", "chat", 5, "Le chat de gouttière, le plus courant dans nos maisons.", "Azad Verma", "Loan"],
   ["roux", "Chat roux", "chat", 5, "Environ quatre chats roux sur cinq sont des mâles.", "Sam Chang", "Amber Kipp"],
@@ -213,4 +213,9 @@ export const ANIMAUX = [
   ["maki", "Lémurien", "m", 2, "Il vit à Madagascar et adore les bains de soleil.", "Eszter Sólyom", "Zdeněk Macháček"],
   ["bison", "Bison", "m", 2, "Malgré son poids, il court plus vite qu’un cheval au trot.", "Jonathan Mast", "Tevin Trinh"],
   ["capybara", "Capybara", "m", 2, "Le plus gros rongeur du monde, ami de tous.", "Anna Roberts", "Anton Ryazanov"],
+  ["licorne", "Licorne", "f", 6, "Au Moyen Âge, on vendait des dents de narval comme cornes de licorne.", "The Met", "Dariia Lemesheva"],
+  ["dragon", "Dragon", "f", 6, "En Chine, il apporte la pluie. En Europe, il garde un trésor.", "Robert Cavlovic", "Ravit Sages"],
+  ["griffon", "Griffon", "f", 6, "Tête d’aigle, corps de lion : il garde l’or des montagnes.", "Jeffrey Eisen", "Andrey Vyushkov"],
+  ["phenix", "Phénix", "f", 6, "Il brûle, puis renaît de ses cendres.", "The Met", "The Met"],
+  ["pegase", "Pégase", "f", 6, "Le cheval ailé qui apporte la foudre à Zeus.", "ZJ Luk", "maks_d"],
 ];

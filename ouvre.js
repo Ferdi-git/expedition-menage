@@ -1,27 +1,27 @@
 // L'ouverture d'un paquet : on le déchire au doigt, il explose, puis chaque carte se retourne.
-import { RANGS, LUEURS, etoiles, TOTAL, carte, face, fichier, garder, lireCarte, muet, photo } from "./cartes.js";
+import { LUEURS, etoiles, TOTAL, carte, classiques, face, fichier, garder, lireCarte, muet, niveau, photo, rare, rareDe, sorteDe } from "./cartes.js";
 import { CALME, FX, SON, vib } from "./fx.js";
 const app = document.getElementById("app"),
   $ = (s, r = document) => r.querySelector(s),
   att = (ms) => new Promise((r) => setTimeout(r, ms));
 const s = (n, m) => `${n} ${m}${n > 1 ? "s" : ""}`,
-  CLAIRES = ["", "#fff", "#7dbaff", "#d49bff", "#ffcf4a", "#ff8fab"];
+  CLAIRES = ["", "#fff", "#7dbaff", "#d49bff", "#ffcf4a", "#ff8fab", "#8ffff2"];
 
 const ARC = ["#ff3d6e", "#ff9a3d", "#ffe14d", "#3ddc84", "#3da5ff", "#b44dff"],
-  COUL = (r) => (r == 5 ? ARC : r == 4 ? ["#ffd24a", "#fff3b8", "#ff9d00"] : r == 3 ? ["#c46bff", "#f0c9ff", "#7a3cf0"] : r == 2 ? ["#4aa3ff", "#c9e4ff"] : ["#ffffff", "#e3d9c6"]);
+  COUL = (r) => (r == 6 ? ["#19e0d0", "#fff", "#b79bff", "#ff8fe0", "#5b2bd6"] : r == 5 ? ARC : r == 4 ? ["#ffd24a", "#fff3b8", "#ff9d00"] : r == 3 ? ["#c46bff", "#f0c9ff", "#7a3cf0"] : r == 2 ? ["#4aa3ff", "#c9e4ff"] : ["#ffffff", "#e3d9c6"]);
 const RESS = "cubic-bezier(.2,1.6,.35,1)",
   an = (e, k, d, o = {}) => e.animate(k, { duration: CALME ? 1 : d, fill: "forwards", easing: "ease-out", ...o }).finished.catch(() => {});
 // cartes : ce que la base a tiré. avant : cartes dans l'album juste avant. reste : paquets encore à ouvrir. holo : un booster Holo.
 // Rend true si on veut en ouvrir un autre.
 export async function ouvrir(cartes, { avant = 0, reste = 0, n = 0, holo = false } = {}) {
   SON.pret();
-  const L = cartes.map((c) => ({ ...lireCarte(c.carte), nouv: c.nouv, don: c.don, n: c.n })).sort((a, b) => a.x.rang - b.x.rang || (a.v > b.v ? 1 : -1)),
-    max = Math.max(...L.map((l) => l.x.rang)),
+  const L = cartes.map((c) => ({ ...lireCarte(c.carte), id: c.carte, nouv: c.nouv, don: c.don, n: c.n })).map((l) => ({ ...l, r: niveau(l.x, l.v) })).sort((a, b) => a.r - b.r || (a.v > b.v ? 1 : -1)),
+    max = Math.max(...L.map((l) => l.r)),
     av = avant;
   const d = document.createElement("div");
   d.id = "ou";
   // Que des légendaires : le paquet est doré.
-  const sorte = L[0].x.rang >= 4 ? "dore" : holo ? "holo" : "";
+  const sorte = L[0].r >= 4 ? "dore" : holo ? "holo" : "";
   d.className = sorte;
   d.setAttribute("role", "dialog");
   d.setAttribute("aria-label", "Ouverture du paquet");
@@ -62,7 +62,7 @@ export async function ouvrir(cartes, { avant = 0, reste = 0, n = 0, holo = false
     },
     lum = (r, n) => {
       d.style.setProperty("--h", LUEURS[r] == "#a9a196" ? "#fff" : LUEURS[r]);
-      d.classList.toggle("arc", r == 5 && !n);
+      d.classList.toggle("arc", r >= 5 && !n);
     };
   const flash = (ms = 350, o = 1) => an(bl, [{ opacity: o }, { opacity: 0 }], ms),
     secoue = (f, ms = 400) =>
@@ -75,7 +75,7 @@ export async function ouvrir(cartes, { avant = 0, reste = 0, n = 0, holo = false
       );
   const im = L.map((l) => {
     const i = new Image();
-    i.src = fichier(l.x);
+    i.src = fichier(l.x, l.v);
     return i.decode().catch(() => {});
   });
   try {
@@ -192,7 +192,7 @@ export async function ouvrir(cartes, { avant = 0, reste = 0, n = 0, holo = false
     fa.animate([{ opacity: 0.7 }, { opacity: 1, transform: "scale(1.25,1.5)" }], { duration: tr, fill: "forwards" });
     vib(Array.from({ length: (tr / 60) | 0 }, () => [18, 42]).flat());
     await w(tr);
-    if (max == 5) lum(5);
+    if (max >= 5) lum(max);
     SON.boum();
     vib([60, 30, 90]);
     flash(420);
@@ -209,8 +209,8 @@ export async function ouvrir(cartes, { avant = 0, reste = 0, n = 0, holo = false
     const dk = document.createElement("div");
     dk.className = "dk";
     dk.innerHTML = L.map(
-      ({ x, v }, i) =>
-        `<div class="pi" style="z-index:${3 - i}"><div class="au" style="--h:${LUEURS[x.rang]}"></div><div class="til"><div class="fa"><div class="do">Animaux<br>du monde</div>${carte(x, v, 1)}</div></div></div>`,
+      ({ x, v, r }, i) =>
+        `<div class="pi" style="z-index:${3 - i}"><div class="au" style="--h:${LUEURS[r]}"></div><div class="til"><div class="fa"><div class="do">Animaux<br>du monde</div>${carte(x, v, 1)}</div></div></div>`,
     ).join("");
     sc.append(dk);
     sc.insertAdjacentHTML("beforeend", '<div class="inf"></div>');
@@ -245,8 +245,7 @@ export async function ouvrir(cartes, { avant = 0, reste = 0, n = 0, holo = false
     await q(Promise.race([Promise.all(im), att(4000)]));
     // 3. chaque carte se retourne, avec plus ou moins de suspense
     for (let i = 0; i < 3; i++) {
-      const { x, v, nouv, don, n: total } = L[i],
-        r = x.rang,
+      const { x, v, r, nouv, don, n: total } = L[i],
         C = COUL(r),
         e = pi[i],
         f = $(".fa", e),
@@ -303,7 +302,7 @@ export async function ouvrir(cartes, { avant = 0, reste = 0, n = 0, holo = false
             ["38% 48%", 2, 1.7],
             ["52% 42%", 1.5, 1.1],
           ];
-          for (const [o, a, b] of r == 5 ? g : g.slice(1)) {
+          for (const [o, a, b] of r >= 5 ? g : g.slice(1)) {
             cu.innerHTML = `<i style="${photo(x, v, 1)}"></i>`;
             SON.boum();
             vib(30);
@@ -311,12 +310,12 @@ export async function ouvrir(cartes, { avant = 0, reste = 0, n = 0, holo = false
             t.style.transformOrigin = "50% 50%";
             const [ox, oy] = o.split(" ").map(parseFloat);
             t.animate([{ transform: `translate(-50%,-50%) scale(${a}) translate(${50 - ox}%,${50 - oy}%)` }, { transform: `translate(-50%,-50%) scale(${b}) translate(${(50 - ox) * 0.8}%,${(50 - oy) * 0.8}%)` }], {
-              duration: r == 5 ? 430 : 400,
+              duration: r >= 5 ? 430 : 400,
               fill: "forwards",
               easing: "cubic-bezier(.1,.8,.3,1)",
             });
             flash(140, 0.8);
-            await w(r == 5 ? 400 : 370);
+            await w(r >= 5 ? 400 : 370);
           }
           cu.remove();
         }
@@ -344,13 +343,13 @@ export async function ouvrir(cartes, { avant = 0, reste = 0, n = 0, holo = false
         SON.boum();
         SON.gain(r);
         flash(500);
-        secoue(r == 5 ? 34 : 26, 620);
+        secoue(r >= 5 ? 34 : 26, 620);
         vib([120, 40, 60, 40, 200]);
         [0, 0.1, 0.22].forEach((t, n) => FX.anneau(cx, cy, C[n % C.length], 460 - n * 60, 40 - n * 8, t));
         FX.feu(cx, cy, 130, C, 1200);
         FX.conf(0, app.clientHeight, 70, [...C, "#fff"], 1500, { a: -1.1, e: 0.35, d: 0.4 });
         FX.conf(app.clientWidth, app.clientHeight, 70, [...C, "#fff"], 1500, { a: -2.04, e: 0.35, d: 0.4 });
-        if (r == 5) setTimeout(() => d.isConnected && FX.pluie(110, C), 500);
+        if (r >= 5) setTimeout(() => d.isConnected && FX.pluie(110, C), 500);
         await w(330);
       } else {
         const ch = [0, 60, 170, 480][r] + (v == "b" ? 160 : 0);
@@ -407,8 +406,8 @@ export async function ouvrir(cartes, { avant = 0, reste = 0, n = 0, holo = false
         til.style.setProperty("--gx", 50 + a * 90 + "%");
         til.style.setProperty("--gy", 50 + c * 90 + "%");
       };
-      const mot = RANGS[r] + (v == "b" ? " ✦" : "");
-      inf.innerHTML = `<b style="color:${CLAIRES[r]}">${[...mot].map((c) => `<span>${c == " " ? "&nbsp;" : c}</span>`).join("")}</b><p>${x.fait}</p>`;
+      const mot = sorteDe(x, v);
+      inf.innerHTML = `<b style="color:${CLAIRES[r]}">${[...mot].map((c) => `<span>${c == " " ? "&nbsp;" : c}</span>`).join("")}</b><p>${(rare(v) && v != "e" && rareDe(x, v)?.nom) || x.fait}</p>`;
       [...inf.querySelectorAll("b span")].forEach((s, n) =>
         s.animate(
           [
@@ -459,7 +458,8 @@ export async function ouvrir(cartes, { avant = 0, reste = 0, n = 0, holo = false
   d.style.setProperty("--h", LUEURS[max]);
   $("[data-pa]", d).remove();
   $(".cut", d)?.remove();
-  const nv = L.filter((l) => l.nouv).length;
+  const nv = L.filter((l) => l.nouv).length,
+    nc = classiques(L.filter((l) => l.nouv).map((l) => ({ carte: l.id })));
   sc.innerHTML = `<div class="fin"><h1>${nv ? s(nv, "nouvelle") + (nv > 1 ? " cartes !" : " carte !") : "Que des doublons"}</h1><div class="gr">${L.map(({ x, v, n }) => carte(x, v, 0, n)).join("")}</div><div class="ba"><i style="width:${(av / TOTAL) * 100}%"></i></div><p class="cpt"><span class="n">${av}</span> cartes sur ${TOTAL}</p>${reste ? `<button class="bt" data-enc>Encore un paquet<small>il t’en reste ${reste}</small></button>` : ""}<button class="bt cl">Ranger dans l’album</button></div>`;
   [...sc.querySelectorAll(".gr .ct")].forEach((c, i) => {
     c.animate([{ transform: `translateY(70vh) rotate(${(i - 1) * 40}deg) scale(1.3)` }, { transform: "translateY(-7%) scale(1.05)", offset: 0.7 }, { transform: "none" }], {
@@ -475,7 +475,7 @@ export async function ouvrir(cartes, { avant = 0, reste = 0, n = 0, holo = false
           SON.tampon();
           vib(14);
           const [x, y] = mid(c);
-          FX.feu(x, y, 12 + L[i].x.rang * 7, COUL(L[i].x.rang), 420);
+          FX.feu(x, y, 12 + L[i].r * 7, COUL(L[i].r), 420);
         },
         380 + i * 110,
       );
@@ -487,13 +487,13 @@ export async function ouvrir(cartes, { avant = 0, reste = 0, n = 0, holo = false
         if (b) r("enc" in b.dataset);
       }),
   );
-  if (nv)
+  if (nc)
     setTimeout(
       () => {
         if (!sc.isConnected) return;
         const i = $(".fin .ba i", sc);
-        if (i) i.style.width = ((av + nv) / TOTAL) * 100 + "%";
-        for (let k = 1; k <= nv; k++)
+        if (i) i.style.width = ((av + nc) / TOTAL) * 100 + "%";
+        for (let k = 1; k <= nc; k++)
           setTimeout(() => {
             const n = $(".n", sc);
             if (n) {

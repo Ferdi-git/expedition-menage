@@ -43,7 +43,7 @@ async function lancer(moi) {
   occupe = true;
   try {
     for (let encore = true; encore;) {
-      const e = store.etat(), n = joueur(e).ouverts, holo = holos(e) > 0, reste = paquets(e) - 1, avant = cartesDe(e).length, dessus = $(".pile .pq:last-child");
+      const e = store.etat(), n = joueur(e).ouverts, holo = holos(e) > 0, reste = paquets(e) - 1, avant = c.classiques(cartesDe(e)), dessus = $(".pile .pq:last-child");
       const tremble = dessus?.animate([{ transform: "rotate(-2.5deg)" }, { transform: "rotate(2.5deg)" }], { duration: 90, direction: "alternate", iterations: Infinity });
       let cartes;
       try { cartes = await store.ouvrirPaquet(holo); } finally { tremble?.cancel(); }
@@ -60,10 +60,10 @@ export function annoncerTrouvailles(e) {
   if (document.hidden || dernier <= vu) return;
   c.garder(cle, dernier);
   if (!vu) return;
-  const belles = e.cartes.filter((k) => Date.parse(k.cree) > vu && k.qui && k.qui !== e.moi).map((k) => ({ qui: k.qui, x: c.lireCarte(k.carte).x })).filter((k) => k.x?.rang >= 4).sort((a, b) => b.x.rang - a.x.rang);
+  const belles = e.cartes.filter((k) => Date.parse(k.cree) > vu && k.qui && k.qui !== e.moi).map((k) => ({ qui: k.qui, ...c.lireCarte(k.carte) })).map((k) => ({ ...k, rang: k.x ? c.niveau(k.x, k.v) : 0 })).filter((k) => k.rang >= 4).sort((a, b) => b.rang - a.rang);
   if (!belles.length) return;
-  const { qui, x } = belles[0], nom = e.membres.find((m) => m.user_id === qui)?.prenom || "L'autre";
-  toast(belles.length > 1 ? `${nom} a trouvé ${belles.length} cartes très rares, dont ${x.nom} !` : `${nom} a trouvé une carte ${c.RANGS[x.rang].toLowerCase()} : ${x.nom} !`);
+  const { qui, x, v } = belles[0], nom = e.membres.find((m) => m.user_id === qui)?.prenom || "L'autre";
+  toast(belles.length > 1 ? `${nom} a trouvé ${belles.length} cartes très rares, dont ${c.nomCarte(x, v)} !` : `${nom} a trouvé une carte ${c.sorteDe(x, v).toLowerCase()} : ${c.nomCarte(x, v)} !`);
 }
 
 // ---------- Pioche merci : une par jour, après avoir dit merci ----------
@@ -84,20 +84,30 @@ const lAutre = (e) => e.membres.find((m) => m.user_id !== e.moi), regarde = (e) 
 const collections = (e, qui = e.moi) => { const l = new Set(cartesDe(e, qui).map((x) => x.carte.split("-")[0])), pris = e.joueurs.find((x) => x.user_id === qui)?.pris || []; return c.COLLECTIONS.map((k) => ({ ...k, holo: true, but: k.animaux.length, fait: k.animaux.filter((x) => l.has(x.cle)).length, pris: pris.includes(k.id) })); };
 export const collectionsPretes = (e) => collections(e).filter(pret).length;
 export function ecranAlbum(e) {
-  const deux = (nom, liste, actuel, changer) => el("div", { className: "periode deux", role: "group", ariaLabel: nom, style: `--pos:${actuel === liste[0][0] ? 0 : 1}` }, ...liste.map(([k, texte]) => bouton(texte, () => { changer(k); redessiner(); }, { className: k === actuel ? "on" : "", ariaPressed: String(k === actuel) })));
-  const autre = lAutre(e), qui = regarde(e), n = cartesDe(e, qui).length;
+  const deux = (nom, liste, actuel, changer) => el("div", { className: `periode${liste.length === 2 ? " deux" : ""}`, role: "group", ariaLabel: nom, style: `--pos:${liste.findIndex(([k]) => k === actuel)}` }, ...liste.map(([k, texte]) => bouton(texte, () => { changer(k); redessiner(); }, { className: k === actuel ? "on" : "", ariaPressed: String(k === actuel) })));
+  const autre = lAutre(e), qui = regarde(e), n = c.classiques(cartesDe(e, qui));
   return [autre ? deux("Album", [[e.moi, "Mon album"], [autre.user_id, autre.prenom]], qui, (k) => { album = k; }) : null, el("p", { className: "compte", textContent: `${n} cartes sur ${c.TOTAL}` }), jauge(n / c.TOTAL),
-    deux("Vue", [["cartes", "Cartes"], ["pages", "Collections"]], vue, (k) => { vue = k; }), ...(vue === "cartes" ? toutesLesCartes(e, qui) : pagesCollections(e, qui))].filter(Boolean);
+    deux("Vue", [["cartes", "Cartes"], ["pages", "Collections"], ["rares", "Rares"]], vue, (k) => { vue = k; }), ...{ cartes: toutesLesCartes, pages: pagesCollections, rares: versionsRares }[vue](e, qui)].filter(Boolean);
 }
 function pagesCollections(e, qui) {
   const moi = qui === e.moi, a = new Map(cartesDe(e, qui).map((x) => [x.carte, x.n])), ordre = (k) => (pret(k) ? 0 : k.pris ? 2 : 1);
   return collections(e, qui).sort((x, y) => ordre(x) - ordre(y)).map((k) => el("section", { className: "carte page" }, el("div", { className: "tete-page" }, el("h2", { textContent: k.nom }), moi && pret(k) ? el("button", { type: "button", className: "bt", onclick: (ev) => prendre(k, ev), textContent: `+${k.gain} Holo` }) : el("b", { textContent: k.pris ? "Complète ✓" : `${k.fait} / ${k.but}` })),
-    el("div", { className: "six" }, ...k.animaux.map((x) => { const v = !a.has(x.cle + "-a") && a.has(x.cle + "-b") ? "b" : "a", n = a.get(`${x.cle}-${v}`) || 0; return el("button", { type: "button", onclick: () => fiche(`${x.cle}-${v}`, qui), ariaLabel: x.nom + (n ? "" : ", à trouver") }, html(n ? c.carte(x, v, false, n) : c.manquante(x, v))); })),
+    el("div", { className: "six" }, ...k.animaux.map((x) => { const v = [..."abte123dro"].find((v) => a.has(`${x.cle}-${v}`)) || "a", n = a.get(`${x.cle}-${v}`) || 0; return el("button", { type: "button", onclick: () => fiche(`${x.cle}-${v}`, qui), ariaLabel: x.nom + (n ? "" : ", à trouver") }, html(n ? c.carte(x, v, false, n) : c.manquante(x, v))); })),
     !moi || k.pris || pret(k) ? "" : el("small", { textContent: `Page complète : +${k.gain} boosters Holo` })));
+}
+// Les versions rares : celles qui ont leur photo, à trouver ou trouvées, puis les arcs-en-ciel et les cartes en or déjà trouvés.
+function versionsRares(e, qui) {
+  const a = new Map(cartesDe(e, qui).map((x) => [x.carte, x.n]));
+  const case_ = (x, v) => { const id = `${x.cle}-${v}`, n = a.get(id) || 0; return el("button", { type: "button", onclick: () => fiche(id, qui), ariaLabel: `${c.nomCarte(x, v)}, ${c.rare(v).nom}${n ? "" : ", à trouver"}` }, html(n ? c.carte(x, v, false, n) : c.manquante(x, v))); };
+  const titre = (k, compte) => el("h2", { className: "rang" }, el("span", { textContent: k.nom }), el("span", { textContent: compte })), eues = (l) => l.filter(({ x, v }) => a.has(`${x.cle}-${v}`)).length;
+  const liste = (v) => c.RARES_LISTE.filter((k) => c.rare(k.v) === c.RARES[v]), pano = liste("p");
+  return [...["t", "e", "d"].flatMap((v) => { const l = liste(v); return [titre(c.RARES[v], `${eues(l)} / ${l.length}`), el("div", { className: "gr" }, ...l.map((k) => case_(k.x, k.v)))]; }),
+    titre(c.RARES.p, `${eues(pano)} / ${pano.length}`), ...pano.filter((k) => k.v === "1").map((k) => el("div", { className: "pano" }, el("b", { textContent: k.nom }), el("div", { className: "gr" }, ...["1", "2", "3"].map((v) => case_(k.x, v))))),
+    ...["r", "o"].flatMap((v) => { const l = c.ANIMAUX_LISTE.filter((x) => a.has(`${x.cle}-${v}`)); return [titre(c.RARES[v], `${l.length} trouvée${r.s(l.length)}`), l.length ? el("div", { className: "gr" }, ...l.map((x) => case_(x, v))) : el("p", { className: "sous", textContent: "Tous les animaux peuvent sortir dans cette version." })]; })];
 }
 function toutesLesCartes(e, qui) {
   const a = new Map(cartesDe(e, qui).map((x) => [x.carte, x])), liste = c.ANIMAUX_LISTE.filter((x) => filtre === "tous" || x.groupe === filtre);
-  const rangs = [5, 4, 3, 2, 1].map((rang) => {
+  const rangs = [6, 5, 4, 3, 2, 1].map((rang) => {
     const l = liste.filter((x) => x.rang === rang).flatMap((x) => [[x, "a"], [x, "b"]]);
     if (!l.length) return null;
     return [el("h2", { className: "rang" }, el("span", { textContent: c.RANGS[rang] }), el("span", { textContent: `${l.filter(([x, v]) => a.has(`${x.cle}-${v}`)).length} / ${l.length}` })),
@@ -113,11 +123,11 @@ const jauge = (part) => el("div", { className: "ba" }, el("i", { style: `width:$
 function fiche(id, qui = store.etat().moi) {
   const e = store.etat(), moi = qui === e.moi, { x, v } = c.lireCarte(id), a = cartesDe(e, qui).find((k) => k.carte === id), prix = c.prixDe(x, v), sous = joueur(e).croquettes, autre = lAutre(e);
   const aussi = autre && cartesDe(e, moi ? autre.user_id : e.moi).some((k) => k.carte === id);          // l'autre l'a aussi
-  const auteur = x.photo[v], flickr = auteur.endsWith("*");
+  const sp = c.rare(v), auteur = c.rareDe(x, v)?.auteur || x.photo[v] || x.photo.a, flickr = auteur.endsWith("*"), nom = c.nomCarte(x, v);
   const choisir = async (ev) => {
     const b = ev.currentTarget;
     b.disabled = true;
-    try { await store.choisirCarte(id); fermerFeuille(); toast(`${x.nom} rejoint l'album !`); } catch (err) { b.disabled = false; surErreur(err); }
+    try { await store.choisirCarte(id); fermerFeuille(); toast(`${nom} rejoint l'album !`); } catch (err) { b.disabled = false; surErreur(err); }
   };
   const voeu = joueur(e).voeu === x.cle, connu = cartesDe(e).some((k) => k.carte.startsWith(x.cle + "-"));
   const souhaiter = async (ev) => {
@@ -126,11 +136,11 @@ function fiche(id, qui = store.etat().moi) {
   };
   const dessin = el("div", { className: "vue" });
   dessin.innerHTML = a ? c.carte(x, v, true, a.n) : c.manquante(x, v);
-  ouvrirFeuille([dessin, el("h3", { className: "centre", textContent: x.nom + (v === "b" ? " ✦" : ""), tabIndex: -1, autofocus: true }), el("p", { className: "sous centre", textContent: c.RANGS[x.rang] + (v === "b" ? ", version brillante" : "") }),
-    a ? [el("p", { className: "centre", textContent: x.fait }), el("p", { className: "sous centre", textContent: `${pl(a.n, "exemplaire")}${c.etoiles(a.n) < 3 ? `, encore ${c.manque(a.n)} pour ${c.etoiles(a.n) ? "une étoile de plus" : "la première étoile"}` : ", toutes les étoiles !"}` }), el("p", { className: "sous centre", textContent: `Photo : ${auteur.replace("*", "")}, ${flickr ? "Flickr, CC BY 2.0" : "Unsplash"}.` })]
-      : !moi ? null : el("button", { type: "button", className: "bt", disabled: sous < prix, onclick: choisir }, "Choisir cette carte", el("small", { textContent: `${prix} croquettes, tu en as ${sous}` })),
+  ouvrirFeuille([dessin, el("h3", { className: "centre", textContent: nom + (v === "b" ? " ✦" : ""), tabIndex: -1, autofocus: true }), el("p", { className: "sous centre", textContent: sp ? [sp.nom, v !== "e" && v !== "d" && c.rareDe(x, v)?.nom].filter(Boolean).join(" : ") : c.RANGS[x.rang] + (v === "b" ? ", version brillante" : "") }),
+    a ? [el("p", { className: "centre", textContent: x.fait }), el("p", { className: "sous centre", textContent: `${pl(a.n, "exemplaire")}${c.etoiles(a.n) < 3 ? `, encore ${c.manque(a.n)} pour ${c.etoiles(a.n) ? "une étoile de plus" : "la première étoile"}` : ", toutes les étoiles !"}` }), el("p", { className: "sous centre", textContent: v === "d" ? "Carte à collectionner Allen & Ginter, vers 1890. The Metropolitan Museum of Art, domaine public." : auteur === "The Met" ? "Tapisserie du Metropolitan Museum of Art, domaine public." : `Photo : ${auteur.replace("*", "")}, ${flickr ? "Flickr, CC BY 2.0" : "Unsplash"}.` })]
+      : !moi || !prix ? null : el("button", { type: "button", className: "bt", disabled: sous < prix, onclick: choisir }, "Choisir cette carte", el("small", { textContent: `${prix} croquettes, tu en as ${sous}` })),
     autre && (moi ? aussi : !a || !aussi) ? el("p", { className: "sous centre", textContent: moi ? `${autre.prenom} l'a${a ? " aussi" : ""}.` : a ? "Il manque à ton album." : `${autre.prenom} ne l'a pas encore.` }) : null,
-    connu || !moi ? null : bouton(voeu ? "Retirer mon vœu" : "♥ Faire un vœu", souhaiter), connu || voeu || !moi ? null : el("p", { className: "sous centre", textContent: `Un seul vœu à la fois. Quand une carte ${c.RANGS[x.rang].toLowerCase()} sort, c'est lui ${c.VOEU} fois sur 100 au moins.` }),
+    connu || !moi || sp ? null : bouton(voeu ? "Retirer mon vœu" : "♥ Faire un vœu", souhaiter), connu || voeu || !moi || sp ? null : el("p", { className: "sous centre", textContent: `Un seul vœu à la fois. Quand une carte ${c.RANGS[x.rang].toLowerCase()} sort, c'est lui ${c.VOEU} fois sur 100 au moins.` }),
     a || !moi ? null : el("p", { className: "sous centre", textContent: "Les cartes en double donnent des croquettes." }), bouton("Fermer", fermerFeuille)].flat());
 }
 
@@ -174,13 +184,15 @@ export function ecranBonus(e) {
     bouton("Les chances de tirage", chances, { className: "lien" }), bouton("Les photographes", photographes, { className: "lien" })].filter(Boolean);
 }
 function chances() {
-  const l = (nom, a, b) => el("p", { className: "chance" }, el("b", { textContent: nom }), el("span", { textContent: a }), el("span", { textContent: b }));
-  ouvrirFeuille([el("h3", { textContent: "Chaque carte", tabIndex: -1, autofocus: true }), l("", "Paquet", "Holo"), ...[5, 4, 3, 2, 1].map((x) => l(c.RANGS[x], `${c.CHANCE[x]} %`, `${c.CHANCE_HOLO[x]} %`)), l("Brillante", `${c.BRILLANTES} %`, `${c.BRILLANTES_HOLO} %`),
+  const pc = (n) => `${String(n).replace(".", ",")} %`, l = (nom, a, b) => el("p", { className: "chance" }, el("b", { textContent: nom }), el("span", { textContent: a }), el("span", { textContent: b }));
+  ouvrirFeuille([el("h3", { textContent: "Chaque carte", tabIndex: -1, autofocus: true }), l("", "Paquet", "Holo"), ...[6, 5, 4, 3, 2, 1].map((x) => l(c.RANGS[x], pc(c.CHANCE[x]), pc(c.CHANCE_HOLO[x]))), l("Brillante", `${c.BRILLANTES} %`, `${c.BRILLANTES_HOLO} %`),
+    ...Object.values(c.RARES).map((x) => l(x.nom, pc(x.chance), pc(x.chance * 2))),
+    el("p", { textContent: "Ces versions prennent la place d'une carte commune, rare ou épique, jamais d'une plus belle." }),
     el("p", { textContent: `La dernière carte est au moins rare, ou épique dans un Holo. Un légendaire est sûr en ${c.SUR_LEGENDAIRE} paquets, un chat ou un chien en ${c.SUR_MYTHIQUE}.` }),
     el("p", { textContent: `Un paquet sur 100 est doré (2 sur 100 pour les Holo) : trois cartes légendaires ou mythiques.` }),
     el("p", { textContent: "Les paquets se gagnent avec le ménage, jamais avec de l'argent." }), bouton("Compris", fermerFeuille, { className: "principal" })]);
 }
 function photographes() {
-  const noms = [...new Set(c.ANIMAUX_LISTE.flatMap((x) => [x.photo.a, x.photo.b]))], liste = (titre, l) => el("p", { className: "sous" }, el("b", { textContent: titre }), el("br"), l.map((n) => n.replace("*", "")).join(", "));
-  ouvrirFeuille([el("h3", { textContent: "Les photographes", tabIndex: -1, autofocus: true }), liste("Unsplash", noms.filter((n) => !n.endsWith("*"))), liste("Flickr, licence CC BY 2.0, photos recadrées", noms.filter((n) => n.endsWith("*"))), bouton("Fermer", fermerFeuille)]);
+  const noms = [...new Set([...c.ANIMAUX_LISTE.flatMap((x) => [x.photo.a, x.photo.b]), ...c.RARES_LISTE.map((k) => k.auteur)].filter((n) => n !== "The Met" && n !== "Allen & Ginter"))], liste = (titre, l) => el("p", { className: "sous" }, el("b", { textContent: titre }), el("br"), l.map((n) => n.replace("*", "")).join(", "));
+  ouvrirFeuille([el("h3", { textContent: "Les photographes", tabIndex: -1, autofocus: true }), liste("Unsplash", noms.filter((n) => !n.endsWith("*"))), liste("Flickr, licence CC BY 2.0, photos recadrées", noms.filter((n) => n.endsWith("*"))), el("p", { className: "sous", textContent: "Dessins et tapisseries : The Metropolitan Museum of Art, domaine public." }), bouton("Fermer", fermerFeuille)]);
 }

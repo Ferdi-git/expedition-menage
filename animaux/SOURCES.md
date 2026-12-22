@@ -380,3 +380,105 @@ Unsplash : licence Unsplash. Flickr (via Open Images) : CC BY 2.0, crédit oblig
 - Bison : Tevin Trinh, https://images.unsplash.com/photo-1581517175451-4d5d810582dc
 - Capybara : Anna Roberts, https://images.unsplash.com/photo-1716064554838-f9ae49db992b
 - Capybara : Anton Ryazanov, https://images.unsplash.com/photo-1786115066642-cd12692ef022
+
+## Versions rares
+
+- Coucher de soleil : atwena Goodman, https://images.unsplash.com/photo-1605326152964-56fb991b95ff
+- Seule dans la savane : Thomas Keller, https://images.unsplash.com/photo-1710407265833-3b7556215b61
+- Dans la brume : Emma Swoboda, https://images.unsplash.com/photo-1751225749708-d4b2c3b121fd
+- Galop sur la plage : Thanuj Mathew, https://images.unsplash.com/photo-1539073117231-a9a7a4a46fe1
+- Saut du soir : Sheeyam, https://images.unsplash.com/photo-1695870497885-025489fe037c
+- Le grand plongeon : Madeline Bates, https://images.unsplash.com/photo-1718130408584-1b9703badda0
+- Au-dessus des sapins : Kea Mowat, https://images.unsplash.com/photo-1528753053312-73f5af145136
+- Vent de mer : Marine Vec, https://images.unsplash.com/photo-1776439163717-48287f1136a7
+- Regard dans la nuit : Tolga Ahmetler, https://images.unsplash.com/photo-1594820217725-a5fc8385b1ef
+- Le silence : Drazen Nesic, https://images.unsplash.com/photo-1603571405751-8d2503c58081
+- La caravane : Bernice Tong, https://images.unsplash.com/photo-1543458104-7d567484d770
+- La sieste dans l'arbre : Smithsonian, https://images.unsplash.com/photo-1777432736583-ee2e19ef15e5
+- Là-haut sur l'alpage : Till Butzke, https://images.unsplash.com/photo-1706456022024-7c96ce0a1a95
+- Le roi de l'aube : Iván Martínez Díaz, https://images.unsplash.com/photo-1512614521719-2806f69d406b
+- À la fenêtre : Mykyta Kravčenko, https://images.unsplash.com/photo-1699480114691-8eaddafa604e
+- Première neige : Amanda Frank, https://images.unsplash.com/photo-1578170681526-de18d598a5b8
+- Fin de balade : Darien Attridge, https://images.unsplash.com/photo-1771289071228-6b94ab3ab268
+- Loup blanc : Philippe Montes, https://images.unsplash.com/photo-1517993037474-692208825419
+- Sous les étoiles : Y S, https://images.unsplash.com/photo-1643782336661-0357c432990f
+- Grand bleu : David Courbit, https://images.unsplash.com/photo-1591025207163-942350e47db2
+- En file indienne : Jean Pierre Cabán, https://images.unsplash.com/photo-1775230232040-0ddd563118e2
+- Sur la glace : Annie Spratt, https://images.unsplash.com/photo-1587125507575-7451184560a6
+- Au bord de l’eau : Don Stott, https://images.unsplash.com/photo-1740092638673-d53ddbbf82d1
+- Le miroir : Mauro Lima, https://images.unsplash.com/photo-1707496951515-6a71f53e2e48
+- Lionceau : Jeff Rodgers, https://images.unsplash.com/photo-1499711662666-663aca693cde
+- Éléphanteau : Maurits Bausenhart, https://images.unsplash.com/photo-1567608346847-6d9817e63e8f
+- Bébé golden : PartTime Portraits, https://images.unsplash.com/photo-1600804340584-c7db2eacf0bf
+- Bébé husky : Wesley Cameron, https://images.unsplash.com/photo-1617895153857-82fe79adfcd4
+- Chaton tigré : Loan, https://images.unsplash.com/photo-1574144611937-0df059b5ef3e
+- Chaton roux : Marco Grosso, https://images.unsplash.com/photo-1764323170445-37743bbb2ec1
+- Caneton : Kerin Gedge, https://images.unsplash.com/photo-1578956919791-af7615c94b90
+- Faon : Vincent van Zalinge, https://images.unsplash.com/photo-1506099914961-765be7a97019
+- Poulain : Peter Hoogmoed, https://images.unsplash.com/photo-1784836668845-0c715089142b
+- Renardeau : Jeremy Hynes, https://images.unsplash.com/photo-1637544578094-810405c45f67
+- Porcelet : Christopher Carson, https://images.unsplash.com/photo-1516467508483-a7212febe31a
+- Chevreau : Matt Ketchum, https://images.unsplash.com/photo-1646378201390-e11b6ad7b2e9
+- Poussin : Darius Cotoi, https://images.unsplash.com/photo-1589050593767-a754dd738587
+- Agneau : Erwin Bosman, https://images.unsplash.com/photo-1784454954837-c2bfe91cecaf
+- Ourson : Janko Ferlič, https://images.unsplash.com/photo-1525869916826-972885c91c1e
+- Bébé koala : David Clode, https://images.unsplash.com/photo-1765363458117-03dd576e9a45
+- Ourson polaire : Carrie Borden, https://images.unsplash.com/photo-1645988764934-abf626c3e0d5
+- La marche des éléphants : ray rui, https://images.unsplash.com/photo-1528732533941-ffd7083d5dfe
+- Le troupeau de zèbres : sutirta budiman, https://images.unsplash.com/photo-1518709594023-6eab9bab7b23
+- L’envol des flamants : Vivek Doshi, https://images.unsplash.com/photo-1547057162-59867b691afb
+- La course des chevaux : Gene Devine, https://images.unsplash.com/photo-1508859459823-38ea91d8f937
+- La traversée du désert : Sergey Pesterev, https://images.unsplash.com/photo-1510952267577-fc96d5ca660a
+- Les rennes dans la neige : Kotryna Juskaite, https://images.unsplash.com/photo-1707056331578-88ea0f1bafac
+- Le peuple des manchots : Danielle Barnes, https://images.unsplash.com/photo-1518840801558-9770b4a34eeb
+- lion : Allen & Ginter, carte vers 1890, domaine public (CC0), https://www.metmuseum.org/art/collection/search/409161
+- tigre : Allen & Ginter, carte vers 1890, domaine public (CC0), https://www.metmuseum.org/art/collection/search/409891
+- elephant : Allen & Ginter, carte vers 1890, domaine public (CC0), https://www.metmuseum.org/art/collection/search/409843
+- girafe : Allen & Ginter, carte vers 1890, domaine public (CC0), https://www.metmuseum.org/art/collection/search/409846
+- renard : Allen & Ginter, carte vers 1890, domaine public (CC0), https://www.metmuseum.org/art/collection/search/409885
+- loup : Allen & Ginter, carte vers 1890, domaine public (CC0), https://www.metmuseum.org/art/collection/search/409896
+- zebre : Allen & Ginter, carte vers 1890, domaine public (CC0), https://www.metmuseum.org/art/collection/search/409900
+- ourspolaire : Allen & Ginter, carte vers 1890, domaine public (CC0), https://www.metmuseum.org/art/collection/search/409877
+- hippopotame : Allen & Ginter, carte vers 1890, domaine public (CC0), https://www.metmuseum.org/art/collection/search/409849
+- rhinoceros : Allen & Ginter, carte vers 1890, domaine public (CC0), https://www.metmuseum.org/art/collection/search/409852
+- kangourou : Allen & Ginter, carte vers 1890, domaine public (CC0), https://www.metmuseum.org/art/collection/search/409155
+- gorille : Allen & Ginter, carte vers 1890, domaine public (CC0), https://www.metmuseum.org/art/collection/search/409848
+- oursbrun : Allen & Ginter, carte vers 1890, domaine public (CC0), https://www.metmuseum.org/art/collection/search/409844
+- dromadaire : Allen & Ginter, carte vers 1890, domaine public (CC0), https://www.metmuseum.org/art/collection/search/409841
+- cerf : Allen & Ginter, carte vers 1890, domaine public (CC0), https://www.metmuseum.org/art/collection/search/409887
+- lynx : Allen & Ginter, carte vers 1890, domaine public (CC0), https://www.metmuseum.org/art/collection/search/409855
+- leopard : Allen & Ginter, carte vers 1890, domaine public (CC0), https://www.metmuseum.org/art/collection/search/409854
+- jaguar : Allen & Ginter, carte vers 1890, domaine public (CC0), https://www.metmuseum.org/art/collection/search/409853
+- raton : Allen & Ginter, carte vers 1890, domaine public (CC0), https://www.metmuseum.org/art/collection/search/409880
+- loutre : Allen & Ginter, carte vers 1890, domaine public (CC0), https://www.metmuseum.org/art/collection/search/409861
+- bison : Allen & Ginter, carte vers 1890, domaine public (CC0), https://www.metmuseum.org/art/collection/search/409838
+- renne : Allen & Ginter, carte vers 1890, domaine public (CC0), https://www.metmuseum.org/art/collection/search/409881
+- lama : Allen & Ginter, carte vers 1890, domaine public (CC0), https://www.metmuseum.org/art/collection/search/409162
+- orang : Allen & Ginter, carte vers 1890, domaine public (CC0), https://www.metmuseum.org/art/collection/search/409170
+- hibou : Allen & Ginter, carte vers 1890, domaine public (CC0), https://www.metmuseum.org/art/collection/search/406687
+- aigle : Allen & Ginter, carte vers 1890, domaine public (CC0), https://www.metmuseum.org/art/collection/search/406683
+- colibri : Allen & Ginter, carte vers 1890, domaine public (CC0), https://www.metmuseum.org/art/collection/search/406688
+- toucan : Allen & Ginter, carte vers 1890, domaine public (CC0), https://www.metmuseum.org/art/collection/search/406736
+- flamant : Allen & Ginter, carte vers 1890, domaine public (CC0), https://www.metmuseum.org/art/collection/search/406840
+- paon : Allen & Ginter, carte vers 1890, domaine public (CC0), https://www.metmuseum.org/art/collection/search/406851
+- casoar : Allen & Ginter, carte vers 1890, domaine public (CC0), https://www.metmuseum.org/art/collection/search/406716
+- rougegorge : Allen & Ginter, carte vers 1890, domaine public (CC0), https://www.metmuseum.org/art/collection/search/406664
+- becsabot : Allen & Ginter, carte vers 1890, domaine public (CC0), https://www.metmuseum.org/art/collection/search/406713
+- cardinal : Allen & Ginter, carte vers 1890, domaine public (CC0), https://www.metmuseum.org/art/collection/search/406686
+- martinpecheur : Allen & Ginter, carte vers 1890, domaine public (CC0), https://www.metmuseum.org/art/collection/search/406641
+- otarie : Allen & Ginter, carte vers 1890, domaine public (CC0), https://www.metmuseum.org/art/collection/search/409888
+
+## Fantastiques
+
+Des œuvres et des statues. Aucune image faite par une IA.
+
+- Licorne : tapisserie La Licorne captive, vers 1500, The Metropolitan Museum of Art, domaine public (CC0), https://www.metmuseum.org/art/collection/search/467642
+- Licorne ✦ : Dariia Lemesheva, https://images.unsplash.com/photo-1786013336288-03b7c7eac7b0
+- Dragon : Robert Cavlovic, https://images.unsplash.com/photo-1786536151122-931add7ee2d1
+- Dragon ✦ : Ravit Sages, https://images.unsplash.com/photo-1610926597998-fc7f2c1b89b0
+- Griffon : Jeffrey Eisen, https://images.unsplash.com/photo-1793025064065-45b9bf44ff95
+- Griffon ✦ : Andrey Vyushkov, https://images.unsplash.com/photo-1789575064417-d8947937b435
+- Phénix : tapisserie de soie, The Metropolitan Museum of Art, domaine public (CC0), https://www.metmuseum.org/art/collection/search/42122
+- Phénix ✦ : tapisserie de soie, The Metropolitan Museum of Art, domaine public (CC0), https://www.metmuseum.org/art/collection/search/44102
+- Pégase : ZJ Luk, https://images.unsplash.com/photo-1773076374253-fa4410bb32b1
+- Pégase ✦ : maks_d, https://images.unsplash.com/photo-1744538183479-5950e9fb0817

@@ -269,6 +269,106 @@ html {
   --c: linear-gradient(135deg, #ff3d6e, #ff9a3d 25%, #ffe14d 42%, #3ddc84 58%, #3da5ff 75%, #b44dff);
   --k: #ff3d6e;
 }
+.r6 {
+  --c: linear-gradient(135deg, #0b1035, #5b2bd6 25%, #19e0d0 45%, #fff 52%, #ff5fd2 62%, #5b2bd6 80%, #0b1035);
+  --k: #19e0d0;
+}
+/* Versions rares : la photo, puis .ef, le reflet propre à chacune. --gx et --gy suivent le doigt. */
+.ef {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.vt .im,
+.vp .im {
+  inset: 0;
+  border-radius: inherit;
+}
+.vt .no,
+.vr .no,
+.vp .no {
+  left: 0;
+  right: 0;
+  bottom: 0;
+}
+.vt .ef,
+.vp .ef {
+  background: linear-gradient(115deg, #fff0 35%, #fff8 50%, #fff0 65%) var(--gx, 30%) 0/300% 100%;
+  mix-blend-mode: soft-light;
+}
+.vp {
+  border-radius: 5%/3.8%;
+}
+.ve {
+  --c: #fff;
+  --k: #ff9ccb;
+}
+.ve .im {
+  inset: 4.5%;
+}
+.ve .ef {
+  background: linear-gradient(120deg, #ffd0e4, #fff2c4, #c9ffe6, #bfd4ff, #ffd0e4) var(--gx, 50%) 0/250% 100%;
+  mix-blend-mode: multiply;
+  opacity: 0.55;
+}
+.vd {
+  --c: #f4e6c6;
+  --k: #c98a3c;
+}
+.vd .im {
+  inset: 5%;
+}
+.vd .no {
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: linear-gradient(#f4e6c600, #f4e6c6 62%);
+  color: #3c2411;
+}
+.vd .ef {
+  background: linear-gradient(115deg, #fff0 35%, #fff9 50%, #fff0 65%) var(--gx, 30%) 0/300% 100%;
+  mix-blend-mode: soft-light;
+}
+.vr {
+  --k: #ff3d6e;
+}
+.vr .im,
+.vo .im {
+  filter: grayscale(1) contrast(1.15) brightness(1.08);
+}
+.vr .im {
+  inset: 0;
+  border-radius: inherit;
+}
+.vr .ef {
+  background: linear-gradient(110deg, #ff3d6e, #ff9a3d, #ffe14d, #3ddc84, #3da5ff, #b44dff, #ff3d6e) var(--gx, 40%) 0/220% 100%;
+  mix-blend-mode: color;
+  animation: lu 5s linear infinite;
+}
+.vo {
+  --c: linear-gradient(135deg, #fff3b8, #d99a1c 30%, #fff6cf 50%, #b87406 72%, #ffe07a);
+  --k: #ffd24a;
+}
+.vo .im {
+  inset: 4.5%;
+}
+.vo .ef {
+  background:
+    linear-gradient(115deg, #fff0 32%, #fffbe0b0 50%, #fff0 68%) var(--gx, 30%) 0/280% 100%,
+    #e0a01c;
+  mix-blend-mode: color;
+}
+.vo::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(#d99a1c55, #ffcf4a33);
+  mix-blend-mode: overlay;
+  pointer-events: none;
+}
+.vo .no {
+  color: #fff0b0;
+}
 .br::after {
   content: "";
   position: absolute;

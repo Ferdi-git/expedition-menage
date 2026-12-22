@@ -790,3 +790,10 @@
     transform: scale(1.03);
   }
 }
+.pano {
+  display: grid;
+  gap: 6px;
+}
+.pano .gr {
+  gap: 4px;
+}
