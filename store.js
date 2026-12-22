@@ -105,7 +105,7 @@ async function vider() {
 }
 
 // ---------- Recevoir ----------
-const CLES = { membres: (x) => x.user_id, taches: (x) => x.id, cartes: (x) => x.carte, joueurs: (x) => x.user_id, expeditions: (x) => x.user_id };
+const CLES = { membres: (x) => x.user_id, taches: (x) => x.id, cartes: (x) => x.qui + x.carte, joueurs: (x) => x.user_id, expeditions: (x) => x.user_id };
 let changements = 0;            // une lecture commencée avant un changement est périmée : on la refait
 function ranger(table, ligne) {
   if (!copie) return;

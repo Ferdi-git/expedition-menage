@@ -28,7 +28,7 @@ begin
   if p_holo then
     if j.holo <= 0 then raise exception 'plus de booster' using errcode = 'P0001'; end if;
   elsif (select count(*) from public.menage_taches where qui = j.user_id) + j.bonus - j.ouverts <= 0 then raise exception 'plus de paquet' using errcode = 'P0001'; end if;
-  if exists (select 1 from public.menage_cartes where couple_id = j.couple_id and carte in (voeu || '-a', voeu || '-b')) then voeu := null; end if;
+  if exists (select 1 from public.menage_cartes where qui = j.user_id and carte in (voeu || '-a', voeu || '-b')) then voeu := null; end if;
   for i in 1..3 loop
     p := random() * 100;
     r := case when dore then case when p < 15 then 5 else 4 end when p_holo then case when p < 3 then 5 when p < 13 then 4 when p < 40 then 3 else 2 end when p < 1 then 5 when p < 5 then 4 when p < 16 then 3 when p < 44 then 2 else 1 end;
@@ -75,11 +75,11 @@ begin
       into gain, ok from (values ('m:premiere', 1, 1), ('m:dix', 10, 1), ('m:cinquante', 50, 1), ('m:cent', 100, 2), ('m:touche', 7, 1), ('m:serie', 7, 1), ('m:mercis', 10, 1)) b (id, but, gain) where b.id = p_quoi;
   elsif p_quoi like 'c:%' then
     select case when p_quoi in ('c:chats', 'c:chiens') then 5 else 2 end,
-        bool_and(exists (select 1 from public.menage_cartes c where c.couple_id = j.couple_id and c.carte in (k.cle || '-a', k.cle || '-b')))
+        bool_and(exists (select 1 from public.menage_cartes c where c.qui = j.user_id and c.carte in (k.cle || '-a', k.cle || '-b')))
       into gain, ok from public.menage_collections k where k.id = substr(p_quoi, 3);
   else
     select b.gain, (select count(distinct split_part(c.carte, '-', 1)) from public.menage_cartes c join public.menage_animaux a on a.cle = split_part(c.carte, '-', 1)
-        where c.couple_id = j.couple_id and (b.groupe is null or a.groupe = b.groupe)) >= coalesce(b.but, (select count(*) from public.menage_animaux))
+        where c.qui = j.user_id and (b.groupe is null or a.groupe = b.groupe)) >= coalesce(b.but, (select count(*) from public.menage_animaux))
       into gain, ok from (values ('a:vingt', null, 20, 1), ('a:oiseaux', 'o', 15, 1), ('a:mer', 'e', 10, 1), ('a:soixante', null, 60, 1), ('a:cent', null, 100, 2),
         ('a:chat', 'chat', 1, 1), ('a:chien', 'chien', 1, 1), ('a:tous', null, null, 5)) b (id, groupe, but, gain) where b.id = p_quoi;
   end if;
@@ -108,7 +108,7 @@ begin
   return e;
 end $$;
 
--- Trois animaux de l'album partent en expédition. Mêmes lieux que dans cartes.js.
+-- Trois animaux de mon album partent en expédition. Mêmes lieux que dans cartes.js.
 create function public.menage_partir(p_lieu text, p_animaux text[]) returns void language plpgsql security definer set search_path = '' as $$
 declare j public.menage_joueurs := public.menage_joueur(); heures integer := case p_lieu when 'foret' then 2 when 'ocean' then 8 when 'savane' then 20 end;
 begin
@@ -116,9 +116,8 @@ begin
   if exists (select 1 from public.menage_expeditions where user_id = j.user_id) then raise exception 'déjà en route' using errcode = 'P0001'; end if;
   if (select count(*) from public.menage_taches where qui = j.user_id) + 1 - j.departs <= 0 then raise exception 'plus de départ' using errcode = 'P0001'; end if;
   if cardinality(p_animaux) <> 3 or (select count(distinct a) from unnest(p_animaux) a
-      where exists (select 1 from public.menage_cartes c where c.couple_id = j.couple_id and c.carte in (a || '-a', a || '-b'))
-        and not exists (select 1 from public.menage_expeditions x where x.couple_id = j.couple_id and a = any (x.animaux))) <> 3 then
-    raise exception 'il faut trois animaux libres' using errcode = 'P0001'; end if;
+      where exists (select 1 from public.menage_cartes c where c.qui = j.user_id and c.carte in (a || '-a', a || '-b'))) <> 3 then
+    raise exception 'il faut trois animaux' using errcode = 'P0001'; end if;
   insert into public.menage_expeditions (user_id, couple_id, lieu, animaux, retour) values (j.user_id, j.couple_id, p_lieu, p_animaux, now() + make_interval(hours => heures));
   update public.menage_joueurs set departs = departs + 1 where user_id = j.user_id;
 end $$;
@@ -142,8 +141,7 @@ create or replace function public.menage_suivre_couple() returns trigger languag
 begin
   update public.menage_joueurs set couple_id = new.couple_id where user_id = new.user_id;
   update public.menage_expeditions set couple_id = new.couple_id where user_id = new.user_id;
-  insert into public.menage_cartes as c (couple_id, carte, n, qui, cree) select new.couple_id, carte, n, qui, cree from public.menage_cartes where couple_id = old.couple_id
-    on conflict (couple_id, carte) do update set n = c.n + excluded.n;
+  update public.menage_cartes set couple_id = new.couple_id where qui = new.user_id;
   return null;
 end $$;
 

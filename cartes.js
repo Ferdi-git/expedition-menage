@@ -35,7 +35,7 @@ export const BADGES = [
   { id: "a:chien", nom: "Un chien", but: 1, gain: 1, espece: "chien", image: "golden" },
   { id: "a:tous", nom: "Tous les animaux", but: ANIMAUX_LISTE.length, gain: 5, image: "lion" },
 ];
-// Les collections : tous les animaux d'une page (normal ou brillant) = des boosters Holo pour chacun. Même liste dans la table menage_collections.
+// Les collections : tous les animaux d'une page (normal ou brillant) = des boosters Holo. Même liste dans la table menage_collections.
 export const COLLECTIONS = [
   ["savane", "Savane", "lion elephant girafe zebre guepard hippopotame"],
   ["ferme", "Ferme", "vache cochon mouton chevre poule cheval"],

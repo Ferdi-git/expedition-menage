@@ -2,7 +2,7 @@
 import * as store from "./store.js";
 import * as r from "./regles.js";
 import * as c from "./cartes.js";
-import { joueur, surErreur, html, jauge, pl } from "./jeu.js";
+import { cartesDe, joueur, surErreur, html, jauge, pl } from "./jeu.js";
 import { SON, vib } from "./fx.js";
 import { $, el, bouton, toast, confettis, ouvrirFeuille, fermerFeuille } from "./outils.js";
 
@@ -10,7 +10,7 @@ let redessiner = () => {};
 export const brancher = (f) => { redessiner = f; };
 const mienne = (e) => e.expeditions.find((x) => x.user_id === e.moi), rentree = (x) => Date.parse(x.retour) <= Date.now();
 const departs = (e) => Math.max(0, r.compte(e.taches, e.moi) + 1 - (joueur(e).departs || 0));
-const possedes = (e) => { const l = new Set(e.cartes.map((x) => x.carte.split("-")[0])), pris = new Set(e.expeditions.flatMap((x) => x.animaux)); return c.ANIMAUX_LISTE.filter((x) => l.has(x.cle) && !pris.has(x.cle)); };
+const possedes = (e) => { const l = new Set(cartesDe(e).map((x) => x.carte.split("-")[0])); return c.ANIMAUX_LISTE.filter((x) => l.has(x.cle)); };
 export const aFaire = (e) => { const x = mienne(e); return x ? Number(rentree(x)) : Number(departs(e) > 0 && possedes(e).length > 2); };
 const duree = (ms) => { const m = Math.max(1, Math.ceil(ms / 6e4)), h = Math.floor(m / 60); return h ? `${h} h ${String(m % 60).padStart(2, "0")}` : `${m} min`; };
 const vignette = (cle, v = "a") => html(c.carte(c.animal(cle), v));
@@ -40,10 +40,10 @@ async function accueillir(ev) {
 }
 function choisir(lieu) {
   const e = store.etat(), libres = possedes(e).sort((x, y) => (y.groupe === lieu.groupe) * 2 + y.rang - (x.groupe === lieu.groupe) * 2 - x.rang);
-  if (libres.length < 3) return toast("Il faut au moins 3 animaux dans l'album.");
+  if (libres.length < 3) return toast("Il faut au moins 3 animaux dans ton album.");
   let equipe = libres.slice(0, 3);          // la meilleure équipe, déjà prête
   const total = el("p", { className: "centre" }), grille = el("div", { className: "six equipe" }), partir = el("button", { className: "principal", textContent: "Partir" });
-  const eux = new Set(e.cartes.map((x) => x.carte));
+  const eux = new Set(cartesDe(e).map((x) => x.carte));
   const dessiner = () => {
     total.textContent = equipe.length === 3 ? `Ils rapporteront ${c.gainExpedition(lieu, equipe)} croquettes.` : `Choisis encore ${3 - equipe.length}.`;
     partir.disabled = equipe.length !== 3;
