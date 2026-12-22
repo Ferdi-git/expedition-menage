@@ -144,8 +144,7 @@
 .li small {
   font-weight: 500;
 }
-.li .ba,
-.carte .ba {
+.li .ba {
   margin: 8px 0 3px;
   background: var(--champ);
 }
@@ -277,143 +276,11 @@
 .six .ct {
   font-size: 13px;
 }
-.route,
-.cadeaux {
-  display: grid;
-  gap: 10px;
-}
-.route .bt,
-.cadeaux .bt {
-  width: auto;
-  min-height: 44px;
-  font-size: 16px;
-  padding: 0 14px;
-}
-.cadeaux .tete-page .bt {
-  animation: none;
-}
-.chemin {
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 6px;
-  position: relative;
-}
-.chemin::before {
-  content: "";
-  position: absolute;
-  left: 12%;
-  right: 12%;
-  top: 28px;
-  border-top: 4px dotted var(--bord);
-}
-.etape {
-  position: relative;
-  display: grid;
-  justify-items: center;
-  gap: 3px;
-  text-align: center;
-}
-.etape i {
-  width: 56px;
-  height: 56px;
-  border-radius: 50%;
-  border: 4px solid var(--bord);
-  filter: grayscale(1) opacity(0.6);
-  background-clip: padding-box;
-}
-.etape i::before {
-  content: "";
-}
-.etape.prise i {
-  filter: none;
-  border-color: var(--pi);
-}
-.etape.prete i {
-  filter: none;
-  border-color: var(--ac);
-  animation: pu 0.6s ease-in-out infinite alternate;
-}
-.etape.grande small {
-  color: var(--ac);
-  font-weight: 700;
-}
-.sept {
-  display: grid;
-  grid-template-columns: repeat(7, 1fr);
-  gap: 5px;
-}
-.sept span {
-  aspect-ratio: 1;
-  display: grid;
-  place-items: center;
-  border-radius: 12px;
-  background: var(--champ);
-  font-weight: 700;
-}
-.sept .pris {
-  background: var(--pi);
-  color: var(--pan);
-}
-.sept .ici {
-  background: linear-gradient(135deg, #bfd4ff, #e8c5ff, #ffd0e4, #fff2c4);
-  box-shadow: 0 0 0 3px var(--pi);
-}
-.lieu {
-  position: relative;
-  height: 128px;
-  padding: 0;
-  overflow: hidden;
-  border-radius: var(--ra);
-  color: #fff;
-  text-align: left;
-  background: #000;
-}
-.lieu:disabled {
-  opacity: 0.5;
-}
-.lieu i {
-  position: absolute;
-  right: 0;
-  top: 50%;
-  width: 62%;
-  aspect-ratio: 3/4;
-  transform: translateY(-42%);
-}
-.lieu span {
-  position: absolute;
-  inset: 0;
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  gap: 2px;
-  padding: 0 40% 0 16px;
-  background: linear-gradient(90deg, #1b140c 40%, #1b140c00 78%);
-}
-.lieu b {
-  font: 700 24px/1.1 var(--ft);
-}
-.lieu span small {
-  color: #fff;
-}
-.equipe button {
-  opacity: 0.45;
-}
-.equipe .on {
-  opacity: 1;
-  box-shadow: 0 0 0 4px var(--ac);
-  border-radius: 12px;
-}
-.six .deja {
-  opacity: 0.55;
-}
 .pioche .sc {
   gap: 14px;
   padding: 0 18px;
 }
-.pioche .bt {
-  background: #ffc93c;
-  color: #231a10;
-}
+.pioche .bt { background: #ffc93c; color: #231a10; }
 .pioche .di {
   margin: 0;
 }

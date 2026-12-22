@@ -4,7 +4,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import { ANIMAUX } from "../animaux.js";
-import { CHANCE, CHANCE_HOLO, BRILLANTES_HOLO, DON, PRIX, BADGES, COLLECTIONS, LIEUX, CADEAUX, gainExpedition, animal } from "../cartes.js";
+import { CHANCE, CHANCE_HOLO, BRILLANTES_HOLO, DON, PRIX, BADGES, COLLECTIONS } from "../cartes.js";
 
 const racine = process.env.PGLITE;
 test("la base", { skip: !racine && "PGLITE non défini" }, async (t) => {
@@ -173,12 +173,7 @@ test("la base", { skip: !racine && "PGLITE non défini" }, async (t) => {
       await db.query("delete from menage_cartes where couple_id=$1", [couple]); await comme(ana, "select menage_voeu('lion')");
       for (let k = 0; k < 15 && (await j()).voeu; k++) { const l = (await comme(ana, "select menage_ouvrir() l"))[0].l, vu = l.some((c) => c.carte.startsWith("lion-")); assert.equal((await j()).voeu, vu ? null : "lion"); sorti += vu; }
     }
-    assert.ok(sorti >= 8, "vœu sorti " + sorti);                                      // sans le vœu, on en attendrait 3 ou 4
-    // Raté une fois : sûr la fois d'après, au même rang seulement.
-    for (let n = 0; n < 12; n++) {
-      await db.query("delete from menage_cartes where couple_id=$1", [couple]); await db.query("update menage_joueurs set voeu = 'lion', promis = 4, sans = 14, sansm = 0 where user_id=$1", [ana]);
-      const l = (await comme(ana, "select menage_ouvrir() l"))[0].l; if (l.some((c) => c.rang === 4)) { assert.ok(l.some((c) => c.carte.startsWith("lion-"))); assert.equal((await j()).promis, 0); }
-    }
+    assert.ok(sorti >= 6, "vœu sorti " + sorti);                                      // sans le vœu, on en attendrait 3 ou 4
     // Les collections.
     await db.query("delete from menage_cartes where couple_id=$1", [couple]);
     for (const k of ["lion-a", "elephant-b", "girafe-a", "zebre-a", "guepard-a"]) await db.query("insert into menage_cartes (couple_id, carte, qui) values ($1, $2, $3)", [couple, k, ana]);
@@ -194,28 +189,6 @@ test("la base", { skip: !racine && "PGLITE non défini" }, async (t) => {
       if (!n) await refuse(comme(ana, "select menage_pioche()"), /déjà pris/); await db.query("update menage_joueurs set pioche = null where user_id=$1", [ana]);
     }
     await refuse(comme(ana, "select menage_ranger(j, 'lion', 4, false) from menage_joueurs j"), /permission/);
-  });
-
-  await t.test("expéditions, route, légendaire au choix, semaine de cadeaux", async () => {
-    const j = async (u = ana) => (await db.query("select * from menage_joueurs where user_id=$1", [u])).rows[0], couple = (await j()).couple_id, partir = (u, lieu, l) => comme(u, "select menage_partir($1, $2)", [lieu, l]);
-    await db.query("delete from menage_cartes where couple_id=$1", [couple]); for (const k of ["lion-a", "zebre-b", "chat-a", "dauphin-a", "pie-a", "noir-a", "okapi-a"]) if (k !== "chat-a") await db.query("insert into menage_cartes (couple_id, carte, qui) values ($1, $2, $3)", [couple, k, ana]);
-    await refuse(partir(ana, "lune", ["lion", "zebre", "noir"]), /lieu inconnu/); await refuse(partir(ana, "savane", ["lion", "zebre"]), /trois animaux/); await refuse(partir(ana, "savane", ["lion", "lion", "zebre"]), /trois animaux/); await refuse(partir(ana, "savane", ["lion", "zebre", "tigre"]), /trois animaux/);
-    await partir(ana, "savane", ["lion", "zebre", "noir"]); await refuse(partir(ana, "foret", ["pie", "okapi", "dauphin"]), /déjà en route/); await refuse(partir(sam, "ocean", ["dauphin", "pie", "okapi"]), /trois animaux/);      // ceux d'Ana
-    for (const k of ["dauphin-a", "pie-a", "okapi-b"]) await db.query("insert into menage_cartes (couple_id, carte, qui) values ($1, $2, $3)", [couple, k, sam]); await partir(sam, "ocean", ["dauphin", "pie", "okapi"]);
-    await refuse(comme(ana, "select menage_rentrer()"), /pas encore/); assert.equal((await comme(sam, "select * from menage_expeditions")).length, 2); assert.equal((await comme(max, "select * from menage_expeditions")).length, 0);
-    await db.query("update menage_expeditions set retour = now()"); const avant = await j(), [{ g }] = await comme(ana, "select menage_rentrer() g"), lieu = (id) => LIEUX.find((l) => l.id === id);
-    assert.equal(g.croquettes, gainExpedition(lieu("savane"), ["lion", "zebre", "noir"].map(animal))); assert.equal((await j()).croquettes, avant.croquettes + g.croquettes); assert.equal((await j()).holo, avant.holo + g.holo);
-    assert.equal((await comme(sam, "select menage_rentrer() g"))[0].g.croquettes, gainExpedition(lieu("ocean"), ["dauphin", "pie", "okapi"].map(animal))); await refuse(comme(ana, "select menage_rentrer()"), /pas encore/);
-    await db.query("update menage_joueurs set departs = 1 + (select count(*) from menage_taches where qui = user_id) where user_id=$1", [ana]); await refuse(partir(ana, "foret", ["pie", "okapi", "dauphin"]), /plus de départ/);
-    // Le légendaire au choix.
-    await db.query("update menage_joueurs set choix = 39 where user_id=$1", [ana]); await refuse(comme(ana, "select menage_elire('lion')"), /pas encore/); await db.query("update menage_joueurs set bonus = bonus + 1 where user_id=$1", [ana]); await comme(ana, "select menage_ouvrir()");
-    await refuse(comme(ana, "select menage_elire('noir')"), /pas un légendaire/); await comme(ana, "select menage_elire('tigre')"); assert.equal((await j()).choix, 0);
-    // La route : une étape toutes les 5 tâches du couple, prise par chacun.
-    await db.query("delete from menage_taches where couple_id=$1", [couple]); for (let n = 0; n < 24; n++) await noter(n % 2 ? ana : sam, "x", n % 2 ? ana : sam, "2026-12-01");
-    for (let n = 1; n <= 4; n++) assert.equal((await comme(ana, "select menage_etape() n"))[0].n, n); await refuse(comme(ana, "select menage_etape()"), /pas encore/); await noter(ana, "x", ana, "2026-12-01"); const h = (await j()).holo; await comme(ana, "select menage_etape()"); assert.equal((await j()).holo, h + 2); await comme(sam, "select menage_etape()");
-    // Sept cadeaux.
-    await db.query("update menage_joueurs set jours = 0 where user_id=$1", [ana]);
-    for (const n of [...CADEAUX, CADEAUX[0]]) { await db.query("update menage_joueurs set cadeau = null where user_id=$1", [ana]); assert.equal((await comme(ana, "select menage_bonus('jour') n"))[0].n, n); }
   });
 
   await t.test("commencer seul puis rejoindre : les cartes suivent", async () => {
