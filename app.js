@@ -40,7 +40,7 @@ function aller(o) { onglet = o; combien = 20; afficher(true); $("#ecran").scroll
 let signature = "";
 function afficher(anime) {
   noterVisite();
-  const ecran = $("#ecran"), p = jeu.paquets(e), b = jeu.bonusPrets(e), neuves = onglet === "menage" ? 0 : e.taches.filter(estNouveau).length;
+  const ecran = $("#ecran"), p = jeu.paquets(e), b = jeu.bonusPrets(e), pages = jeu.collectionsPretes(e), neuves = onglet === "menage" ? 0 : e.taches.filter(estNouveau).length;
   ecran.className = onglet + (anime ? " anime" : "");
   $("#titre").textContent = onglet === "paquets" ? (p ? `${p} paquet${r.s(p)} à ouvrir` : "Plus de paquet") : { menage: "Ménage", album: "Album", bonus: "Bonus" }[onglet];
   // Paquets : on ne refait l'écran que s'il change, pour ne pas couper une animation.
@@ -52,7 +52,7 @@ function afficher(anime) {
   signature = sig;
   $("#btn-profil").replaceChildren(avatar(e.moi, "moyen"));
   $("nav").replaceChildren(...ONGLETS.map(([o, nom]) => {
-    const n = { paquets: p, menage: neuves, bonus: b }[o];
+    const n = { paquets: p, menage: neuves, album: pages, bonus: b }[o];
     return el("button", { type: "button", className: o === onglet ? "on" : "", onclick: () => aller(o), ariaLabel: n ? `${nom}, ${n}` : nom, ariaCurrent: o === onglet ? "page" : null }, nom, n ? el("i", { textContent: n > 99 ? "99+" : n }) : "");
   }));
 }
@@ -123,6 +123,7 @@ function direMerci(x, b) {
   confettis(b);
   toast(`Merci envoyé à ${prenom(x.qui)} ♥`);
   store.modifierTache(x.id, { merci: new Date().toISOString() });
+  if (navigator.onLine && jeu.piocheEtat(store.etat()) === "prete") jeu.lancerPioche();
 }
 // Les mercis reçus depuis la dernière fois. « Déjà fêté » est rangé dans la base : une seule fois, même avec deux téléphones.
 function feterMercis() {

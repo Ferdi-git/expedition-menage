@@ -16,6 +16,38 @@
 .sous-titre {
   margin-top: -6px;
   padding: 0 2px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+.voeu {
+  flex: none;
+  max-width: 48%;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 4px 12px 4px 5px;
+  border-radius: 99px;
+  background: var(--pan);
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1.1;
+  text-align: left;
+}
+.voeu i {
+  flex: none;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+}
+.voeu small {
+  display: block;
+  font-size: 11px;
+  font-weight: 500;
+}
+.voeu > span:only-child {
+  padding-left: 8px;
 }
 .pile,
 .gr > button {
@@ -214,17 +246,79 @@
 .gr > button {
   position: relative;
 }
-.nb {
-  position: absolute;
-  left: 6px;
-  top: 6px;
-  background: #fff;
-  color: #231a10;
-  border-radius: 9px;
+.page {
+  display: grid;
+  gap: 10px;
+}
+.tete-page {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  min-height: 40px;
+}
+.tete-page .bt {
+  width: auto;
+  min-height: 44px;
+  font-size: 16px;
+  animation: pu 0.7s ease-in-out infinite alternate;
+}
+.six {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+.six button {
+  padding: 0;
+  background: none;
+  border-radius: 0;
+}
+.six .ct {
   font-size: 13px;
-  font-weight: 700;
-  padding: 1px 7px;
-  z-index: 2;
+}
+.pioche .sc {
+  gap: 14px;
+  padding: 0 18px;
+}
+.pioche .bt { background: #ffc93c; color: #231a10; }
+.pioche .di {
+  margin: 0;
+}
+.pioche .inf {
+  min-height: 28px;
+  margin: 0;
+}
+.jeu5 {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 12px;
+  width: min(100%, 58vh);
+}
+.jeu5 button {
+  position: relative;
+  width: calc(33.3% - 8px);
+  aspect-ratio: 3/4;
+  padding: 0;
+  background: none;
+  opacity: 1;
+  perspective: 700px;
+  transition: opacity 0.4s;
+}
+.jeu5 .do {
+  font-size: 0;
+  box-shadow: inset 0 0 0 6px var(--pk2);
+}
+.jeu5 .do::after {
+  content: "?";
+  font-size: 44px;
+}
+.jeu5 .rec {
+  transform: rotateY(180deg);
+  font-size: 13px;
+}
+.jeu5 .ratee {
+  opacity: 0.4;
 }
 /* ---------- ouverture */
 #fx {
@@ -466,6 +560,10 @@
     sans-serif;
   text-align: center;
   overflow: hidden;
+}
+#ou.dore .do {
+  background: linear-gradient(135deg, #ffe98a, #e89a00 45%, #fff3b8 60%, #d98200);
+  color: #3d2500;
 }
 #ou.holo .do {
   font-family: Unbounded;

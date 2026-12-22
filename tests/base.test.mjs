@@ -4,7 +4,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import { ANIMAUX } from "../animaux.js";
-import { CHANCE, CHANCE_HOLO, BRILLANTES_HOLO, DON, PRIX, BADGES } from "../cartes.js";
+import { CHANCE, CHANCE_HOLO, BRILLANTES_HOLO, DON, PRIX, BADGES, COLLECTIONS } from "../cartes.js";
 
 const racine = process.env.PGLITE;
 test("la base", { skip: !racine && "PGLITE non défini" }, async (t) => {
@@ -159,6 +159,36 @@ test("la base", { skip: !racine && "PGLITE non défini" }, async (t) => {
     await comme(sam, "update menage_taches set merci = now() where qui = $1", [ana]); await bonus("m:mercis");
     await faire(90, ana); await bonus("m:cinquante"); await bonus("m:cent"); await refuse(bonus("m:cent"), /déjà pris/);
     assert.equal((await db.query("select holo from menage_joueurs where user_id=$1", [ana])).rows[0].holo, BADGES.filter((b) => b.id.startsWith("m:")).reduce((t, b) => t + b.gain, 0));
+  });
+
+  await t.test("le vœu, les collections et la pioche merci", async () => {
+    const j = async () => (await db.query("select * from menage_joueurs where user_id=$1", [ana])).rows[0], couple = (await j()).couple_id;
+    const liste = (await db.query("select 'c:' || id id, array_agg(cle order by cle) l from menage_collections group by id order by 1")).rows;
+    assert.deepEqual(liste.map((x) => [x.id, x.l]), COLLECTIONS.map((k) => [k.id, k.animaux.map((x) => x.cle).sort()]).sort((a, b) => (a[0] < b[0] ? -1 : 1)));
+    // Le vœu sort bien plus souvent, puis s'efface.
+    await db.query("delete from menage_cartes where couple_id=$1", [couple]); await refuse(comme(ana, "select menage_voeu('licorne')"), /foreign key/);
+    await db.query("update menage_joueurs set bonus = bonus + 100000 where user_id=$1", [ana]);
+    let sorti = 0;
+    for (let n = 0; n < 40; n++) {
+      await db.query("delete from menage_cartes where couple_id=$1", [couple]); await comme(ana, "select menage_voeu('lion')");
+      for (let k = 0; k < 15 && (await j()).voeu; k++) { const l = (await comme(ana, "select menage_ouvrir() l"))[0].l, vu = l.some((c) => c.carte.startsWith("lion-")); assert.equal((await j()).voeu, vu ? null : "lion"); sorti += vu; }
+    }
+    assert.ok(sorti >= 6, "vœu sorti " + sorti);                                      // sans le vœu, on en attendrait 3 ou 4
+    // Les collections.
+    await db.query("delete from menage_cartes where couple_id=$1", [couple]);
+    for (const k of ["lion-a", "elephant-b", "girafe-a", "zebre-a", "guepard-a"]) await db.query("insert into menage_cartes (couple_id, carte) values ($1, $2)", [couple, k]);
+    await refuse(comme(ana, "select menage_bonus('c:savane')"), /pas encore/); await db.query("insert into menage_cartes (couple_id, carte) values ($1, 'hippopotame-a')", [couple]);
+    const holo = (await j()).holo; assert.equal((await comme(ana, "select menage_bonus('c:savane') n"))[0].n, 2); assert.equal((await j()).holo, holo + 2);
+    await refuse(comme(ana, "select menage_bonus('c:savane')"), /déjà pris/); await refuse(comme(ana, "select menage_bonus('c:rien')"), /pas encore/);
+    assert.equal((await comme(sam, "select menage_bonus('c:savane') n"))[0].n, 2);
+    // La pioche : après un merci d'aujourd'hui, une fois par jour.
+    await db.query("update menage_taches set merci = null where couple_id=$1", [couple]);
+    await refuse(comme(ana, "select menage_pioche()"), /pas encore/); await noter(sam, "x", sam, "2026-12-01"); await comme(ana, "update menage_taches set merci = now() where qui = $1", [sam]);
+    for (let n = 0; n < 60; n++) {
+      const { cartes, gagnee } = (await comme(ana, "select menage_pioche() l"))[0].l; assert.equal(new Set(cartes.map((c) => c.carte)).size, 5); assert.ok(cartes.some((c) => c.carte === gagnee.carte)); assert.ok(gagnee.n >= 1);
+      if (!n) await refuse(comme(ana, "select menage_pioche()"), /déjà pris/); await db.query("update menage_joueurs set pioche = null where user_id=$1", [ana]);
+    }
+    await refuse(comme(ana, "select menage_ranger(j, 'lion', 4, false) from menage_joueurs j"), /permission/);
   });
 
   await t.test("commencer seul puis rejoindre : les cartes suivent", async () => {

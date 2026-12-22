@@ -289,6 +289,25 @@ html {
   line-height: 1;
   z-index: 2;
 }
+.ets {
+  position: absolute;
+  left: 7%;
+  top: 5%;
+  z-index: 2;
+  color: #ffd84a;
+  font-size: 1.05em;
+  line-height: 1;
+  letter-spacing: -1px;
+  text-shadow:
+    0 0 2px #000,
+    0 1px 4px #000;
+}
+/* Trois étoiles : un cadre doré à l'intérieur */
+.max .im {
+  box-shadow:
+    inset 0 0 0 0.16em #ffd84a,
+    inset 0 0 0 0.3em #0006;
+}
 .ct.mq {
   background: var(--slot) !important;
   display: grid;
@@ -311,8 +330,24 @@ html {
   --pk2: #ffd1ec;
 }
 
+.pq.dore {
+  --pk: #e89a00;
+  --pk2: #fff3b8;
+}
+.dore .pf {
+  background: linear-gradient(115deg, #ffe98a, #e89a00 30%, #fff3b8 48%, #d98200 68%, #ffe07a);
+}
+.dore .pf em {
+  color: #3d2500;
+}
+
 /* Petits téléphones */
 @media (max-width: 350px) {
-  html { --tz: 25px; }
-  .bt, .gros { font-size: 17px !important; }
+  html {
+    --tz: 25px;
+  }
+  .bt,
+  .gros {
+    font-size: 17px !important;
+  }
 }

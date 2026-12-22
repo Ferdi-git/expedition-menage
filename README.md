@@ -7,6 +7,7 @@ HTML/CSS/JS sans compilation, Supabase pour les comptes et les données, GitHub 
 - `regles.js` : les calculs du ménage (scores, titres, quêtes). Tout vient des tâches, rien n'est enregistré à part.
 - `cartes.js` : raretés, chances, badges, dessin des cartes et des paquets. `animaux.js` : la liste des animaux.
 - `jeu.js` : les écrans Paquets, Album et Bonus. `ouvre.js` et `fx.js` : l'ouverture d'un paquet, les éclats et les sons.
+- `pioche.js` : la pioche merci (une carte cachée par jour, après avoir dit merci).
 - `store.js` : tout ce qui parle à Supabase, le mode hors ligne, la connexion.
 - `app.js`, `outils.js` : l'écran Ménage, le profil, la connexion.
 - `kiosque.css` : couleurs, cartes et paquets. `style.css` : l'app. `jeu.css` : les écrans du jeu.
@@ -16,7 +17,7 @@ HTML/CSS/JS sans compilation, Supabase pour les comptes et les données, GitHub 
 Bon à savoir :
 
 - Le code est public, pas les données : c'est la base qui vérifie que chacun ne voit que son couple.
-- C'est la base qui tire les cartes. Changer une chance, un prix, un badge ou un animal : le faire aussi dans la base (`menage_ouvrir`, `menage_choisir`, `menage_bonus`, table `menage_animaux`).
+- C'est la base qui tire les cartes. Changer une chance, un prix, un badge ou un animal : le faire aussi dans la base (`menage_ouvrir`, `menage_choisir`, `menage_bonus`, `menage_pioche`, tables `menage_animaux` et `menage_collections`).
 - Un animal ajouté va toujours à la fin de la liste : sa place dit où est sa photo. Si une photo change, monter aussi `PHOTOS` dans `sw.js`.
 - Un fichier changé : monter la version dans `sw.js`.
 - Tests : `node --test tests/*.mjs` (la partie base demande `PGLITE`, voir `tests/base.test.mjs`).

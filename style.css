@@ -66,6 +66,7 @@ nav i { position: absolute; top: 2px; right: 6%; background: var(--ac); color: v
 
 .periode { --pos: 0; position: relative; display: grid; grid-template-columns: repeat(3, 1fr); background: var(--carte); border-radius: var(--ra); padding: 4px; box-shadow: var(--ombre); }
 .periode::before { content: ""; position: absolute; inset: 4px auto 4px 4px; width: calc((100% - 8px) / 3); border-radius: calc(var(--ra) * .8); background: var(--bt); transform: translateX(calc(var(--pos) * 100%)); }
+.periode.deux { grid-template-columns: 1fr 1fr; } .periode.deux::before { width: calc((100% - 8px) / 2); }
 .periode button { position: relative; background: none; padding: 8px 4px; color: var(--doux); font-size: 15px; }
 .periode button.on { color: var(--bti); }
 

@@ -194,6 +194,8 @@ async function toutEnvoyer() {
 }
 export const ouvrirPaquet = async (holo) => { await toutEnvoyer(); return appeler("menage_ouvrir", { p_holo: holo }); };
 export const prendreBonus = async (quoi) => { await toutEnvoyer(); return appeler("menage_bonus", { p_quoi: quoi }); };
+export const piocher = async () => { await toutEnvoyer(); return appeler("menage_pioche"); };
+export const faireVoeu = (cle) => appeler("menage_voeu", { p_cle: cle });
 export const choisirCarte = (carte) => appeler("menage_choisir", { p_carte: carte });
 
 // ---------- Connexion ----------

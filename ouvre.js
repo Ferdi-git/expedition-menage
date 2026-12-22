@@ -1,5 +1,5 @@
 // L'ouverture d'un paquet : on le déchire au doigt, il explose, puis chaque carte se retourne.
-import { RANGS, LUEURS, TOTAL, carte, face, fichier, garder, lireCarte, muet, photo } from "./cartes.js";
+import { RANGS, LUEURS, etoiles, TOTAL, carte, face, fichier, garder, lireCarte, muet, photo } from "./cartes.js";
 import { CALME, FX, SON, vib } from "./fx.js";
 const app = document.getElementById("app"),
   $ = (s, r = document) => r.querySelector(s),
@@ -8,20 +8,21 @@ const s = (n, m) => `${n} ${m}${n > 1 ? "s" : ""}`,
   CLAIRES = ["", "#fff", "#7dbaff", "#d49bff", "#ffcf4a", "#ff8fab"];
 
 const ARC = ["#ff3d6e", "#ff9a3d", "#ffe14d", "#3ddc84", "#3da5ff", "#b44dff"],
-  COUL = (r) =>
-    r == 5 ? ARC : r == 4 ? ["#ffd24a", "#fff3b8", "#ff9d00"] : r == 3 ? ["#c46bff", "#f0c9ff", "#7a3cf0"] : r == 2 ? ["#4aa3ff", "#c9e4ff"] : ["#ffffff", "#e3d9c6"];
+  COUL = (r) => (r == 5 ? ARC : r == 4 ? ["#ffd24a", "#fff3b8", "#ff9d00"] : r == 3 ? ["#c46bff", "#f0c9ff", "#7a3cf0"] : r == 2 ? ["#4aa3ff", "#c9e4ff"] : ["#ffffff", "#e3d9c6"]);
 const RESS = "cubic-bezier(.2,1.6,.35,1)",
   an = (e, k, d, o = {}) => e.animate(k, { duration: CALME ? 1 : d, fill: "forwards", easing: "ease-out", ...o }).finished.catch(() => {});
 // cartes : ce que la base a tiré. avant : cartes dans l'album juste avant. reste : paquets encore à ouvrir. holo : un booster Holo.
 // Rend true si on veut en ouvrir un autre.
 export async function ouvrir(cartes, { avant = 0, reste = 0, n = 0, holo = false } = {}) {
   SON.pret();
-  const L = cartes.map((c) => ({ ...lireCarte(c.carte), nouv: c.nouv, don: c.don })).sort((a, b) => a.x.rang - b.x.rang || (a.v > b.v ? 1 : -1)),
+  const L = cartes.map((c) => ({ ...lireCarte(c.carte), nouv: c.nouv, don: c.don, n: c.n })).sort((a, b) => a.x.rang - b.x.rang || (a.v > b.v ? 1 : -1)),
     max = Math.max(...L.map((l) => l.x.rang)),
     av = avant;
   const d = document.createElement("div");
   d.id = "ou";
-  if (holo) d.className = "holo";
+  // Que des légendaires : le paquet est doré.
+  const sorte = L[0].x.rang >= 4 ? "dore" : holo ? "holo" : "";
+  d.className = sorte;
   d.setAttribute("role", "dialog");
   d.setAttribute("aria-label", "Ouverture du paquet");
   d.innerHTML = `<div class="ha"></div><div class="ry"><i></i><i></i></div><div class="sc"></div><div class="bl"></div><div class="hb"><button data-mu>${muet() ? "Son coupé" : "Son"}</button><button data-pa>Passer</button></div>`;
@@ -68,10 +69,7 @@ export async function ouvrir(cartes, { avant = 0, reste = 0, n = 0, holo = false
       CALME ||
       sc.animate(
         Array.from({ length: 12 }, (_, i) => ({
-          transform:
-            i == 11
-              ? "none"
-              : `translate(${(Math.random() - 0.5) * f * (1 - i / 12) * 2}px,${(Math.random() - 0.5) * f * (1 - i / 12) * 2}px) rotate(${(Math.random() - 0.5) * f * (1 - i / 12) * 0.12}deg)`,
+          transform: i == 11 ? "none" : `translate(${(Math.random() - 0.5) * f * (1 - i / 12) * 2}px,${(Math.random() - 0.5) * f * (1 - i / 12) * 2}px) rotate(${(Math.random() - 0.5) * f * (1 - i / 12) * 0.12}deg)`,
         })),
         { duration: ms },
       );
@@ -82,8 +80,8 @@ export async function ouvrir(cartes, { avant = 0, reste = 0, n = 0, holo = false
   });
   try {
     // 1. le paquet arrive et on le déchire au doigt
-    const f0 = face(n, holo);
-    sc.innerHTML = `<div class="hp"><span class="pq${holo ? " holo" : ""}"><span class="fa2"></span><span class="bas">${f0}</span><span class="fe"></span><span class="bre">${f0}</span><span class="bdr">${f0}</span><span class="po"></span></span></div><p class="di">Glisse pour déchirer</p>`;
+    const f0 = face(n, sorte);
+    sc.innerHTML = `<div class="hp"><span class="pq ${sorte}"><span class="fa2"></span><span class="bas">${f0}</span><span class="fe"></span><span class="bre">${f0}</span><span class="bdr">${f0}</span><span class="po"></span></span></div><p class="di">${sorte === "dore" ? "Un paquet doré ! Déchire-le" : "Glisse pour déchirer"}</p>`;
     const p = $(".pq", sc),
       bre = $(".bre", p),
       bdr = $(".bdr", p),
@@ -91,16 +89,7 @@ export async function ouvrir(cartes, { avant = 0, reste = 0, n = 0, holo = false
       fa = $(".fa2", p);
     SON.vent();
     await q(
-      an(
-        p,
-        [
-          { transform: "translateY(-110%) rotate(-14deg)" },
-          { transform: "translateY(4%) scale(1.07,.9)", offset: 0.6 },
-          { transform: "translateY(-2%) scale(.97,1.04)", offset: 0.8 },
-          { transform: "none" },
-        ],
-        560,
-      ),
+      an(p, [{ transform: "translateY(-110%) rotate(-14deg)" }, { transform: "translateY(4%) scale(1.07,.9)", offset: 0.6 }, { transform: "translateY(-2%) scale(.97,1.04)", offset: 0.8 }, { transform: "none" }], 560),
     );
     vib(15);
     SON.tampon();
@@ -256,7 +245,7 @@ export async function ouvrir(cartes, { avant = 0, reste = 0, n = 0, holo = false
     await q(Promise.race([Promise.all(im), att(4000)]));
     // 3. chaque carte se retourne, avec plus ou moins de suspense
     for (let i = 0; i < 3; i++) {
-      const { x, v, nouv, don } = L[i],
+      const { x, v, nouv, don, n: total } = L[i],
         r = x.rang,
         C = COUL(r),
         e = pi[i],
@@ -290,17 +279,7 @@ export async function ouvrir(cartes, { avant = 0, reste = 0, n = 0, holo = false
           vib([35, 120, 50]);
           FX.anneau(cx, cy, C[k], 260 + k * 80, 16);
           await q(
-            an(
-              e,
-              [
-                { transform: "scale(1)" },
-                { transform: "scale(1.09)", offset: 0.2 },
-                { transform: "scale(.97)", offset: 0.45 },
-                { transform: "scale(1.05)", offset: 0.6 },
-                { transform: "scale(.98)" },
-              ],
-              k ? 520 : 640,
-            ),
+            an(e, [{ transform: "scale(1)" }, { transform: "scale(1.09)", offset: 0.2 }, { transform: "scale(.97)", offset: 0.45 }, { transform: "scale(1.05)", offset: 0.6 }, { transform: "scale(.98)" }], k ? 520 : 640),
           );
         }
         SON.monte(0.8);
@@ -331,13 +310,11 @@ export async function ouvrir(cartes, { avant = 0, reste = 0, n = 0, holo = false
             const t = $("i", cu);
             t.style.transformOrigin = "50% 50%";
             const [ox, oy] = o.split(" ").map(parseFloat);
-            t.animate(
-              [
-                { transform: `translate(-50%,-50%) scale(${a}) translate(${50 - ox}%,${50 - oy}%)` },
-                { transform: `translate(-50%,-50%) scale(${b}) translate(${(50 - ox) * 0.8}%,${(50 - oy) * 0.8}%)` },
-              ],
-              { duration: r == 5 ? 430 : 400, fill: "forwards", easing: "cubic-bezier(.1,.8,.3,1)" },
-            );
+            t.animate([{ transform: `translate(-50%,-50%) scale(${a}) translate(${50 - ox}%,${50 - oy}%)` }, { transform: `translate(-50%,-50%) scale(${b}) translate(${(50 - ox) * 0.8}%,${(50 - oy) * 0.8}%)` }], {
+              duration: r == 5 ? 430 : 400,
+              fill: "forwards",
+              easing: "cubic-bezier(.1,.8,.3,1)",
+            });
             flash(140, 0.8);
             await w(r == 5 ? 400 : 370);
           }
@@ -395,11 +372,7 @@ export async function ouvrir(cartes, { avant = 0, reste = 0, n = 0, holo = false
         an(f, [{ transform: "rotateY(0)" }, { transform: `rotateY(${T + 14}deg)`, offset: 0.75 }, { transform: `rotateY(${T}deg)` }], D, {
           easing: "cubic-bezier(.4,.1,.3,1)",
         });
-        an(
-          e,
-          [{ transform: "scale(.95)" }, { transform: "translateY(-24px) scale(1.16)", offset: 0.5 }, { transform: "scale(.97)", offset: 0.82 }, { transform: "none" }],
-          D + 90,
-        );
+        an(e, [{ transform: "scale(.95)" }, { transform: "translateY(-24px) scale(1.16)", offset: 0.5 }, { transform: "scale(.97)", offset: 0.82 }, { transform: "none" }], D + 90);
         await w(D * (r == 3 ? 0.72 : 0.55));
         au.classList.remove("on");
         SON.pop();
@@ -447,7 +420,9 @@ export async function ouvrir(cartes, { avant = 0, reste = 0, n = 0, holo = false
       );
       const tp = document.createElement("span");
       tp.className = "tp" + (nouv ? "" : " g");
-      tp.textContent = nouv ? "Nouvelle !" : `+${s(don, "croquette")}`;
+      // Un double qui atteint 2, 4 ou 8 exemplaires gagne une étoile.
+      const gagnee = !nouv && etoiles(total) > etoiles(total - 1);
+      tp.textContent = nouv ? "Nouvelle !" : gagnee ? "★".repeat(etoiles(total)) + ` +${don}` : `+${s(don, "croquette")}`;
       e.append(tp);
       SON.tampon();
       vib(22);
@@ -469,9 +444,7 @@ export async function ouvrir(cartes, { avant = 0, reste = 0, n = 0, holo = false
       d.classList.remove("arc");
       pi.slice(i + 1).forEach((c) => (c.style.visibility = ""));
       SON.vent();
-      an(e, [{ transform: "none" }, { transform: "translate(-135%,-22%) rotate(-24deg) scale(.8)", opacity: 0.9 }], 260, { easing: "ease-in" }).then(
-        () => (e.style.visibility = "hidden"),
-      );
+      an(e, [{ transform: "none" }, { transform: "translate(-135%,-22%) rotate(-24deg) scale(.8)", opacity: 0.9 }], 260, { easing: "ease-in" }).then(() => (e.style.visibility = "hidden"));
       lum(1);
       await w(120);
     }
@@ -487,12 +460,14 @@ export async function ouvrir(cartes, { avant = 0, reste = 0, n = 0, holo = false
   $("[data-pa]", d).remove();
   $(".cut", d)?.remove();
   const nv = L.filter((l) => l.nouv).length;
-  sc.innerHTML = `<div class="fin"><h1>${nv ? s(nv, "nouvelle") + (nv > 1 ? " cartes !" : " carte !") : "Que des doublons"}</h1><div class="gr">${L.map(({ x, v }) => carte(x, v)).join("")}</div><div class="ba"><i style="width:${(av / TOTAL) * 100}%"></i></div><p class="cpt"><span class="n">${av}</span> cartes sur ${TOTAL}</p>${reste ? `<button class="bt" data-enc>Encore un paquet<small>il t’en reste ${reste}</small></button>` : ""}<button class="bt cl">Ranger dans l’album</button></div>`;
+  sc.innerHTML = `<div class="fin"><h1>${nv ? s(nv, "nouvelle") + (nv > 1 ? " cartes !" : " carte !") : "Que des doublons"}</h1><div class="gr">${L.map(({ x, v, n }) => carte(x, v, 0, n)).join("")}</div><div class="ba"><i style="width:${(av / TOTAL) * 100}%"></i></div><p class="cpt"><span class="n">${av}</span> cartes sur ${TOTAL}</p>${reste ? `<button class="bt" data-enc>Encore un paquet<small>il t’en reste ${reste}</small></button>` : ""}<button class="bt cl">Ranger dans l’album</button></div>`;
   [...sc.querySelectorAll(".gr .ct")].forEach((c, i) => {
-    c.animate(
-      [{ transform: `translateY(70vh) rotate(${(i - 1) * 40}deg) scale(1.3)` }, { transform: "translateY(-7%) scale(1.05)", offset: 0.7 }, { transform: "none" }],
-      { duration: CALME ? 1 : 520, delay: i * 110, fill: "backwards", easing: "cubic-bezier(.2,.8,.3,1)" },
-    );
+    c.animate([{ transform: `translateY(70vh) rotate(${(i - 1) * 40}deg) scale(1.3)` }, { transform: "translateY(-7%) scale(1.05)", offset: 0.7 }, { transform: "none" }], {
+      duration: CALME ? 1 : 520,
+      delay: i * 110,
+      fill: "backwards",
+      easing: "cubic-bezier(.2,.8,.3,1)",
+    });
     if (!CALME)
       setTimeout(
         () => {
@@ -540,15 +515,10 @@ export function gagne() {
   if (!p || CALME) return;
   SON.pret();
   p.classList.remove("fl");
-  p.animate(
-    [
-      { transform: "translateY(-120%) rotate(-18deg)" },
-      { transform: "translateY(3%) scale(1.09,.88)", offset: 0.62 },
-      { transform: "translateY(-3%) scale(.96,1.05)", offset: 0.8 },
-      { transform: "none" },
-    ],
-    { duration: 620, easing: "ease-in" },
-  ).finished.then(() => p.classList.add("fl"));
+  p.animate([{ transform: "translateY(-120%) rotate(-18deg)" }, { transform: "translateY(3%) scale(1.09,.88)", offset: 0.62 }, { transform: "translateY(-3%) scale(.96,1.05)", offset: 0.8 }, { transform: "none" }], {
+    duration: 620,
+    easing: "ease-in",
+  }).finished.then(() => p.classList.add("fl"));
   setTimeout(() => {
     const a = p.getBoundingClientRect(),
       b = app.getBoundingClientRect(),
@@ -562,3 +532,5 @@ export function gagne() {
     FX.anneau(x, y, "#fff", 240, 18);
   }, 385);
 }
+
+export { COUL };

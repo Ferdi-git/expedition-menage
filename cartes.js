@@ -7,7 +7,7 @@ export const LUEURS = ["", "#a9a196", "#2f8fff", "#b44dff", "#ffb300", "#ff3d6e"
 export const CHANCE = [0, 56, 28, 11, 4, 1], DON = [0, 1, 3, 6, 15, 40], PRIX = [0, 15, 40, 90, 200, 500];
 // Le booster Holo : jamais de commun, plus de cartes brillantes, la dernière carte au moins épique.
 export const CHANCE_HOLO = [0, 0, 60, 27, 10, 3], BRILLANTES_HOLO = 25;
-export const BRILLANTES = 10, SUR_LEGENDAIRE = 15, SUR_MYTHIQUE = 60;
+export const BRILLANTES = 10, SUR_LEGENDAIRE = 15, SUR_MYTHIQUE = 60, DORE = 1, DORE_HOLO = 2, VOEU = 30;
 export const GROUPES = [["tous", "Tous"], ["m", "Mammifères"], ["o", "Oiseaux"], ["e", "Mer"], ["r", "Reptiles"], ["i", "Insectes"]];
 
 export const ANIMAUX_LISTE = ANIMAUX.map(([cle, nom, groupe, rang, fait, a, b], i) => ({ cle, nom, espece: groupe, groupe: groupe.length > 1 ? "m" : groupe, rang, fait, photo: { a, b }, i }));
@@ -35,6 +35,26 @@ export const BADGES = [
   { id: "a:chien", nom: "Un chien", but: 1, gain: 1, espece: "chien", image: "golden" },
   { id: "a:tous", nom: "Tous les animaux", but: ANIMAUX_LISTE.length, gain: 5, image: "lion" },
 ];
+// Les collections : tous les animaux d'une page (normal ou brillant) = des boosters Holo pour chacun. Même liste dans la table menage_collections.
+export const COLLECTIONS = [
+  ["savane", "Savane", "lion elephant girafe zebre guepard hippopotame"],
+  ["ferme", "Ferme", "vache cochon mouton chevre poule cheval"],
+  ["foret", "Forêt", "renard cerf ecureuil herisson blaireau pie"],
+  ["banquise", "Grand froid", "ourspolaire manchot phoque beluga renne orque"],
+  ["jungle", "Jungle", "tigre jaguar gorille toucan paresseux rainette"],
+  ["australie", "Australie", "koala kangourou wombat wallaby quokka kookaburra"],
+  ["ocean", "Océan", "dauphin requin baleine pieuvre meduse tortuemer"],
+  ["asie", "Asie", "panda pandaroux paon orang komodo irbis"],
+  ["jardin", "Jardin", "coccinelle abeille escargot mesange rougegorge moineau"],
+  ["nuit", "La nuit", "loup hibou chauvesouris raton porcepic mygale"],
+  ["chats", "Tous les chats", "europeen roux noir siamois mainecoon ragdoll"],
+  ["chiens", "Tous les chiens", "golden labrador husky corgi shiba berger"],
+].map(([id, nom, cles]) => ({ id: "c:" + id, nom, animaux: cles.split(" ").map((k) => PAR_CLE.get(k)), gain: id === "chats" || id === "chiens" ? 5 : 2 }));
+// Les doubles donnent des étoiles à la carte.
+const ETOILES = [2, 4, 8];
+export const etoiles = (n) => ETOILES.filter((x) => n >= x).length;
+export const manque = (n) => (ETOILES.find((x) => n < x) || n) - n;
+export const nomDe = (cle) => PAR_CLE.get(cle)?.nom;
 export const image = (cle) => photo(PAR_CLE.get(cle), "a");
 export function trouves(cartes, espece) {
   const cles = new Set(cartes.map((c) => c.carte.split("-")[0]));
@@ -49,12 +69,12 @@ export function photo(x, v, grande) {
   const q = x.i % 30, colonne = (q % 5) * 2 + (v === "b");
   return `background:url(animaux/v${Math.floor(x.i / 30)}.webp) ${(colonne / 9) * 100}% ${Math.floor(q / 5) * 20}%/1000% 600%`;
 }
-export const carte = (x, v, grande) => `<span class="ct r${x.rang}${v === "b" ? " br" : ""}"><span class="im" style="${photo(x, v, grande)}"></span><span class="no"><span>${x.nom}</span></span>${v === "b" ? '<span class="et">✦</span>' : ""}</span>`;
+export const carte = (x, v, grande, n = 1) => `<span class="ct r${x.rang}${v === "b" ? " br" : ""}${etoiles(n) === 3 ? " max" : ""}"><span class="im" style="${photo(x, v, grande)}"></span><span class="no"><span>${x.nom}</span></span>${v === "b" ? '<span class="et">✦</span>' : ""}${n > 1 ? `<span class="ets">${"★".repeat(etoiles(n))}</span>` : ""}</span>`;
 export const manquante = (x, v) => `<span class="ct mq"><span><b>${v === "b" ? "✦" : "?"}</b><br>${x.nom}</span></span>`;
 
 const TRIOS = [["panda", "roux", "macareux"], ["tigre", "golden", "ara"], ["ara", "lion", "pandaroux"], ["girafe", "loup", "rainette"], ["loup", "corgi", "clown"], ["lion", "rainette", "lapin"]];
-export const face = (n, holo) => `<span class="pf"><span class="ph">${TRIOS[n % 6].map((k) => `<b><i style="${photo(PAR_CLE.get(k), "a", true)}"></i></b>`).join("")}</span><em><span>Animaux<br>du monde</span><small>${holo ? "Booster Holo" : "3 cartes"}</small></em><span class="vol"></span><span class="lu"></span></span>`;
-export const paquet = (n, classe = "", holo = false) => `<span class="pq ${classe}${holo ? " holo" : ""}">${face(n, holo)}</span>`;
+export const face = (n, sorte) => `<span class="pf"><span class="ph">${TRIOS[n % 6].map((k) => `<b><i style="${photo(PAR_CLE.get(k), "a", true)}"></i></b>`).join("")}</span><em><span>Animaux<br>du monde</span><small>${{ holo: "Booster Holo", dore: "Paquet doré" }[sorte] || "3 cartes"}</small></em><span class="vol"></span><span class="lu"></span></span>`;
+export const paquet = (n, classe = "", sorte = "") => `<span class="pq ${classe} ${sorte}">${face(n, sorte)}</span>`;
 
 // ---------- Son, réglé sur chaque téléphone ----------
 export const garder = (k, v) => { try { localStorage.setItem(k, v); } catch { /* téléphone plein */ } };
