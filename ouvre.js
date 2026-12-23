@@ -9,6 +9,7 @@ const s = (n, m) => `${n} ${m}${n > 1 ? "s" : ""}`,
 
 const ARC = ["#ff3d6e", "#ff9a3d", "#ffe14d", "#3ddc84", "#3da5ff", "#b44dff"],
   COUL = (r) => (r == 6 ? ["#19e0d0", "#fff", "#b79bff", "#ff8fe0", "#5b2bd6"] : r == 5 ? ARC : r == 4 ? ["#ffd24a", "#fff3b8", "#ff9d00"] : r == 3 ? ["#c46bff", "#f0c9ff", "#7a3cf0"] : r == 2 ? ["#4aa3ff", "#c9e4ff"] : ["#ffffff", "#e3d9c6"]);
+const LENT = 1.3;
 const RESS = "cubic-bezier(.2,1.6,.35,1)",
   an = (e, k, d, o = {}) => e.animate(k, { duration: CALME ? 1 : d, fill: "forwards", easing: "ease-out", ...o }).finished.catch(() => {});
 // cartes : ce que la base a tiré. avant : cartes dans l'album juste avant. reste : paquets encore à ouvrir. holo : un booster Holo.
@@ -272,24 +273,24 @@ export async function ouvrir(cartes, { avant = 0, reste = 0, n = 0, holo = false
       [cx, cy] = mid(dk);
       SON.pret();
       if (r > 3) {
-        // légendaire et mythique : battements, gros plans, puis la carte tombe
+        // légendaire et mieux : battements, gros plans, puis la carte tombe. LENT étire toute la scène.
         for (let k = 0; k < 2; k++) {
           SON.coeur();
           vib([35, 120, 50]);
           FX.anneau(cx, cy, C[k], 260 + k * 80, 16);
           await q(
-            an(e, [{ transform: "scale(1)" }, { transform: "scale(1.09)", offset: 0.2 }, { transform: "scale(.97)", offset: 0.45 }, { transform: "scale(1.05)", offset: 0.6 }, { transform: "scale(.98)" }], k ? 520 : 640),
+            an(e, [{ transform: "scale(1)" }, { transform: "scale(1.09)", offset: 0.2 }, { transform: "scale(.97)", offset: 0.45 }, { transform: "scale(1.05)", offset: 0.6 }, { transform: "scale(.98)" }], (k ? 520 : 640) * LENT),
           );
         }
-        SON.monte(0.8);
-        FX.aspire(cx, cy, 80, C, 0.8);
+        SON.monte(0.8 * LENT);
+        FX.aspire(cx, cy, 80, C, 0.8 * LENT);
         an(
           e,
           Array.from({ length: 22 }, (_, n) => ({ transform: `translate(${(n % 2 ? 1 : -1) * n * 0.4}px,${((n % 3) - 1) * n * 0.25}px) scale(${0.98 - n * 0.008})` })),
-          800,
+          800 * LENT,
         );
-        vib([20, 30, 20, 30, 30, 25, 40, 20, 50, 15, 60]);
-        await w(790);
+        vib([20, 30, 20, 30, 30, 25, 40, 20, 50, 15, 60].map((n) => Math.round(n * LENT)));
+        await w(790 * LENT);
         e.style.visibility = "hidden";
         pi.slice(i + 1).forEach((c) => (c.style.visibility = "hidden"));
         flash(200);
@@ -310,12 +311,12 @@ export async function ouvrir(cartes, { avant = 0, reste = 0, n = 0, holo = false
             t.style.transformOrigin = "50% 50%";
             const [ox, oy] = o.split(" ").map(parseFloat);
             t.animate([{ transform: `translate(-50%,-50%) scale(${a}) translate(${50 - ox}%,${50 - oy}%)` }, { transform: `translate(-50%,-50%) scale(${b}) translate(${(50 - ox) * 0.8}%,${(50 - oy) * 0.8}%)` }], {
-              duration: r >= 5 ? 430 : 400,
+              duration: (r >= 5 ? 430 : 400) * LENT,
               fill: "forwards",
               easing: "cubic-bezier(.1,.8,.3,1)",
             });
             flash(140, 0.8);
-            await w(r >= 5 ? 400 : 370);
+            await w((r >= 5 ? 400 : 370) * LENT);
           }
           cu.remove();
         }
