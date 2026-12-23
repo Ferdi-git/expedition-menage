@@ -29,6 +29,7 @@ html {
   --slot: #e9b01f;
   --sli: #7a5600;
   --nuit: #231a10;
+  --vif: #ffc93c;
   --ft: Fredoka;
   --fb: Fredoka;
   --fw: 700;
@@ -36,6 +37,77 @@ html {
   --tz: 30px;
   --pk: #e8384f;
   --pk2: #fff;
+}
+/* Les thèmes : seules les couleurs changent. Le choix est sur chaque téléphone (themes.js). --vif : les boutons sur fond sombre. */
+html[data-theme="menthe"] {
+  --bg: #7fdcb4;
+  --ink: #0f2b20;
+  --pi: #0f2b20;
+  --bt: #0f2b20;
+  --b2i: #0f2b20;
+  --nuit: #0f2b20;
+  --gr: #5a7267;
+  --pu: #b9f0d8;
+  --slot: #5fc69b;
+  --sli: #0d4a33;
+  --vif: #7fdcb4;
+}
+html[data-theme="ciel"] {
+  --bg: #8ccbff;
+  --ink: #0f2238;
+  --pi: #0f2238;
+  --bt: #0f2238;
+  --b2i: #0f2238;
+  --nuit: #0f2238;
+  --gr: #5c6c7e;
+  --pu: #c4e4ff;
+  --slot: #69b3ee;
+  --sli: #0c3a63;
+  --vif: #8ccbff;
+}
+html[data-theme="rose"] {
+  --bg: #ffb0c8;
+  --ink: #3a0f20;
+  --pi: #3a0f20;
+  --bt: #3a0f20;
+  --b2i: #3a0f20;
+  --nuit: #3a0f20;
+  --gr: #7f6169;
+  --ac: #d3264a;
+  --pk: #d3264a;
+  --pu: #ffd6e2;
+  --slot: #f08fad;
+  --sli: #6b1433;
+  --vif: #ffb0c8;
+}
+html[data-theme="lavande"] {
+  --bg: #c9b6ff;
+  --ink: #21143f;
+  --pi: #21143f;
+  --bt: #21143f;
+  --b2i: #21143f;
+  --nuit: #21143f;
+  --gr: #6c6480;
+  --pu: #e3d9ff;
+  --slot: #ae97f2;
+  --sli: #3a2378;
+  --vif: #c9b6ff;
+}
+html[data-theme="nuit"] {
+  color-scheme: dark;
+  --bg: #17152a;
+  --ink: #fff;
+  --pan: #262341;
+  --pi: #fff;
+  --gr: #b6b0d0;
+  --bt: #ffc93c;
+  --bti: #231a10;
+  --b2: #3a3560;
+  --b2i: #fff;
+  --pu: #332f56;
+  --slot: #2b2749;
+  --sli: #b6b0d0;
+  --nuit: #0d0c1a;
 }
 /* le paquet : la bande du haut (13 %) se déchire */
 .pq {

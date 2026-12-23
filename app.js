@@ -178,6 +178,13 @@ function ouvrirTache(faite) {
 }
 
 // ---------- Profil ----------
+// La couleur change tout de suite, sur ce téléphone seulement.
+function choixTheme() {
+  const { liste, actuel, choisir } = window.themes, ronds = liste.map((t) => el("button", { type: "button", onclick: () => { choisir(t.cle); marquer(); } }, el("i", { style: `background:${t.fond}` }), t.nom));
+  const marquer = () => ronds.forEach((b, i) => { const on = liste[i].cle === actuel(); b.className = on ? "on" : ""; b.setAttribute("aria-pressed", on); });
+  marquer();
+  return el("div", { className: "groupe" }, "Couleur de l'app", el("div", { className: "themes", role: "group", ariaLabel: "Couleur de l'app" }, ...ronds));
+}
 function ouvrirProfil() {
   const moi = membre(e.moi);
   let photo = moi.photo, mot = moi.titre;
@@ -194,7 +201,7 @@ function ouvrirProfil() {
     try { photo = await photoCarree(f); dessiner(); } catch { toast("Impossible de lire cette photo. Essaie avec une autre."); }
   };
   dessiner();
-  ouvrirFeuille([el("h3", { textContent: "Mon profil", tabIndex: -1, autofocus: true }), tete, fichier, el("label", {}, "Mon prénom", nom), el("div", { className: "groupe" }, "Quand je gagne un titre, je suis…", mots),
+  ouvrirFeuille([el("h3", { textContent: "Mon profil", tabIndex: -1, autofocus: true }), tete, fichier, el("label", {}, "Mon prénom", nom), el("div", { className: "groupe" }, "Quand je gagne un titre, je suis…", mots), choixTheme(),
     el("div", { className: "actions" }, bouton("Annuler", fermerFeuille), el("button", { className: "principal", textContent: "Enregistrer" })),
     installee() ? null : bouton("📲 Installer l'app sur ce téléphone", installer),
     el("p", { className: "sous centre", textContent: e.email || "" }),
