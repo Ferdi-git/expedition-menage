@@ -1,8 +1,7 @@
-// Deux gestes : garder le doigt appuyé pour valider, et la couleur qui s'étale depuis le doigt quand on change d'onglet.
+// Garder le doigt appuyé pour valider.
 import { CALME, FX, SON, vib } from "./fx.js";
 import { el } from "./outils.js";
 
-// ---------- Garder le doigt appuyé ----------
 // Le bouton se remplit pendant qu'on appuie, puis envoie le formulaire. Au clavier ou avec un lecteur d'écran, un appui simple suffit.
 const TEMPS = 850;
 export function maintenir(texte, peut) {
@@ -36,20 +35,4 @@ export function maintenir(texte, peut) {
   b.oncontextmenu = (ev) => ev.preventDefault();
   b.onclick = (ev) => { if (ev.detail || pret) ev.preventDefault(); };            // detail 0 : clavier ou lecteur d'écran
   return b;
-}
-
-// ---------- La vague de couleur ----------
-export function vague(ev) {
-  if (CALME) return;
-  const app = document.getElementById("app"), a = app.getBoundingClientRect(), W = a.width, H = a.height, x = ev?.clientX ? ev.clientX - a.left : W / 2, y = ev?.clientY ? ev.clientY - a.top : H - 40, R = Math.hypot(Math.max(x, W - x), Math.max(y, H - y));
-  app.querySelectorAll(".vague").forEach((n) => n.remove());
-  // deux disques : la couleur vive, puis le fond qui la rattrape
-  for (const [classe, delay] of [["vive", 0], ["", 130]]) {
-    const v = el("i", { className: "vague " + classe, ariaHidden: "true", style: `left:${x - R}px;top:${y - R}px;width:${R * 2}px;height:${R * 2}px` });
-    app.prepend(v);
-    if (!classe) app.querySelector(".vague.vive").after(v);
-    v.animate([{ transform: "scale(0)" }, { transform: "scale(1)" }], { duration: 430, delay, easing: "cubic-bezier(.3,.1,.3,1)", fill: "both" });
-    setTimeout(() => v.remove(), 620);
-  }
-  SON.vent();
 }

@@ -67,13 +67,6 @@
 .maintenir { position: relative; overflow: hidden; touch-action: none; user-select: none; -webkit-user-select: none; --k: 0; }
 .maintenir > i { position: absolute; inset: 0; background: #12a150; transform-origin: 0 0; transform: scaleX(var(--k)); }
 .maintenir > span { position: relative; }
-/* ---------- la vague entre les onglets */
-.vague { position: absolute; z-index: 0; border-radius: 50%; background: var(--bg); pointer-events: none; will-change: transform; }
-.vague.vive { background: var(--ac); }
-#app { overflow: hidden; }
-#ecran { position: relative; z-index: 1; }
-#ecran.anime > * { animation: glisser .42s both cubic-bezier(.2, .9, .3, 1.08); }
-@keyframes glisser { from { opacity: 0; transform: translateY(70px); } }
 /* ---------- les chiffres qui roulent */
 .roule { display: inline-flex; font-variant-numeric: tabular-nums; line-height: 1; font-weight: 700; }
 .roule i { font-style: normal; position: relative; display: inline-block; height: 1em; line-height: 1; }

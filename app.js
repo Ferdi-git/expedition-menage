@@ -3,7 +3,7 @@ import * as store from "./store.js";
 import * as r from "./regles.js";
 import * as jeu from "./jeu.js";
 import * as jouer from "./jouer.js";
-import { maintenir, vague } from "./gestes.js";
+import { maintenir } from "./gestes.js";
 import { lancement } from "./fetes.js";
 import * as soir from "./soir.js";
 import { $, el, bouton, toast, demander, ouvrirFeuille, fermerFeuille, confettis, photoCarree } from "./outils.js";
@@ -45,7 +45,7 @@ let signature = "";
 function afficher(anime) {
   noterVisite();
   const ecran = $("#ecran"), p = jeu.paquets(e), b = jeu.bonusPrets(e), pages = jeu.collectionsPretes(e), neuves = onglet === "menage" ? 0 : e.taches.filter(estNouveau).length;
-  ecran.className = onglet + (anime ? " anime" : "");
+  ecran.className = onglet;
   $("#titre").textContent = onglet === "paquets" ? (p ? `${p} paquet${r.s(p)} à ouvrir` : "Plus de paquet") : { menage: "Ménage", album: "Album", jouer: "Jouer", bonus: "Bonus" }[onglet];
   // Paquets : on ne refait l'écran que s'il change, pour ne pas couper une animation.
   const horsLigne = !navigator.onLine, sig = onglet === "paquets" ? `${jeu.signaturePaquets(e)} ${horsLigne && e.attente}` : "";
@@ -57,7 +57,7 @@ function afficher(anime) {
   $("#btn-profil").replaceChildren(avatar(e.moi, "moyen"));
   $("nav").replaceChildren(...ONGLETS.map(([o, nom]) => {
     const n = { paquets: p, menage: neuves, album: pages, jouer: jouer.aRepondre(e), bonus: b }[o];
-    return el("button", { type: "button", className: o === onglet ? "on" : "", onclick: (ev) => { if (o !== onglet) vague(ev); aller(o); }, ariaLabel: n ? `${nom}, ${n}` : nom, ariaCurrent: o === onglet ? "page" : null }, nom, n ? el("i", { textContent: n > 99 ? "99+" : n }) : "");
+    return el("button", { type: "button", className: o === onglet ? "on" : "", onclick: () => aller(o), ariaLabel: n ? `${nom}, ${n}` : nom, ariaCurrent: o === onglet ? "page" : null }, nom, n ? el("i", { textContent: n > 99 ? "99+" : n }) : "");
   }));
 }
 jeu.brancher(() => afficher(), aller);
@@ -177,7 +177,7 @@ function ouvrirTache(faite) {
     const gagne = r.titresDu(mois, store.etat().taches, uids()).find((t, i) => t.porteur === qui && t1[i].porteur !== qui);
     if (gagne) toast(`${pourMoi ? "Te voilà" : prenom(qui) + " devient"} ${r.mot(membre(qui))} ${gagne.suite} !`);
     toast(pourMoi ? "Merci ! Tu gagnes un paquet." : `Noté. ${prenom(qui)} gagne un paquet.`);
-    if (pourMoi) { vague(); aller("paquets"); jeu.paquetGagne(); }
+    if (pourMoi) { aller("paquets"); jeu.paquetGagne(); }
   });
 }
 

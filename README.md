@@ -8,7 +8,7 @@ HTML/CSS/JS sans compilation, Supabase pour les comptes et les données, GitHub 
 - `cartes.js` : raretés, chances, badges, dessin des cartes et des paquets. `animaux.js` : la liste des animaux. `themes.js` : les couleurs au choix. `animaux/*-g.webp` : les lignes gravées des alt art. `versions.js` : les versions rares qui ont leur photo.
 - `jeu.js` : les écrans Paquets, Album et Bonus. `ouvre.js` et `fx.js` : l'ouverture d'un paquet, les éclats et les sons. `scenes.js` : les ouvertures à part du panorama, du bébé, de l'alt art, du mythique et du fantastique. `echanges.js` : échanger des cartes à deux.
 - `surprises.js`, `surprises.css` : les 13 ouvertures au hasard (GRANDES pour Légendaire et plus, SIMPLES pour Épique et Rare).
-- `effets.js` : flammes, éclairs, dos des cartes, chiffres qui roulent. `fiches.js` : taille et pays de chaque animal. `fetes.js` : page terminée, 100 cartes, lancement. `gestes.js` : garder appuyé, vague entre onglets. `couleurs.js` : l'app aux couleurs d'une carte.
+- `effets.js` : flammes, éclairs, dos des cartes, chiffres qui roulent. `fiches.js` : taille et pays de chaque animal. `fetes.js` : page terminée, 100 cartes, lancement. `gestes.js` : garder appuyé. `couleurs.js` : l'app aux couleurs d'une carte.
 - `soir.js`, la fin de `sw.js` et `supabase/functions/menage-soir` : le message du soir.
 - `pioche.js` : la pioche merci (une carte cachée par jour, après avoir dit merci).
 - `store.js` : tout ce qui parle à Supabase, le mode hors ligne, la connexion.

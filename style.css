@@ -56,9 +56,6 @@ header { position: relative; z-index: 2; display: flex; justify-content: space-b
 nav { position: relative; z-index: 3; display: flex; background: var(--pan); padding: 6px 6px max(8px, env(safe-area-inset-bottom)); }
 nav button { flex: 1; height: 52px; padding: 0; background: none; font-size: 16px; color: var(--gr); position: relative; } nav .on { background: var(--bt); color: var(--bti); }
 nav i { position: absolute; top: 2px; right: 6%; background: var(--ac); color: var(--aci); font-style: normal; font-size: 13px; min-width: 21px; line-height: 21px; border-radius: 11px; padding: 0 5px; } nav .on i { background: var(--b2); color: var(--b2i); }
-.anime > * { animation: monte .35s both; }
-.anime > :nth-child(2) { animation-delay: .04s; } .anime > :nth-child(3) { animation-delay: .08s; } .anime > :nth-child(n+4) { animation-delay: .12s; }
-@keyframes monte { from { opacity: 0; transform: translateY(12px); } }
 .carte { position: relative; background: var(--carte); border-radius: var(--ra); padding: 16px; box-shadow: var(--ombre); }
 .rien { text-align: center; color: var(--doux); padding: 28px 16px; }
 .attente { text-align: center; font-size: 13px; color: var(--doux); }
