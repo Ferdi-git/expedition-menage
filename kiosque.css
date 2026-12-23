@@ -368,6 +368,16 @@ html[data-theme="nuit"] {
   background: linear-gradient(115deg, #fff0 35%, #fff8 50%, #fff0 65%) var(--gx, 30%) 0/300% 100%;
   mix-blend-mode: soft-light;
 }
+/* Alt art : des lignes gravées autour de l'animal, qui s'allument là où passe le reflet */
+.gv {
+  position: absolute;
+  inset: 0;
+  -webkit-mask: var(--g) 0 0/100% 100%;
+  mask: var(--g) 0 0/100% 100%;
+  background: linear-gradient(115deg, #fff0 20%, #ff6fc4 34%, #ffd84a 43%, #fff 50%, #5dffc9 57%, #55a8ff 67%, #fff0 81%) var(--gx, 35%) var(--gy, 50%)/230% 230%;
+  opacity: 0.9;
+  pointer-events: none;
+}
 .vp {
   border-radius: 5%/3.8%;
 }

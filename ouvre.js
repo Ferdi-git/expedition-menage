@@ -1,6 +1,6 @@
 // L'ouverture d'un paquet : on le déchire au doigt, il explose, puis chaque carte se retourne.
 import { LUEURS, etoiles, TOTAL, carte, classiques, face, fichier, garder, lireCarte, muet, niveau, photo, rare, rareDe, sorteDe } from "./cartes.js";
-import { CALME, FX, SON, vib } from "./fx.js";
+import { CALME, FX, SON, pencher, vib } from "./fx.js";
 const app = document.getElementById("app"),
   $ = (s, r = document) => r.querySelector(s),
   att = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -9,7 +9,7 @@ const s = (n, m) => `${n} ${m}${n > 1 ? "s" : ""}`,
 
 const ARC = ["#ff3d6e", "#ff9a3d", "#ffe14d", "#3ddc84", "#3da5ff", "#b44dff"],
   COUL = (r) => (r == 6 ? ["#19e0d0", "#fff", "#b79bff", "#ff8fe0", "#5b2bd6"] : r == 5 ? ARC : r == 4 ? ["#ffd24a", "#fff3b8", "#ff9d00"] : r == 3 ? ["#c46bff", "#f0c9ff", "#7a3cf0"] : r == 2 ? ["#4aa3ff", "#c9e4ff"] : ["#ffffff", "#e3d9c6"]);
-const LENT = 1.3;
+const LENT = 1.63;
 const RESS = "cubic-bezier(.2,1.6,.35,1)",
   an = (e, k, d, o = {}) => e.animate(k, { duration: CALME ? 1 : d, fill: "forwards", easing: "ease-out", ...o }).finished.catch(() => {});
 // cartes : ce que la base a tiré. avant : cartes dans l'album juste avant. reste : paquets encore à ouvrir. holo : un booster Holo.
@@ -74,6 +74,7 @@ export async function ouvrir(cartes, { avant = 0, reste = 0, n = 0, holo = false
         })),
         { duration: ms },
       );
+  L.forEach((l) => l.v == "t" && (new Image().src = `animaux/${l.x.cle}-g.webp`));
   const im = L.map((l) => {
     const i = new Image();
     i.src = fichier(l.x, l.v);
@@ -398,15 +399,7 @@ export async function ouvrir(cartes, { avant = 0, reste = 0, n = 0, holo = false
       // la carte suit le doigt
       const til = $(".til", e);
       $(".ct", e).insertAdjacentHTML("beforeend", '<span class="rf"></span>');
-      d.onpointermove = (m) => {
-        const b = dk.getBoundingClientRect(),
-          a = Math.max(-0.7, Math.min(0.7, (m.clientX - b.left) / b.width - 0.5)),
-          c = Math.max(-0.7, Math.min(0.7, (m.clientY - b.top) / b.height - 0.5));
-        til.style.setProperty("--ry", a * 30 + "deg");
-        til.style.setProperty("--rx", -c * 24 + "deg");
-        til.style.setProperty("--gx", 50 + a * 90 + "%");
-        til.style.setProperty("--gy", 50 + c * 90 + "%");
-      };
+      d.onpointermove = pencher(til, dk, v == "t");
       const mot = sorteDe(x, v);
       inf.innerHTML = `<b style="color:${CLAIRES[r]}">${[...mot].map((c) => `<span>${c == " " ? "&nbsp;" : c}</span>`).join("")}</b><p>${(rare(v) && v != "e" && rareDe(x, v)?.nom) || x.fait}</p>`;
       [...inf.querySelectorAll("b span")].forEach((s, n) =>

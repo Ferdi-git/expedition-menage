@@ -797,3 +797,9 @@
 .pano .gr {
   gap: 4px;
 }
+.penche {
+  touch-action: none;
+}
+.penche .ct {
+  transform: perspective(900px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
+}

@@ -3,6 +3,31 @@ import { muet } from "./cartes.js";
 const app = document.getElementById("app"),
   pio = (a) => a[Math.floor(Math.random() * a.length)];
 export const CALME = matchMedia("(prefers-reduced-motion:reduce)").matches;
+// La carte suit le doigt posé sur `zone`, sinon l'inclinaison du téléphone, sinon elle bouge doucement toute seule. S'arrête avec la carte.
+export function pencher(carte, zone, vivante = true) {
+  let doigt = -1e9, tel = -1e9, base = null;
+  const met = (a, c) => { for (const [k, v] of [["--ry", a * 30 + "deg"], ["--rx", -c * 24 + "deg"], ["--gx", 50 + a * 90 + "%"], ["--gy", 50 + c * 90 + "%"]]) carte.style.setProperty(k, v); };
+  const borne = (n) => Math.max(-0.7, Math.min(0.7, n));
+  const bouge = (e) => { const b = zone.getBoundingClientRect(); doigt = performance.now(); met(borne((e.clientX - b.left) / b.width - 0.5), borne((e.clientY - b.top) / b.height - 0.5)); };
+  if (!vivante || CALME) return bouge;
+  const incline = (e) => {
+    if (!carte.offsetWidth) return removeEventListener("deviceorientation", incline);
+    if (e.gamma == null) return;
+    base ||= [e.gamma, e.beta];                       // la position de départ devient le milieu, et suit lentement la main
+    base[0] += (e.gamma - base[0]) * 0.01; base[1] += (e.beta - base[1]) * 0.01;
+    const a = (e.gamma - base[0]) / 40, c = (e.beta - base[1]) / 40, n = performance.now();
+    if (Math.abs(a) + Math.abs(c) > 0.05) tel = n;
+    if (n - doigt > 900 && n - tel < 900) met(borne(a), borne(c));
+  };
+  addEventListener("deviceorientation", incline);
+  const seule = (n) => {
+    if (!carte.offsetWidth) return;
+    if (n - Math.max(doigt, tel) > 900) met(0.42 * Math.sin(n / 1100), 0.22 * Math.cos(n / 1500));
+    requestAnimationFrame(seule);
+  };
+  requestAnimationFrame(seule);
+  return bouge;
+}
 export const FX = (() => {
   let c,
     g,

@@ -3,6 +3,7 @@ import * as store from "./store.js";
 import * as r from "./regles.js";
 import * as c from "./cartes.js";
 import { ouvrir, gagne } from "./ouvre.js";
+import { pencher } from "./fx.js";
 import { piocher } from "./pioche.js";
 import { $, el, bouton, toast, taire, ouvrirFeuille, fermerFeuille } from "./outils.js";
 
@@ -136,6 +137,7 @@ function fiche(id, qui = store.etat().moi) {
   };
   const dessin = el("div", { className: "vue" });
   dessin.innerHTML = a ? c.carte(x, v, true, a.n) : c.manquante(x, v);
+  if (a && v === "t") { dessin.classList.add("penche"); dessin.onpointermove = dessin.onpointerdown = pencher(dessin, dessin); }
   ouvrirFeuille([dessin, el("h3", { className: "centre", textContent: nom + (v === "b" ? " ✦" : ""), tabIndex: -1, autofocus: true }), el("p", { className: "sous centre", textContent: sp ? [sp.nom, v !== "e" && v !== "d" && c.rareDe(x, v)?.nom].filter(Boolean).join(" : ") : c.RANGS[x.rang] + (v === "b" ? ", version brillante" : "") }),
     a ? [el("p", { className: "centre", textContent: x.fait }), el("p", { className: "sous centre", textContent: `${pl(a.n, "exemplaire")}${c.etoiles(a.n) < 3 ? `, encore ${c.manque(a.n)} pour ${c.etoiles(a.n) ? "une étoile de plus" : "la première étoile"}` : ", toutes les étoiles !"}` }), el("p", { className: "sous centre", textContent: v === "d" ? "Carte à collectionner Allen & Ginter, vers 1890. The Metropolitan Museum of Art, domaine public." : auteur === "The Met" ? "Tapisserie du Metropolitan Museum of Art, domaine public." : `Photo : ${auteur.replace("*", "")}, ${flickr ? "Flickr, CC BY 2.0" : "Unsplash"}.` })]
       : !moi || !prix ? null : el("button", { type: "button", className: "bt", disabled: sous < prix, onclick: choisir }, "Choisir cette carte", el("small", { textContent: `${prix} croquettes, tu en as ${sous}` })),
