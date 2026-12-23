@@ -887,3 +887,57 @@
   font-size: 26px;
   font-weight: 700;
 }
+/* mythique et fantastique */
+.ciel,
+.fissure {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.fissure {
+  z-index: 6;
+}
+.fond.fl {
+  background: #060a22;
+}
+.fond.fl i {
+  position: absolute;
+  left: 50%;
+  top: 42%;
+  width: 120vh;
+  height: 60vh;
+  margin: -30vh -60vh;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, #19e0d0b0, #0000);
+  opacity: 0;
+  transform: scale(0.2);
+  transition:
+    opacity 1.2s,
+    transform 2.2s cubic-bezier(0.1, 0.8, 0.2, 1);
+}
+.fond.fl i + i {
+  background: radial-gradient(closest-side, #7a3cf0c0, #0000);
+}
+.fond.fl i + i + i {
+  background: radial-gradient(closest-side, #ff5fd2a0, #0000);
+}
+.fond.fl.ouvert i {
+  opacity: 0.8;
+  transform: rotate(-24deg) translateY(-22vh);
+}
+.fond.fl.ouvert i + i {
+  transform: rotate(18deg) translateY(6vh);
+}
+.fond.fl.ouvert i + i + i {
+  transform: rotate(-12deg) translateY(30vh);
+}
+#ou.arc .inf {
+  text-shadow:
+    0 0 10px #160a24,
+    0 0 5px #160a24,
+    0 1px 3px #160a24;
+}
+#ou.arc .inf p {
+  font-weight: 700;
+}

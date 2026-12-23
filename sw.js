@@ -1,7 +1,7 @@
 // Garde l'app disponible hors ligne. Réseau d'abord, pour recevoir les mises à jour.
 // Un fichier changé : monter la version.
 const PHOTOS = "expedition-photos-1";      // les photos d'animaux ne changent pas : gardées à part, une fois vues
-const CACHE = "expedition-v7";
+const CACHE = "expedition-v8";
 const FICHIERS = ["./", "index.html", "themes.js", "kiosque.css", "style.css", "jeu.css", "app.js", "jeu.js", "cartes.js", "animaux.js", "versions.js", "ouvre.js", "scenes.js", "pioche.js", "fx.js", "outils.js", "regles.js", "store.js", "config.js", "supabase.js",
   "polices/fredoka5.woff2", "polices/fredoka7.woff2", "polices/unbounded.woff2",
   "manifest.webmanifest", "icon-180.png", "icon-192.png", "icon-512.png"];

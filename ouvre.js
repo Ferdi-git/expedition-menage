@@ -1,7 +1,7 @@
 // L'ouverture d'un paquet : on le déchire au doigt, il explose, puis chaque carte se retourne.
 import { LUEURS, etoiles, TOTAL, carte, classiques, face, fichier, garder, lireCarte, muet, niveau, photo, rare, rareDe, sorteDe } from "./cartes.js";
 import { CALME, FX, SON, pencher, vib } from "./fx.js";
-import { aScene, nettoie, scene } from "./scenes.js";
+import { aScene, nettoie, prepare, scene } from "./scenes.js";
 const app = document.getElementById("app"),
   $ = (s, r = document) => r.querySelector(s),
   att = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -76,6 +76,7 @@ export async function ouvrir(cartes, { avant = 0, reste = 0, n = 0, holo = false
         { duration: ms },
       );
   L.forEach((l) => l.v == "t" && (new Image().src = `animaux/${l.x.cle}-g.webp`));
+  prepare(L);
   const im = L.map((l) => {
     const i = new Image();
     i.src = fichier(l.x, l.v);
@@ -274,15 +275,29 @@ export async function ouvrir(cartes, { avant = 0, reste = 0, n = 0, holo = false
       bob?.cancel();
       [cx, cy] = mid(dk);
       SON.pret();
-      if (aScene(v)) {
-        // panorama, bébé et alt art ont chacun leur scène
+      const bouquet = () => {
+        ry.style.opacity = 1;
+        $(".ha", d).style.opacity = 0.75;
+        SON.boum();
+        SON.gain(r);
+        flash(500);
+        secoue(r >= 5 ? 34 : 26, 620);
+        vib([120, 40, 60, 40, 200]);
+        [0, 0.1, 0.22].forEach((t, n) => FX.anneau(cx, cy, C[n % C.length], 460 - n * 60, 40 - n * 8, t));
+        FX.feu(cx, cy, 130, C, 1200);
+        FX.conf(0, app.clientHeight, 70, [...C, "#fff"], 1500, { a: -1.1, e: 0.35, d: 0.4 });
+        FX.conf(app.clientWidth, app.clientHeight, 70, [...C, "#fff"], 1500, { a: -2.04, e: 0.35, d: 0.4 });
+        if (r >= 5) setTimeout(() => d.isConnected && FX.pluie(110, C), 500);
+      };
+      if (aScene(v, r)) {
+        // panorama, bébé, alt art, mythique et fantastique ont chacun leur scène
         pi.slice(i + 1).forEach((c) => (c.style.visibility = "hidden"));
         au.classList.remove("on");
         inf.innerHTML = "";
-        await scene({ d, dk, e, f, x, v, inf, w, q, tap, an, flash, secoue, lieu: mid(dk) });
-        SON.gain(r);
+        await scene({ d, dk, e, f, x, v, r, inf, w, q, tap, an, flash, secoue, bouquet, lieu: mid(dk) });
+        if (r < 5) SON.gain(r);
       } else if (r > 3) {
-        // légendaire et mieux : battements, gros plans, puis la carte tombe. LENT étire toute la scène.
+        // légendaire : battements, gros plans, puis la carte tombe. LENT étire toute la scène.
         for (let k = 0; k < 2; k++) {
           SON.coeur();
           vib([35, 120, 50]);
@@ -308,11 +323,10 @@ export async function ouvrir(cartes, { avant = 0, reste = 0, n = 0, holo = false
           cu.className = "cut";
           d.append(cu);
           const g = [
-            ["50% 34%", 2.5, 2.1],
             ["38% 48%", 2, 1.7],
             ["52% 42%", 1.5, 1.1],
           ];
-          for (const [o, a, b] of r >= 5 ? g : g.slice(1)) {
+          for (const [o, a, b] of g) {
             cu.innerHTML = `<i style="${photo(x, v, 1)}"></i>`;
             SON.boum();
             vib(30);
@@ -320,12 +334,12 @@ export async function ouvrir(cartes, { avant = 0, reste = 0, n = 0, holo = false
             t.style.transformOrigin = "50% 50%";
             const [ox, oy] = o.split(" ").map(parseFloat);
             t.animate([{ transform: `translate(-50%,-50%) scale(${a}) translate(${50 - ox}%,${50 - oy}%)` }, { transform: `translate(-50%,-50%) scale(${b}) translate(${(50 - ox) * 0.8}%,${(50 - oy) * 0.8}%)` }], {
-              duration: (r >= 5 ? 430 : 400) * LENT,
+              duration: 400 * LENT,
               fill: "forwards",
               easing: "cubic-bezier(.1,.8,.3,1)",
             });
             flash(140, 0.8);
-            await w((r >= 5 ? 400 : 370) * LENT);
+            await w(370 * LENT);
           }
           cu.remove();
         }
@@ -350,16 +364,7 @@ export async function ouvrir(cartes, { avant = 0, reste = 0, n = 0, holo = false
             ? new Promise((k) => setTimeout(k, CALME ? 1 : 285))
             : 0,
         );
-        SON.boum();
-        SON.gain(r);
-        flash(500);
-        secoue(r >= 5 ? 34 : 26, 620);
-        vib([120, 40, 60, 40, 200]);
-        [0, 0.1, 0.22].forEach((t, n) => FX.anneau(cx, cy, C[n % C.length], 460 - n * 60, 40 - n * 8, t));
-        FX.feu(cx, cy, 130, C, 1200);
-        FX.conf(0, app.clientHeight, 70, [...C, "#fff"], 1500, { a: -1.1, e: 0.35, d: 0.4 });
-        FX.conf(app.clientWidth, app.clientHeight, 70, [...C, "#fff"], 1500, { a: -2.04, e: 0.35, d: 0.4 });
-        if (r >= 5) setTimeout(() => d.isConnected && FX.pluie(110, C), 500);
+        bouquet();
         await w(330);
       } else {
         const ch = [0, 60, 170, 480][r] + (v == "b" ? 160 : 0);

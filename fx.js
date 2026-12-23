@@ -311,6 +311,11 @@ export const SON = (() => {
     },
     // une ligne gravée qui s'allume
     fil: (n) => ton(G[n % 5] * (n > 9 ? 4 : n > 4 ? 2 : 1), 0.9, 0.13, 0, "sine"),
+    fissure: (n) => {
+      bruit(5200 - n * 900, 0.09 + n * 0.05, 0.8, 0, 900);
+      bruit(7000, 0.3, 0.25, 0.04, 3000, 6);
+      ton(120 - n * 14, 0.35, 0.7, 0, "sine", 40);
+    },
     declic: () => {
       bruit(4200, 0.04, 0.8);
       bruit(2400, 0.06, 0.7, 0.085);
