@@ -506,9 +506,10 @@ const charger = (sorte) => async (o) => {
   an(f, [{ transform: "none" }, { transform: "rotateY(540deg)" }], 460, { easing: "cubic-bezier(.4,.1,.3,1)" });
   await w(370);
   f.style.transform = "rotateY(180deg)";
+  c.montree = true;
   FX.feu(cx, cy, 60, K, 900);
   await arrive(o, "scale(1.12)");
-  c.force = 1;
+  c.force = 0.35;
 };
 
 export const SURPRISES = { flammes: charger("flammes"), foudre: charger("foudre"), puzzle, store, zoom, appareil, brule, verre, rouleaux, tornade, ballons, oeuf, glace };

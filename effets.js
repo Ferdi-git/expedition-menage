@@ -8,7 +8,7 @@ import { bouton, el } from "./outils.js";
 const al = (a, b) => a + Math.random() * (b - a);
 
 // ---------- Flammes et éclairs autour d'une carte (deux ouvertures de surprises.js) ----------
-const MARGE = 0.2;              // ce qui dépasse autour de la carte, en part de sa largeur
+const MARGE = 0.36;              // ce qui dépasse autour de la carte, en part de sa largeur
 export function aura(carte, sorte) {
   if (CALME || !sorte) return;
   const l = carte.offsetWidth, h = carte.offsetHeight, m = l * MARGE, D = Math.min(1.5, devicePixelRatio || 1), c = el("canvas", { className: "aura", ariaHidden: "true" }), g = c.getContext("2d");
@@ -16,13 +16,13 @@ export function aura(carte, sorte) {
   c.style.cssText = `left:${-m}px;top:${-m}px;width:${l + 2 * m}px;height:${h + 2 * m}px`;
   carte.append(c);
   g.setTransform(D, 0, 0, D, m * D, m * D);            // 0,0 = le coin de la carte
-  g.beginPath(); g.rect(-m, -m, l + 2 * m, h + 2 * m); g.roundRect(l * 0.035, l * 0.035, l * 0.93, h - l * 0.07, l * 0.06); g.clip("evenodd");        // jamais sur la photo
+  const cadre = new Path2D(); cadre.rect(-m, -m, l + 2 * m, h + 2 * m); cadre.roundRect(l * 0.035, l * 0.035, l * 0.93, h - l * 0.07, l * 0.06);
   c.force = 0.15;                                       // monte pendant la scène, jusqu'à 1
   const pas = sorte === "flammes" ? flammes(g, l, h, m, c) : foudre(g, l, h, m, c);
   let der = 0;
   const tour = (n) => {
     if (!c.isConnected) return;
-    if (n - der > 30) { der = n; g.clearRect(-m, -m, l + 2 * m, h + 2 * m); pas(n / 1000); }        // 30 images par seconde suffisent
+    if (n - der > 30) { der = n; g.clearRect(-m, -m, l + 2 * m, h + 2 * m); g.save(); if (c.montree) g.clip(cadre, "evenodd"); pas(n / 1000); g.restore(); }        // 30 images par seconde suffisent ; une fois la carte montrée, jamais sur la photo
     requestAnimationFrame(tour);
   };
   requestAnimationFrame(tour);
@@ -39,9 +39,9 @@ const braises = () => (BRAISES ||= [[255, 236, 150], [255, 190, 60], [255, 120, 
 function flammes(g, l, h, m, c) {
   const B = braises(); let F = [];
   return (t) => {
-    for (let i = 0; i < c.force * 13; i++) {
+    for (let i = 0; i < c.force * 17; i++) {
       const s = Math.floor(al(0, 5)), u = Math.random();
-      F.push({ x: s === 0 ? l * 0.02 : s === 1 ? l * 0.98 : u * l, y: s < 2 ? u * h : s < 4 ? h * 0.012 : h * 0.99, t, v: al(0.4, 0.9), s: al(0.04, 0.085) * l, d: al(-0.05, 0.05) * l });
+      F.push({ x: s === 0 ? l * 0.02 : s === 1 ? l * 0.98 : u * l, y: s < 2 ? u * h : s < 4 ? h * 0.012 : h * 0.99, t, v: al(0.4, 0.9), s: al(0.05, 0.13) * l, d: al(-0.05, 0.05) * l });
     }
     F = F.filter((p) => t - p.t < p.v);
     g.globalCompositeOperation = "lighter";
@@ -56,14 +56,14 @@ function foudre(g, l, h, m, c) {
   let L = [];
   const bord = (s = Math.floor(al(0, 4)), u = Math.random()) => [s === 0 ? 0 : s === 1 ? l : u * l, s === 2 ? 0 : s === 3 ? h : u * h];
   return () => {
-    for (let n = 0; n < 2; n++) if (Math.random() < c.force * 0.42) {
-      const [a, b] = bord(), long = Math.random() < 0.65, [x, y] = long ? (a === 0 || a === l ? [a, b + al(-0.45, 0.45) * h] : [a + al(-0.6, 0.6) * l, b]) : [a + al(-1, 1) * m, b + al(-1, 1) * m], p = [[a, b]], j = long ? m * 0.3 : m * 0.18;
+    for (let n = 0; n < 3; n++) if (Math.random() < c.force * 0.4) {
+      const [a, b] = bord(), long = Math.random() < 0.65, [x, y] = long ? (!c.montree ? bord() : a === 0 || a === l ? [a, b + al(-0.45, 0.45) * h] : [a + al(-0.6, 0.6) * l, b]) : [a + al(-1, 1) * m, b + al(-1, 1) * m], p = [[a, b]], j = long ? m * 0.3 : m * 0.18;
       for (let i = 1; i < 10; i++) p.push([a + ((x - a) * i) / 10 + al(-j, j), b + ((y - b) * i) / 10 + al(-j, j)]);
       L.push({ p: [...p, [x, y]], v: 5 });
     }
     g.lineJoin = "round";
     for (const k of L) {
-      for (const [e, s] of [[9, "#3da5ff55"], [4, "#8ccbffbb"], [1.6, "#fff"]]) {
+      for (const [e, s] of [[13, "#3da5ff50"], [6, "#8ccbffbb"], [2.4, "#fff"]]) {
         g.globalAlpha = k.v / 5; g.lineWidth = e; g.strokeStyle = s; g.beginPath();
         for (const q of k.p) g.lineTo(...q);
         g.stroke();
