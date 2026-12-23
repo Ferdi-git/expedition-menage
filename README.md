@@ -16,6 +16,8 @@ HTML/CSS/JS sans compilation, Supabase pour les comptes et les données, GitHub 
 - `kiosque.css` : couleurs, cartes et paquets. `style.css` : l'app. `jeu.css` : les écrans du jeu.
 - `animaux/` : les photos. `g*.webp` = 3 animaux en grand, `v*.webp` = 30 en petit ; à gauche la normale, à droite la brillante.
 - `supabase/migrations/` : les tables `menage_*` et leurs règles d'accès. Elles vivent dans le projet Supabase de Nous Deux.
+- `manifest.webmanifest` (`shortcuts`) et le début d'`app.js` : les raccourcis de l'icône, « ?aller=tache, bonus, paquets, album, menage ».
+- `android/` : Expédition Widgets, la petite app Android des neuf widgets. `Donnees.java` refait les calculs de `regles.js` et `jeu.js`, `Dessin.java` dessine, `Reseau.java` parle à Supabase, `Widgets.java` et `Action.java` répondent aux touchers.
 
 Bon à savoir :
 
@@ -26,3 +28,4 @@ Bon à savoir :
 - Tests : `node --test tests/*.mjs` (la partie base demande `PGLITE`, voir `tests/base.test.mjs`).
 - Polices : Fredoka et Unbounded (licence SIL OFL). Photos : Unsplash et Flickr (CC BY 2.0), voir `animaux/SOURCES.md` ; les auteurs sont aussi dans l'app. Bibliothèque : @supabase/supabase-js 2.121.0.
 - Mettre en ligne : `git push origin main main:gh-pages` (le site est servi depuis la branche `gh-pages`).
+- Widgets : après un animal, une version, une tâche proposée, une quête ou un calcul de paquets changés, reporter le changement dans `android/` (`node android/outils/animaux.mjs` pour les animaux), monter `versionCode`, puis `android/construire.sh`. La clé de signature n'est pas dans ce dépôt. Tests : voir `android/tests/pom.xml`.

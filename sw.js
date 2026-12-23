@@ -12,7 +12,7 @@ self.addEventListener("activate", (e) => e.waitUntil(caches.keys()
   .then((l) => Promise.all(l.filter((c) => c.startsWith("expedition-") && c !== CACHE && c !== PHOTOS).map((c) => caches.delete(c)))).then(() => self.clients.claim())));
 self.addEventListener("fetch", (e) => {
   const url = new URL(e.request.url);
-  if (e.request.method !== "GET" || url.origin !== location.origin) return;
+  if (e.request.method !== "GET" || url.origin !== location.origin || url.pathname.endsWith(".apk")) return;
   if (/\/(animaux|polices|cris)\/[^/]+$/.test(url.pathname)) return e.respondWith(caches.open(PHOTOS).then(async (c) => {
     const la = await caches.match(e.request);
     if (la) return la;

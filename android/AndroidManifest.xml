@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="io.github.ferdigit.expedition" android:versionCode="1" android:versionName="1.0">
+  <uses-sdk android:minSdkVersion="26" android:targetSdkVersion="34" />
+  <uses-permission android:name="android.permission.INTERNET" />
+  <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+  <queries>
+    <intent><action android:name="android.intent.action.VIEW" /><category android:name="android.intent.category.BROWSABLE" /><data android:scheme="https" /></intent>
+  </queries>
+  <application android:label="@string/app" android:icon="@mipmap/icone" android:allowBackup="false" android:usesCleartextTraffic="false" android:theme="@style/Page">
+    <activity android:name=".Accueil" android:exported="true" android:windowSoftInputMode="adjustResize">
+      <intent-filter><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /></intent-filter>
+    </activity>
+    <activity android:name=".Choix" android:exported="true">
+      <intent-filter><action android:name="android.appwidget.action.APPWIDGET_CONFIGURE" /></intent-filter>
+    </activity>
+    <activity android:name=".Ouvrir" android:exported="false" android:theme="@android:style/Theme.NoDisplay" android:taskAffinity="" android:excludeFromRecents="true" />
+    <receiver android:name=".Action" android:exported="false" />
+    <service android:name=".Travail" android:exported="false" android:permission="android.permission.BIND_JOB_SERVICE" />
+    <receiver android:name=".Widgets$Fait" android:exported="false" android:label="@string/nom_fait">
+      <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+      <meta-data android:name="android.appwidget.provider" android:resource="@xml/fait" />
+    </receiver>
+    <receiver android:name=".Widgets$Paquets" android:exported="false" android:label="@string/nom_paquets">
+      <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+      <meta-data android:name="android.appwidget.provider" android:resource="@xml/paquets" />
+    </receiver>
+    <receiver android:name=".Widgets$Cadeau" android:exported="false" android:label="@string/nom_cadeau">
+      <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+      <meta-data android:name="android.appwidget.provider" android:resource="@xml/cadeau" />
+    </receiver>
+    <receiver android:name=".Widgets$Animal" android:exported="false" android:label="@string/nom_animal">
+      <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+      <meta-data android:name="android.appwidget.provider" android:resource="@xml/animal" />
+    </receiver>
+    <receiver android:name=".Widgets$Carte" android:exported="false" android:label="@string/nom_carte">
+      <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+      <meta-data android:name="android.appwidget.provider" android:resource="@xml/carte" />
+    </receiver>
+    <receiver android:name=".Widgets$Album" android:exported="false" android:label="@string/nom_album">
+      <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+      <meta-data android:name="android.appwidget.provider" android:resource="@xml/album" />
+    </receiver>
+    <receiver android:name=".Widgets$Semaine" android:exported="false" android:label="@string/nom_semaine">
+      <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+      <meta-data android:name="android.appwidget.provider" android:resource="@xml/semaine" />
+    </receiver>
+    <receiver android:name=".Widgets$Merci" android:exported="false" android:label="@string/nom_merci">
+      <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+      <meta-data android:name="android.appwidget.provider" android:resource="@xml/merci" />
+    </receiver>
+    <receiver android:name=".Widgets$Quete" android:exported="false" android:label="@string/nom_quete">
+      <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+      <meta-data android:name="android.appwidget.provider" android:resource="@xml/quete" />
+    </receiver>
+  </application>
+</manifest>

@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <string name="app">Expédition Widgets</string>
+  <string name="nom_fait">J\'ai fait…</string>
+  <string name="dit_fait">Noter une tâche en un toucher</string>
+  <string name="nom_paquets">Mes paquets</string>
+  <string name="dit_paquets">Combien il en reste à ouvrir</string>
+  <string name="nom_cadeau">Cadeau du jour</string>
+  <string name="dit_cadeau">Il s\'allume quand il est prêt</string>
+  <string name="nom_animal">L\'animal du jour</string>
+  <string name="dit_animal">Une photo et un petit fait chaque jour</string>
+  <string name="nom_carte">Ma carte préférée</string>
+  <string name="dit_carte">Une carte de ton album, en grand</string>
+  <string name="nom_album">Mon album</string>
+  <string name="dit_album">Ta progression et tes dernières cartes</string>
+  <string name="nom_semaine">Notre semaine</string>
+  <string name="dit_semaine">Le partage à deux</string>
+  <string name="nom_merci">Dire merci</string>
+  <string name="dit_merci">Remercier ta moitié en un toucher</string>
+  <string name="nom_quete">La quête à deux</string>
+  <string name="dit_quete">Ce qu’il reste à faire cette semaine</string>
+</resources>

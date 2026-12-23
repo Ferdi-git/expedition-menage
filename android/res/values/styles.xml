@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <color name="jaune">#ffc93c</color>
+  <style name="Page" parent="@android:style/Theme.Material.Light.NoActionBar">
+    <item name="android:colorPrimaryDark">@color/jaune</item>
+    <item name="android:colorAccent">#231a10</item>
+    <item name="android:navigationBarColor">@color/jaune</item>
+    <item name="android:windowLightStatusBar">true</item>
+    <item name="android:windowBackground">@color/jaune</item>
+  </style>
+</resources>
