@@ -9,15 +9,17 @@ const cle = (moi) => "em-soir-" + moi;
 const octets = (t) => Uint8Array.from(atob(t.replace(/-/g, "+").replace(/_/g, "/")), (c) => c.charCodeAt(0));
 const choisie = (moi) => { try { return Notification.permission === "granted" ? localStorage.getItem(cle(moi)) || "" : ""; } catch { return ""; } };
 
+const cleEnvoi = async () => { try { const r = await fetch(`${URL_SUPABASE}/functions/v1/menage-soir`, { headers: { apikey: CLE_SUPABASE } }); return r.ok ? (await r.json()).cle : null; } catch { return null; } };
+
 async function regler(moi, h) {
   const sw = await navigator.serviceWorker.ready;
   let abo = await sw.pushManager.getSubscription();
   if (!h) { if (abo) await store.reglerSoir({ p_endpoint: abo.endpoint, p_heure: null }); return garder(cle(moi), ""); }
   if (await Notification.requestPermission() !== "granted") throw Object.assign(new Error(), { code: "refus" });
   if (!abo) {
-    const r = await fetch(`${URL_SUPABASE}/functions/v1/menage-soir`, { headers: { apikey: CLE_SUPABASE } }).catch(() => null);
-    if (!r?.ok) throw Object.assign(new Error(), { code: "reseau" });
-    abo = await sw.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: octets((await r.json()).cle) });
+    const k = await cleEnvoi();
+    if (!k) throw Object.assign(new Error(), { code: "reseau" });
+    abo = await sw.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: octets(k) });
   }
   const { endpoint, keys } = abo.toJSON();
   await store.reglerSoir({ p_endpoint: endpoint, p_heure: Number(h), p_zone: Intl.DateTimeFormat().resolvedOptions().timeZone, p_cle: keys.p256dh, p_auth: keys.auth });
@@ -41,6 +43,9 @@ export function reglage(moi) {
     }, { className: h === actuel ? "on" : "", ariaPressed: String(h === actuel) })));
   };
   dessiner();
-  return el("div", { className: "groupe soir" }, "Message du soir", rang, el("small", { className: "sous", textContent: "Un animal te dit bonsoir, une fois par jour au plus." }), essai);
+  // Montré seulement si le service qui envoie répond (ou si le message est déjà réglé).
+  const g = el("div", { className: "groupe soir", hidden: !actuel }, "Message du soir", rang, el("small", { className: "sous", textContent: "Un animal te dit bonsoir, une fois par jour au plus." }), essai);
+  if (!actuel) cleEnvoi().then((k) => { g.hidden = !k; });
+  return g;
 }
 const REFUS = "Ton téléphone bloque les notifications. Autorise-les pour cette app dans ses réglages.";

@@ -106,6 +106,6 @@
 .lancement { position: absolute; inset: 0; z-index: 40; overflow: hidden; background: var(--bg); }
 .lancement > div { position: absolute; font-size: 13px; }
 .lancement > h1 { position: absolute; left: 50%; top: 50%; width: 270px; margin: -72px 0 0 -135px; padding: 24px 0; border-radius: 32px; background: var(--bg); color: var(--ink); border: 8px solid var(--pan); text-align: center; font-size: 40px; line-height: 1; }
-.soir { display: grid; gap: 8px; } .soir .periode { box-shadow: none; background: var(--champ); }
+.soir { display: grid; gap: 8px; } .soir[hidden] { display: none; } .soir .periode { box-shadow: none; background: var(--champ); }
 .periode.quatre { grid-template-columns: repeat(4, 1fr); }
 .periode.quatre::before { width: calc((100% - 8px) / 4); }
