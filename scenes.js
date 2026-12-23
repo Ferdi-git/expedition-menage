@@ -156,6 +156,9 @@ async function altart({ d, dk, e, x, v, inf, fond, q, flash, secoue, lieu: [cx, 
   let der = null,
     note = 0,
     doigt = false,
+    x0 = 0,
+    y0 = 0,
+    frotte = false,
     touche = performance.now() + 500,
     fini = 0,
     seul = 0,
@@ -187,12 +190,18 @@ async function altart({ d, dk, e, x, v, inf, fond, q, flash, secoue, lieu: [cx, 
   const ici = (ev) => {
     if (!doigt || fini) return;
     const b = vue.getBoundingClientRect();
-    touche = performance.now();
+    if (Math.hypot(ev.clientX - x0, ev.clientY - y0) > 10) {
+      touche = performance.now();
+      frotte = true;
+    }
     passe(((ev.clientX - b.left) / b.width) * L, ((ev.clientY - b.top) / b.height) * M);
   };
   d.onpointerdown = (ev) => {
     if (ev.target.closest(".hb")) return;
     doigt = true;
+    frotte = false;
+    x0 = ev.clientX;
+    y0 = ev.clientY;
     der = null;
     ici(ev);
   };
@@ -200,6 +209,7 @@ async function altart({ d, dk, e, x, v, inf, fond, q, flash, secoue, lieu: [cx, 
   d.onpointerup = d.onpointercancel = () => {
     doigt = false;
     der = null;
+    if (!frotte) touche = -1e9; // un simple toucher : la lumière fait le travail tout de suite
   };
   const dessine = () => {
     m.globalCompositeOperation = "copy";
