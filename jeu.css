@@ -941,3 +941,80 @@
 #ou.arc .inf p {
   font-weight: 700;
 }
+/* ---------- échanges */
+.echange.recu {
+  box-shadow: 0 0 0 3px var(--ac);
+}
+.troc {
+  display: grid;
+  gap: 8px;
+}
+.troc .gr > div,
+.feuille .gr > button {
+  position: relative;
+}
+.ajout {
+  aspect-ratio: 3/4;
+  border: 3px dashed var(--doux) !important;
+  border-radius: 14px !important;
+  background: var(--champ) !important;
+}
+.ajout b {
+  font-size: 38px;
+}
+.oter,
+.combien {
+  position: absolute;
+  z-index: 2;
+  top: -5px;
+  right: -4px;
+  min-width: 26px;
+  padding: 0 7px;
+  border-radius: 13px;
+  background: var(--ac);
+  color: var(--aci);
+  font-size: 14px;
+  line-height: 26px;
+  font-weight: 700;
+  font-style: normal;
+  text-align: center;
+}
+.echangeur .sc {
+  gap: 12px;
+}
+.tl {
+  display: flex;
+  justify-content: center;
+  gap: 10px;
+  width: 100%;
+  position: relative;
+  z-index: 3;
+}
+.tc {
+  width: min(calc(82vw / max(var(--n), 2.1)), 21vh);
+  font-size: 15px;
+}
+.tq {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 700;
+  font-size: 18px;
+}
+.tm {
+  height: 3vh;
+}
+.tf {
+  position: absolute;
+  left: 18px;
+  right: 18px;
+  bottom: max(26px, env(safe-area-inset-bottom));
+  z-index: 5;
+  display: grid;
+  gap: 12px;
+  text-align: center;
+}
+.tf .bt {
+  background: var(--vif);
+  color: #231a10;
+}

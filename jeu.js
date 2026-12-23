@@ -5,6 +5,7 @@ import * as c from "./cartes.js";
 import { ouvrir, gagne } from "./ouvre.js";
 import { pencher } from "./fx.js";
 import { piocher } from "./pioche.js";
+import { annoncer, bandeau, commencer } from "./echanges.js";
 import { $, el, bouton, toast, taire, ouvrirFeuille, fermerFeuille } from "./outils.js";
 
 let redessiner = () => {}, aller = () => {};
@@ -52,7 +53,7 @@ async function lancer(moi) {
       taire();
       encore = await ouvrir(cartes, { avant, reste, n, holo });
     }
-  } catch (err) { surErreur(err); } finally { occupe = false; redessiner(); }
+  } catch (err) { surErreur(err); } finally { occupe = false; redessiner(); if (store.etat()) annoncer(store.etat()); }
 }
 
 // Un bel animal trouvé par l'autre depuis la dernière fois.
@@ -87,7 +88,7 @@ export const collectionsPretes = (e) => collections(e).filter(pret).length;
 export function ecranAlbum(e) {
   const deux = (nom, liste, actuel, changer) => el("div", { className: `periode${liste.length === 2 ? " deux" : ""}`, role: "group", ariaLabel: nom, style: `--pos:${liste.findIndex(([k]) => k === actuel)}` }, ...liste.map(([k, texte]) => bouton(texte, () => { changer(k); redessiner(); }, { className: k === actuel ? "on" : "", ariaPressed: String(k === actuel) })));
   const autre = lAutre(e), qui = regarde(e), n = c.classiques(cartesDe(e, qui));
-  return [autre ? deux("Album", [[e.moi, "Mon album"], [autre.user_id, autre.prenom]], qui, (k) => { album = k; }) : null, el("p", { className: "compte", textContent: `${n} cartes sur ${c.TOTAL}` }), jauge(n / c.TOTAL),
+  return [autre ? deux("Album", [[e.moi, "Mon album"], [autre.user_id, autre.prenom]], qui, (k) => { album = k; }) : null, el("p", { className: "compte", textContent: `${n} cartes sur ${c.TOTAL}` }), jauge(n / c.TOTAL), bandeau(e),
     deux("Vue", [["cartes", "Cartes"], ["pages", "Collections"], ["rares", "Rares"]], vue, (k) => { vue = k; }), ...{ cartes: toutesLesCartes, pages: pagesCollections, rares: versionsRares }[vue](e, qui)].filter(Boolean);
 }
 function pagesCollections(e, qui) {
@@ -142,6 +143,7 @@ function fiche(id, qui = store.etat().moi) {
     a ? [el("p", { className: "centre", textContent: x.fait }), el("p", { className: "sous centre", textContent: `${pl(a.n, "exemplaire")}${c.etoiles(a.n) < 3 ? `, encore ${c.manque(a.n)} pour ${c.etoiles(a.n) ? "une étoile de plus" : "la première étoile"}` : ", toutes les étoiles !"}` }), el("p", { className: "sous centre", textContent: v === "d" ? "Carte à collectionner Allen & Ginter, vers 1890. The Metropolitan Museum of Art, domaine public." : auteur === "The Met" ? "Tapisserie du Metropolitan Museum of Art, domaine public." : `Photo : ${auteur.replace("*", "")}, ${flickr ? "Flickr, CC BY 2.0" : "Unsplash"}.` })]
       : !moi || !prix ? null : el("button", { type: "button", className: "bt", disabled: sous < prix, onclick: choisir }, "Choisir cette carte", el("small", { textContent: `${prix} croquettes, tu en as ${sous}` })),
     autre && (moi ? aussi : !a || !aussi) ? el("p", { className: "sous centre", textContent: moi ? `${autre.prenom} l'a${a ? " aussi" : ""}.` : a ? "Il manque à ton album." : `${autre.prenom} ne l'a pas encore.` }) : null,
+    a && autre && (moi ? cartesDe(e, autre.user_id).length : cartesDe(e).length) ? el("button", { type: "button", className: "bt", onclick: () => (moi ? commencer([id], []) : commencer([], [id])), textContent: moi ? "Échanger cette carte" : "Demander cette carte" }) : null,
     connu || !moi || sp ? null : bouton(voeu ? "Retirer mon vœu" : "♥ Faire un vœu", souhaiter), connu || voeu || !moi || sp ? null : el("p", { className: "sous centre", textContent: `Un seul vœu à la fois. Quand une carte ${c.RANGS[x.rang].toLowerCase()} sort, c'est lui ${c.VOEU} fois sur 100 au moins.` }),
     a || !moi ? null : el("p", { className: "sous centre", textContent: "Les cartes en double donnent des croquettes." }), bouton("Fermer", fermerFeuille)].flat());
 }

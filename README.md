@@ -6,7 +6,7 @@ HTML/CSS/JS sans compilation, Supabase pour les comptes et les données, GitHub 
 
 - `regles.js` : les calculs du ménage (scores, titres, quêtes). Tout vient des tâches, rien n'est enregistré à part.
 - `cartes.js` : raretés, chances, badges, dessin des cartes et des paquets. `animaux.js` : la liste des animaux. `themes.js` : les couleurs au choix. `animaux/*-g.webp` : les lignes gravées des alt art. `versions.js` : les versions rares qui ont leur photo.
-- `jeu.js` : les écrans Paquets, Album et Bonus. `ouvre.js` et `fx.js` : l'ouverture d'un paquet, les éclats et les sons. `scenes.js` : les ouvertures à part du panorama, du bébé, de l'alt art, du mythique et du fantastique.
+- `jeu.js` : les écrans Paquets, Album et Bonus. `ouvre.js` et `fx.js` : l'ouverture d'un paquet, les éclats et les sons. `scenes.js` : les ouvertures à part du panorama, du bébé, de l'alt art, du mythique et du fantastique. `echanges.js` : échanger des cartes à deux.
 - `pioche.js` : la pioche merci (une carte cachée par jour, après avoir dit merci).
 - `store.js` : tout ce qui parle à Supabase, le mode hors ligne, la connexion.
 - `app.js`, `outils.js` : l'écran Ménage, le profil, la connexion.

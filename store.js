@@ -105,7 +105,7 @@ async function vider() {
 }
 
 // ---------- Recevoir ----------
-const CLES = { membres: (x) => x.user_id, taches: (x) => x.id, cartes: (x) => x.qui + x.carte, joueurs: (x) => x.user_id };
+const CLES = { membres: (x) => x.user_id, taches: (x) => x.id, cartes: (x) => x.qui + x.carte, joueurs: (x) => x.user_id, echanges: (x) => x.id };
 let changements = 0;            // une lecture commencée avant un changement est périmée : on la refait
 function ranger(table, ligne) {
   if (!copie) return;
@@ -141,12 +141,12 @@ export function synchroniser() {
     const u = moi, avant = changements;
     encore = false;
     if (!u) return;
-    const l = await Promise.all([essayer(sb.from("menage_membres").select("*")), toutesLesTaches(), toutesLesCartes(), essayer(sb.from("menage_joueurs").select("*")), essayer(sb.from("menage_couples").select("code"))]);
+    const l = await Promise.all([essayer(sb.from("menage_membres").select("*")), toutesLesTaches(), toutesLesCartes(), essayer(sb.from("menage_joueurs").select("*")), essayer(sb.from("menage_couples").select("code")), essayer(sb.from("menage_echanges").select("*").order("cree", { ascending: false }).limit(20))]);
     if (moi !== u) return;
     if (l.some((r) => r.error)) { minuteurSynchro = setTimeout(synchroniser, Math.min(60000, 3000 * 2 ** essaisSynchro++)); return; }
     essaisSynchro = 0;
     if (changements !== avant) { encore = true; return; }
-    copie = { membres: l[0].data, taches: l[1].data, cartes: l[2].data, joueurs: l[3].data, code: l[4].data[0]?.code || null };
+    copie = { membres: l[0].data, taches: l[1].data, cartes: l[2].data, joueurs: l[3].data, code: l[4].data[0]?.code || null, echanges: l[5].data };
     garder(CLE_COPIE, { uid: u.uid, ...copie });
     prevenir();
     vider();
@@ -162,7 +162,7 @@ async function brancher() {
   if (moi !== u || !u) return;
   if (canal) sb.removeChannel(canal);
   canal = sb.channel("menage");
-  for (const table of ["membres", "taches", "cartes", "joueurs"]) canal.on("postgres_changes", { event: "*", schema: "public", table: "menage_" + table }, (p) => {
+  for (const table of ["membres", "taches", "cartes", "joueurs", "echanges"]) canal.on("postgres_changes", { event: "*", schema: "public", table: "menage_" + table }, (p) => {
     if (p.eventType === "DELETE") return table === "taches" && p.old?.id ? oublier(table, p.old.id) : synchroniser();
     if (p.errors?.length || !p.new || !CLES[table](p.new) || !copie) return synchroniser();
     const nouveau = table === "membres" && !copie.membres.some((m) => m.user_id === p.new.user_id);
@@ -176,7 +176,7 @@ addEventListener("online", reveil);
 document.addEventListener("visibilitychange", reveil);
 
 // ---------- Couple et cartes (il faut du réseau) ----------
-const LISIBLES = { P0002: "code-inconnu", P0001: "pas-assez" };
+const LISIBLES = { P0002: "code-inconnu", P0001: "pas-assez", P0004: "absente" };
 async function appeler(nom, args) {
   const r = await essayer(sb.rpc(nom, args));
   if (r.error) throw erreur(passager(r) ? "reseau" : LISIBLES[r.error.code] || r.error.message || "inconnu");
@@ -198,6 +198,9 @@ export const piocher = async () => { await toutEnvoyer(); return appeler("menage
 export const faireVoeu = (cle) => appeler("menage_voeu", { p_cle: cle });
 export const choisirCarte = (carte) => appeler("menage_choisir", { p_carte: carte });
 
+export const proposerEchange = (donne, veut) => appeler("menage_proposer", { p_donne: donne, p_veut: veut });
+export const repondreEchange = (id, oui) => appeler("menage_repondre", { p_id: id, p_oui: oui });
+
 // ---------- Connexion ----------
 function definir(u) {
   if (u?.uid === moi?.uid) return;
@@ -211,7 +214,7 @@ function definir(u) {
   }
   garder(CLE_MOI, u);
   const c = lire(CLE_COPIE);
-  if (c?.uid === u.uid) { const { uid: _, ...reste } = c; copie = { cartes: [], joueurs: [], ...reste }; }
+  if (c?.uid === u.uid) { const { uid: _, ...reste } = c; copie = { cartes: [], joueurs: [], echanges: [], ...reste }; }
   file = (lire(CLE_FILE) || []).filter((o) => o.uid === u.uid);
   rafraichir();
   brancher();

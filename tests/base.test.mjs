@@ -219,4 +219,47 @@ test("la base", { skip: !racine && "PGLITE non défini" }, async (t) => {
     assert.equal(m.qui, a); assert.equal(m.auteur, b); assert.ok(m.merci);
     assert.deepEqual(await comme(a, "select prenom, rang from menage_membres order by rang"), [{ prenom: "Neuf", rang: 0 }, { prenom: "Zed", rang: 1 }]);
   });
+
+  await t.test("échanger des cartes : rien ne bouge sans l'accord de l'autre", async () => {
+    await db.exec("delete from menage_cartes; delete from menage_echanges");
+    const mettre = (qui, carte, n) => db.query("insert into menage_cartes (couple_id, carte, qui, n, cree) select couple_id, $2, user_id, $3, '2026-01-01' from menage_membres where user_id = $1", [qui, carte, n]);
+    const album = async (qui) => Object.fromEntries((await db.query("select carte, n from menage_cartes where qui = $1 order by carte", [qui])).rows.map((x) => [x.carte, x.n]));
+    const proposer = async (qui, d, v) => (await comme(qui, "select menage_proposer($1, $2) i", [d, v]))[0].i;
+    const repondre = async (qui, i, oui) => (await comme(qui, "select menage_repondre($1, $2) r", [i, oui]))[0].r;
+    await mettre(ana, "lion-a", 2); await mettre(ana, "pie-a", 1); await mettre(sam, "husky-t", 1); await mettre(sam, "pie-a", 1); await mettre(zoe, "tigre-a", 1);
+    await db.query("update menage_joueurs set voeu = 'husky' where user_id = $1", [ana]);
+    // ce qu'on ne peut pas proposer
+    await refuse(proposer(ana, ["tigre-a"], ["husky-t"]), /absente/);
+    await refuse(proposer(ana, ["lion-a"], ["tigre-a"]), /absente/);
+    await refuse(proposer(ana, ["lion-a", "lion-a"], ["husky-t"]), /absente/);
+    await refuse(proposer(ana, [], ["husky-t"]), /trois/);
+    await refuse(proposer(ana, ["lion-a"], ["a", "b", "c", "d"]), /trois/);
+    await refuse(proposer(zoe, ["tigre-a"], ["lion-a"]), /personne|absente/);
+    const i = await proposer(ana, ["lion-a", "pie-a"], ["husky-t"]);
+    assert.deepEqual(await album(ana), { "lion-a": 2, "pie-a": 1 });
+    // qui peut répondre
+    await refuse(repondre(ana, i, true), /autre/);
+    await refuse(repondre(zoe, i, true), /inconnu/);
+    await refuse(repondre(sam, "00000000-0000-4000-8000-000000000999", true), /inconnu/);
+    assert.equal((await comme(zoe, "select * from menage_echanges")).length, 0);
+    await refuse(comme(sam, "update menage_echanges set etat = 'accepte'"), /permission/);
+    await refuse(comme(sam, "select menage_passer(array['lion-a'], $1, $2)", [ana, sam]), /permission/);
+    assert.equal(await repondre(sam, i, true), "accepte");
+    assert.deepEqual(await album(ana), { "husky-t": 1, "lion-a": 1 });
+    assert.deepEqual(await album(sam), { "lion-a": 1, "pie-a": 2 });
+    assert.equal((await db.query("select voeu from menage_joueurs where user_id = $1", [ana])).rows[0].voeu, null);
+    assert.equal((await db.query("select count(*)::int n from menage_cartes where cree > '2026-01-02'")).rows[0].n, 0);
+    // répondre deux fois ne donne rien de plus
+    assert.equal(await repondre(sam, i, true), "accepte");
+    assert.deepEqual(await album(sam), { "lion-a": 1, "pie-a": 2 });
+    // refuser, annuler, remplacer
+    assert.equal(await repondre(sam, await proposer(ana, ["lion-a"], ["pie-a"]), false), "refuse");
+    assert.equal(await repondre(ana, await proposer(ana, ["lion-a"], ["pie-a"]), false), "annule");
+    const vieux = await proposer(ana, ["lion-a"], ["pie-a"]), neuf = await proposer(sam, ["pie-a"], ["husky-t"]);
+    assert.equal(await repondre(sam, vieux, true), "annule");
+    // la carte est partie entre-temps
+    await db.query("delete from menage_cartes where qui = $1 and carte = 'husky-t'", [ana]);
+    assert.equal(await repondre(ana, neuf, true), "perime");
+    assert.deepEqual(await album(sam), { "lion-a": 1, "pie-a": 2 });
+  });
 });

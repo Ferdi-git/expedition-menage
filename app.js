@@ -2,6 +2,7 @@
 import * as store from "./store.js";
 import * as r from "./regles.js";
 import * as jeu from "./jeu.js";
+import * as echanges from "./echanges.js";
 import { $, el, bouton, toast, demander, ouvrirFeuille, fermerFeuille, confettis, photoCarree } from "./outils.js";
 
 let e = null;                   // l'état affiché (voir store.js) : { moi, email, membres, taches, cartes, joueurs, code, attente }
@@ -40,7 +41,7 @@ function aller(o) { onglet = o; combien = 20; afficher(true); $("#ecran").scroll
 let signature = "";
 function afficher(anime) {
   noterVisite();
-  const ecran = $("#ecran"), p = jeu.paquets(e), b = jeu.bonusPrets(e), pages = jeu.collectionsPretes(e), neuves = onglet === "menage" ? 0 : e.taches.filter(estNouveau).length;
+  const ecran = $("#ecran"), p = jeu.paquets(e), b = jeu.bonusPrets(e), pages = jeu.collectionsPretes(e) + echanges.aRepondre(e), neuves = onglet === "menage" ? 0 : e.taches.filter(estNouveau).length;
   ecran.className = onglet + (anime ? " anime" : "");
   $("#titre").textContent = onglet === "paquets" ? (p ? `${p} paquet${r.s(p)} à ouvrir` : "Plus de paquet") : { menage: "Ménage", album: "Album", bonus: "Bonus" }[onglet];
   // Paquets : on ne refait l'écran que s'il change, pour ne pas couper une animation.
@@ -315,6 +316,7 @@ store.demarrer({
     afficher(premier);
     feterMercis();
     jeu.annoncerTrouvailles(e);
+    echanges.annoncer(e);
   },
   surRefus: () => toast("Un changement n'a pas pu être enregistré."),
 });
