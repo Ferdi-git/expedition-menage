@@ -1,6 +1,7 @@
 // L'ouverture d'un paquet : on le déchire au doigt, il explose, puis chaque carte se retourne.
 import { LUEURS, etoiles, TOTAL, carte, classiques, face, fichier, garder, lireCarte, muet, niveau, photo, rare, rareDe, sorteDe } from "./cartes.js";
 import { CALME, FX, SON, pencher, vib } from "./fx.js";
+import { aScene, nettoie, scene } from "./scenes.js";
 const app = document.getElementById("app"),
   $ = (s, r = document) => r.querySelector(s),
   att = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -273,7 +274,14 @@ export async function ouvrir(cartes, { avant = 0, reste = 0, n = 0, holo = false
       bob?.cancel();
       [cx, cy] = mid(dk);
       SON.pret();
-      if (r > 3) {
+      if (aScene(v)) {
+        // panorama, bébé et alt art ont chacun leur scène
+        pi.slice(i + 1).forEach((c) => (c.style.visibility = "hidden"));
+        au.classList.remove("on");
+        inf.innerHTML = "";
+        await scene({ d, dk, e, f, x, v, inf, w, q, tap, an, flash, secoue, lieu: mid(dk) });
+        SON.gain(r);
+      } else if (r > 3) {
         // légendaire et mieux : battements, gros plans, puis la carte tombe. LENT étire toute la scène.
         for (let k = 0; k < 2; k++) {
           SON.coeur();
@@ -435,6 +443,7 @@ export async function ouvrir(cartes, { avant = 0, reste = 0, n = 0, holo = false
       ry.style.opacity = 0;
       $(".ha", d).style.opacity = 0.2;
       d.classList.remove("arc");
+      nettoie(d);
       pi.slice(i + 1).forEach((c) => (c.style.visibility = ""));
       SON.vent();
       an(e, [{ transform: "none" }, { transform: "translate(-135%,-22%) rotate(-24deg) scale(.8)", opacity: 0.9 }], 260, { easing: "ease-in" }).then(() => (e.style.visibility = "hidden"));
@@ -452,6 +461,7 @@ export async function ouvrir(cartes, { avant = 0, reste = 0, n = 0, holo = false
   d.style.setProperty("--h", LUEURS[max]);
   $("[data-pa]", d).remove();
   $(".cut", d)?.remove();
+  nettoie(d);
   const nv = L.filter((l) => l.nouv).length,
     nc = classiques(L.filter((l) => l.nouv).map((l) => ({ carte: l.id })));
   sc.innerHTML = `<div class="fin"><h1>${nv ? s(nv, "nouvelle") + (nv > 1 ? " cartes !" : " carte !") : "Que des doublons"}</h1><div class="gr">${L.map(({ x, v, n }) => carte(x, v, 0, n)).join("")}</div><div class="ba"><i style="width:${(av / TOTAL) * 100}%"></i></div><p class="cpt"><span class="n">${av}</span> cartes sur ${TOTAL}</p>${reste ? `<button class="bt" data-enc>Encore un paquet<small>il t’en reste ${reste}</small></button>` : ""}<button class="bt cl">Ranger dans l’album</button></div>`;

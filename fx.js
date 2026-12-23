@@ -94,6 +94,12 @@ export const FX = (() => {
         g.scale(1, Math.cos(p.w * 2.3));
         g.fillRect(-p.s / 2, -p.s * 0.32, p.s, p.s * 0.64);
         g.restore();
+      } else if (p.t == "b") {
+        g.globalCompositeOperation = "source-over";
+        g.globalAlpha = 0.85 * Math.min(1, k * 6, (1 - k) * 4);
+        g.beginPath();
+        g.arc(p.x + Math.sin(p.a * 3 + p.s) * 6, p.y, p.s, 0, 7);
+        g.fill();
       } else if (p.but) {
         g.globalCompositeOperation = "lighter";
         g.globalAlpha = Math.min(1, k * 3);
@@ -161,6 +167,17 @@ export const FX = (() => {
             a: -(o.d || 0) * Math.random(),
             v: al(1.2, 2.6),
           };
+        }),
+      ),
+    // des bulles qui montent du bas de l'écran pendant d secondes
+    bulles: (n, C, d = 1) =>
+      add(N(n, () => ({ t: "b", x: al(0, app.clientWidth), y: app.clientHeight + 20, vx: 0, vy: -al(150, 420), g: 0, f: 0.15, s: al(4, 15), c: pio(C), a: -al(0, d), v: al(2, 3.4) }))),
+    ronds: (x, y, n, C, v = 600) =>
+      add(
+        N(n, () => {
+          const a = al(0, 6.283),
+            q = al(0.3, 1) * v;
+          return { t: "b", x, y, vx: Math.cos(a) * q, vy: Math.sin(a) * q - 120, g: 420, f: 1.8, s: al(4, 12), c: pio(C), a: 0, v: al(0.7, 1.5) };
         }),
       ),
     pluie: (n, C) =>
@@ -286,6 +303,17 @@ export const SON = (() => {
         if (r > 3) ton(G[i % 7] / 2, 0.9, 0.16, i * 0.075, "sawtooth");
       }
       if (r > 3) [0, 2, 4].forEach((i) => ton(G[i] * (r == 5 ? 1.122 : 1), 1.8, 0.2, 0.55));
+    },
+    // la voix du bébé, de plus en plus haute
+    couic: (n) => {
+      ton(620 + n * 110, 0.11, 0.32, 0, "sine", 1150 + n * 160);
+      ton(820 + n * 110, 0.13, 0.28, 0.13, "sine", 1500 + n * 160);
+    },
+    // une ligne gravée qui s'allume
+    fil: (n) => ton(G[n % 5] * (n > 9 ? 4 : n > 4 ? 2 : 1), 0.9, 0.13, 0, "sine"),
+    declic: () => {
+      bruit(4200, 0.04, 0.8);
+      bruit(2400, 0.06, 0.7, 0.085);
     },
     tic: () => ton(1700, 0.05, 0.12, 0, "square"),
     tampon: () => {
