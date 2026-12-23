@@ -3,6 +3,12 @@
   "description": "Le ménage à deux : chaque tâche donne un paquet d'animaux à collectionner.",
   "lang": "fr", "start_url": "./", "scope": "./", "display": "standalone", "orientation": "portrait",
   "background_color": "#ffc93c", "theme_color": "#ffc93c",
+  "shortcuts": [
+    { "name": "J'ai fait une tâche", "short_name": "J'ai fait…", "url": "./?aller=tache", "icons": [{ "src": "raccourcis/tache.png", "sizes": "192x192", "type": "image/png" }] },
+    { "name": "Cadeau du jour", "url": "./?aller=bonus", "icons": [{ "src": "raccourcis/cadeau.png", "sizes": "192x192", "type": "image/png" }] },
+    { "name": "Ouvrir un paquet", "url": "./?aller=paquets", "icons": [{ "src": "raccourcis/paquets.png", "sizes": "192x192", "type": "image/png" }] },
+    { "name": "Mon album", "url": "./?aller=album", "icons": [{ "src": "raccourcis/album.png", "sizes": "192x192", "type": "image/png" }] }
+  ],
   "icons": [
     { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
     { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },

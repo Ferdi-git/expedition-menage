@@ -10,6 +10,9 @@ import { $, el, bouton, toast, demander, ouvrirFeuille, fermerFeuille, confettis
 
 let e = null;                   // l'état affiché (voir store.js) : { moi, email, membres, taches, cartes, joueurs, code, attente }
 let onglet = "paquets";
+// Ouverte par un raccourci de l'icône ou par un widget : « ?aller=tache ». Lu une seule fois.
+let demande = new URLSearchParams(location.search).get("aller");
+if (demande) history.replaceState(null, "", location.pathname + location.hash);
 let periode = "tout", combien = 20;
 const PERIODES = [["semaine", "Semaine"], ["mois", "Mois"], ["tout", "En tout"]];
 const VIDES = { semaine: "Rien de noté cette semaine.", mois: "Rien de noté ce mois-ci.", tout: "Rien de noté pour l'instant." };
@@ -315,9 +318,13 @@ store.demarrer({
     if (!e) return montrer("chargement");
     if (!membre(e.moi)) return ecranCouple();
     const premier = $("#app").hidden;
+    const but = demande;
+    demande = null;
+    if (["menage", "album", "bonus"].includes(but)) onglet = but;
     montrer("app");
     afficher(premier);
-    if (premier) lancement(r.iso(new Date())).finally(() => jouer.annoncer(e));
+    if (but === "tache") ouvrirTache();         // on vient pour ça : pas d'animation avant
+    else if (premier) lancement(r.iso(new Date())).finally(() => jouer.annoncer(e));
     feterMercis();
     jeu.annoncerTrouvailles(e);
     jouer.annoncer(e);
