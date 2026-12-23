@@ -205,6 +205,7 @@ export const fusionner = (cartes) => appeler("menage_fusion", { p_cartes: cartes
 export const cacherCarte = (carte, tache, mot) => appeler("menage_cacher", { p_carte: carte, p_tache: tache, p_mot: mot });
 export const reprendreCarte = (id) => appeler("menage_decacher", { p_id: id });
 export const duel = () => appeler("menage_duel");
+export const reglerSoir = (x) => appeler("menage_soir_regler", x);
 export const miser = (id, cles) => appeler("menage_miser", { p_id: id, p_cles: cles });
 
 // Nos cartes. La photo n'est lue qu'une fois, puis gardée sur le téléphone jusqu'à la déconnexion.

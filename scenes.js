@@ -15,9 +15,9 @@ const pose = (parent, classe, style = "") => {
   return e;
 };
 
-const ARC = ["#ff3d6e", "#ff9a3d", "#ffe14d", "#3ddc84", "#3da5ff", "#b44dff"],
+export const ARC = ["#ff3d6e", "#ff9a3d", "#ffe14d", "#3ddc84", "#3da5ff", "#b44dff"],
   CIEL = ["#ffffff", "#19e0d0", "#b79bff", "#ff8fe0"];
-const charge = (u) => {
+export const charge = (u) => {
   const i = new Image();
   i.src = u;
   return i.decode().then(() => i, () => null);
@@ -291,7 +291,7 @@ async function altart({ d, dk, e, x, v, inf, fond, q, flash, secoue, lieu: [cx, 
   FX.feu(cx, cy, 120, IRIS, 1100);
 }
 
-const toileDe = (parent) => {
+export const toileDe = (parent) => {
   const D = Math.min(1.5, devicePixelRatio || 1),
     W = app.clientWidth,
     H = app.clientHeight,
@@ -609,17 +609,17 @@ export const aScene = (v, r) => !CALME && !!choix(v, r);
 // ce qu'il faut avoir chargé avant que la carte arrive
 export const prepare = (L) => L.some((l) => choix(l.v, l.r) === foule) && Array.from({ length: MURS }, (_, i) => charge(`animaux/v${i}.webp`));
 export const nettoie = (d) => {
-  d.classList.remove("bebe");
+  d.classList.remove("bebe", "ciel-bleu");
   for (const e of d.querySelectorAll(".fond")) e.animate([{ opacity: 1 }, { opacity: 0 }], 260).finished.then(() => e.remove(), () => e.remove());
-  for (const e of d.querySelectorAll(".pan,.vis,.frotte,.fissure")) e.remove();
+  for (const e of d.querySelectorAll(".pan,.vis,.frotte,.fissure,.sup")) e.remove();
 };
 export async function scene(o) {
   const { d, e, f, v, r } = o,
-    jouer = choix(v, r);
+    jouer = o.surprise || choix(v, r);
   e.style.visibility = "hidden";
   f.style.transform = "rotateY(180deg)";
   const fond = document.createElement("div");
-  fond.className = `fond f${jouer === foule ? "m" : jouer === legende ? "l" : jouer === panorama ? "p" : v}`;
+  fond.className = `fond f${o.surprise ? "s" : jouer === foule ? "m" : jouer === legende ? "l" : jouer === panorama ? "p" : v}`;
   d.querySelector(".ry").after(fond);
   fond.animate([{ opacity: 0 }, { opacity: 1 }], 320);
   await jouer({ ...o, fond });

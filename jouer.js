@@ -6,6 +6,7 @@ import * as echanges from "./echanges.js";
 import * as cachettes from "./cachettes.js";
 import * as fusion from "./fusion.js";
 import * as souvenirs from "./souvenirs.js";
+import { annoncerFetes } from "./jeu.js";
 import { lAutre, occupe, suite } from "./decor.js";
 import { el, toast } from "./outils.js";
 
@@ -26,6 +27,6 @@ export function ecran(e) {
 // Une seule scène à la fois : à la fin de chacune, on regarde s'il reste quelque chose à montrer.
 export function annoncer(e) {
   if (!e || document.hidden) return;
-  for (const f of [cachettes, echanges, bataille, souvenirs]) { if (occupe()) return; f.annoncer(e); }
+  for (const f of [{ annoncer: annoncerFetes }, cachettes, echanges, bataille, souvenirs]) { if (occupe()) return; f.annoncer(e); }
 }
 suite.quoi = () => annoncer(store.etat());

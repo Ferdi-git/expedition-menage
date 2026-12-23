@@ -3,6 +3,9 @@ import * as store from "./store.js";
 import * as r from "./regles.js";
 import * as jeu from "./jeu.js";
 import * as jouer from "./jouer.js";
+import { maintenir, vague } from "./gestes.js";
+import { lancement } from "./fetes.js";
+import * as soir from "./soir.js";
 import { $, el, bouton, toast, demander, ouvrirFeuille, fermerFeuille, confettis, photoCarree } from "./outils.js";
 
 let e = null;                   // l'état affiché (voir store.js) : { moi, email, membres, taches, cartes, joueurs, code, attente }
@@ -54,7 +57,7 @@ function afficher(anime) {
   $("#btn-profil").replaceChildren(avatar(e.moi, "moyen"));
   $("nav").replaceChildren(...ONGLETS.map(([o, nom]) => {
     const n = { paquets: p, menage: neuves, album: pages, jouer: jouer.aRepondre(e), bonus: b }[o];
-    return el("button", { type: "button", className: o === onglet ? "on" : "", onclick: () => aller(o), ariaLabel: n ? `${nom}, ${n}` : nom, ariaCurrent: o === onglet ? "page" : null }, nom, n ? el("i", { textContent: n > 99 ? "99+" : n }) : "");
+    return el("button", { type: "button", className: o === onglet ? "on" : "", onclick: (ev) => { if (o !== onglet) vague(ev); aller(o); }, ariaLabel: n ? `${nom}, ${n}` : nom, ariaCurrent: o === onglet ? "page" : null }, nom, n ? el("i", { textContent: n > 99 ? "99+" : n }) : "");
   }));
 }
 jeu.brancher(() => afficher(), aller);
@@ -154,7 +157,7 @@ function ouvrirTache(faite) {
   const date = el("input", { type: "date", value: faite?.jour || aujourdhui, max: aujourdhui, required: true });
   ouvrirFeuille([el("h3", { textContent: faite ? "Tâche faite" : "On vient de faire…", tabIndex: -1, autofocus: true }), puces, detail, autre,
     uids().length > 1 && el("div", { className: "groupe" }, "Par qui", quiEst), el("label", {}, "Quand", date),
-    el("div", { className: "actions" }, bouton("Annuler", fermerFeuille), el("button", { className: "principal", textContent: faite ? "Enregistrer" : "C'est fait !" })),
+    el("div", { className: "actions" }, bouton("Annuler", fermerFeuille), faite ? el("button", { className: "principal", textContent: "Enregistrer" }) : maintenir("C'est fait !", () => { if (!tache) toast("Choisis une tâche."); return !!tache; })),
     faite && bouton("Supprimer", async () => {
       if (!await demander({ titre: "Supprimer cette tâche ?", texte: "Elle ne comptera plus, chez l'autre non plus.", oui: "Supprimer", non: "Garder" })) return;
       store.supprimerTache(faite.id); fermerFeuille();
@@ -174,7 +177,7 @@ function ouvrirTache(faite) {
     const gagne = r.titresDu(mois, store.etat().taches, uids()).find((t, i) => t.porteur === qui && t1[i].porteur !== qui);
     if (gagne) toast(`${pourMoi ? "Te voilà" : prenom(qui) + " devient"} ${r.mot(membre(qui))} ${gagne.suite} !`);
     toast(pourMoi ? "Merci ! Tu gagnes un paquet." : `Noté. ${prenom(qui)} gagne un paquet.`);
-    if (pourMoi) { aller("paquets"); jeu.paquetGagne(); }
+    if (pourMoi) { vague(); aller("paquets"); jeu.paquetGagne(); }
   });
 }
 
@@ -202,7 +205,7 @@ function ouvrirProfil() {
     try { photo = await photoCarree(f); dessiner(); } catch { toast("Impossible de lire cette photo. Essaie avec une autre."); }
   };
   dessiner();
-  ouvrirFeuille([el("h3", { textContent: "Mon profil", tabIndex: -1, autofocus: true }), tete, fichier, el("label", {}, "Mon prénom", nom), el("div", { className: "groupe" }, "Quand je gagne un titre, je suis…", mots), choixTheme(),
+  ouvrirFeuille([el("h3", { textContent: "Mon profil", tabIndex: -1, autofocus: true }), tete, fichier, el("label", {}, "Mon prénom", nom), el("div", { className: "groupe" }, "Quand je gagne un titre, je suis…", mots), choixTheme(), soir.reglage(e.moi),
     el("div", { className: "actions" }, bouton("Annuler", fermerFeuille), el("button", { className: "principal", textContent: "Enregistrer" })),
     installee() ? null : bouton("📲 Installer l'app sur ce téléphone", installer),
     el("p", { className: "sous centre", textContent: e.email || "" }),
@@ -314,6 +317,7 @@ store.demarrer({
     const premier = $("#app").hidden;
     montrer("app");
     afficher(premier);
+    if (premier) lancement(r.iso(new Date())).finally(() => jouer.annoncer(e));
     feterMercis();
     jeu.annoncerTrouvailles(e);
     jouer.annoncer(e);

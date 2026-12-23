@@ -3,6 +3,7 @@ import { LUEURS, etoiles, TOTAL, carte, classiques, face, fichier, garder, lireC
 import { CALME, FX, SON, pencher, vib } from "./fx.js";
 import { crier, taireCri } from "./cris.js";
 import { aScene, nettoie, prepare, scene } from "./scenes.js";
+import { tirer } from "./surprises.js";
 const app = document.getElementById("app"),
   $ = (s, r = document) => r.querySelector(s),
   att = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -290,13 +291,14 @@ export async function ouvrir(cartes, { avant = 0, reste = 0, n = 0, holo = false
         FX.conf(app.clientWidth, app.clientHeight, 70, [...C, "#fff"], 1500, { a: -2.04, e: 0.35, d: 0.4 });
         if (r >= 5) setTimeout(() => d.isConnected && FX.pluie(110, C), 500);
       };
-      if (aScene(v, r)) {
-        // panorama, bébé, alt art, mythique et fantastique ont chacun leur scène
+      const surprise = tirer(x, v, r);
+      if (surprise || aScene(v, r)) {
+        // panorama, bébé, alt art, mythique et fantastique ont chacun leur scène ; pour les autres belles cartes, une scène au hasard
         pi.slice(i + 1).forEach((c) => (c.style.visibility = "hidden"));
         au.classList.remove("on");
         inf.innerHTML = "";
-        await scene({ d, dk, e, f, x, v, r, inf, w, q, tap, an, flash, secoue, bouquet, lieu: mid(dk) });
-        if (r < 5) SON.gain(r);
+        await scene({ surprise, C, d, dk, e, f, x, v, r, inf, w, q, tap, an, flash, secoue, bouquet, lieu: mid(dk) });
+        if (r < 5 && !surprise) SON.gain(r);
       } else if (r > 3) {
         // légendaire : battements, gros plans, puis la carte tombe. LENT étire toute la scène.
         for (let k = 0; k < 2; k++) {

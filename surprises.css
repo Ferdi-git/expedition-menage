@@ -1,0 +1,111 @@
+/* Les ouvertures au hasard (surprises.js) */
+.fond.fs { background: radial-gradient(circle at 50% 42%, #0000 0, #0b0710b0 75%); }
+#ou.ciel-bleu .fond.fs { background: linear-gradient(#5fb2f5, #dff1ff); }
+#ou.ciel-bleu .inf { color: #0f2238; }
+#ou.ciel-bleu .hb, #ou.ciel-bleu .hb button { color: #0f2238; }
+.sup { position: absolute; z-index: 6; pointer-events: none; }
+.sup .do { position: absolute; inset: 0; }
+.sup .ct { font-size: 27px; }
+.dk > .mor, .dk > .lam { will-change: transform; }
+.mor { overflow: hidden; border-radius: 5px; box-shadow: 0 5px 16px #0007; }
+.mor > div { position: absolute; width: 300%; height: 300%; }
+.lam { left: 0; right: 0; perspective: 900px; }
+.lam > div { position: absolute; inset: 0; transform-style: preserve-3d; will-change: transform; }
+.lam .cote { position: absolute; inset: 0; overflow: hidden; backface-visibility: hidden; -webkit-backface-visibility: hidden; }
+.lam .cote > div { position: absolute; left: 0; width: 100%; }
+.viseur { inset: 0; }
+.viseur > i { position: absolute; width: 50px; height: 50px; border: solid #fff; border-width: 4px 0 0 4px; left: 26px; top: 12%; }
+.viseur > i:nth-child(2) { left: auto; right: 26px; rotate: 90deg; }
+.viseur > i:nth-child(3) { left: auto; right: 26px; top: auto; bottom: 14%; rotate: 180deg; }
+.viseur > i:nth-child(4) { top: auto; bottom: 14%; rotate: -90deg; }
+.viseur > b { position: absolute; left: 50%; top: 45%; width: 116px; height: 116px; border-radius: 50%; border: 4px solid #fff; transform: translate(-50%, -50%); }
+.viseur > b.net { border-color: #3ddc84; box-shadow: 0 0 22px #3ddc84; }
+.viseur > span { position: absolute; left: 0; right: 0; bottom: 9%; text-align: center; font-size: 20px; font-weight: 700; color: #fff; text-shadow: 0 1px 5px #000; }
+.feu, .givre { inset: 0; border-radius: 9%/7%; overflow: hidden; }
+.feu canvas, .givre canvas { width: 100%; height: 100%; display: block; }
+.vitre { inset: 0; border-radius: 9%/7%; --e: 0; }
+.vitre > div { position: absolute; inset: 0; will-change: transform; }
+.vitre > div > i { position: absolute; inset: 0; opacity: calc(.25 + var(--e)); }
+.vitre > canvas { position: absolute; inset: 0; width: 100%; height: 100%; filter: drop-shadow(0 0 2px #0008); }
+.rouleaux { left: 0; right: 0; display: flex; justify-content: center; gap: 8px; }
+.rouleaux > div { width: var(--l); height: 100%; overflow: hidden; border-radius: 20px; background: #fffaf0; box-shadow: inset 0 14px 22px #0004, inset 0 -14px 22px #0004; }
+.rouleaux > div > div { will-change: transform; }
+.rouleaux span { display: block; height: var(--ha); padding: calc(var(--ha) * .04) calc(var(--l) * .06); }
+.rouleaux span i { display: block; height: 100%; position: relative; border-radius: 16px; background-size: 1000% 600%; }
+.rouleaux > b { position: absolute; left: 50%; top: 33.3%; width: calc(var(--l) * 3 + 28px); height: 33.4%; margin-left: calc(var(--l) * -1.5 - 14px); border: 5px solid var(--vif); border-radius: 22px; }
+.tornade { inset: 0; perspective: 900px; }
+.tornade i { position: absolute; left: 0; top: 0; width: 82px; height: 109px; border-radius: 9px; border: 3px solid #fff; background-origin: border-box; will-change: transform; }
+.ballons { width: 0; height: 0; will-change: transform; }
+.ballons .dessous { position: absolute; width: calc(var(--l) * .5); height: calc(var(--l) * .667); left: calc(var(--l) * -.25); top: calc(var(--l) * .12); }
+.ballons .dessous .do { font-size: 15px !important; box-shadow: inset 0 0 0 5px var(--pk2), 0 10px 24px #0004; }
+.ballons > div:not(.dessous) { position: absolute; }
+.ballons > div > b { position: absolute; inset: 0; border-radius: 50%/45% 45% 55% 55%; background: radial-gradient(circle at 32% 26%, #fffc, var(--c) 36%); }
+.ballons > div > i { position: absolute; left: 50%; top: 98%; width: 2px; background: #0f223899; transform-origin: 50% 0; }
+.oeuf { left: 10%; right: 10%; top: 6%; bottom: 14%; transform-origin: 50% 95%; }
+.oeuf > i { position: absolute; inset: 0; }
+.oeuf > i::before { content: ""; position: absolute; inset: 0; border-radius: 50%/60% 60% 40% 40%; background: radial-gradient(circle at 34% 28%, #fff, #fff2d6 40%, #dfc28d); }
+.oeuf svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.oeuf path { stroke: #6b4c1f; stroke-width: 1.6; stroke-linejoin: round; stroke-linecap: round; vector-effect: none; }
+.charge { inset: 0; }
+.aura { position: absolute; z-index: 6; pointer-events: none; }
+/* ---------- le dos des cartes */
+.vue { position: relative; }
+.tourne { transform-style: preserve-3d; transition: transform .6s cubic-bezier(.3, 1.3, .5, 1); cursor: pointer; }
+.vue:has(.tourne) { perspective: 1000px; }
+.dedos .tourne { transform: rotateY(180deg); }
+.tourne > * { backface-visibility: hidden; -webkit-backface-visibility: hidden; }
+.dos { position: absolute; inset: 0; transform: rotateY(180deg); border-radius: 9%/7%; background: #fffaf0; color: #231a10; box-shadow: inset 0 0 0 7px var(--ac), 0 6px 18px #0003; padding: 9% 9.5%; display: flex; flex-direction: column; justify-content: space-between; font-size: 14px; line-height: 1.15; text-align: left; }
+.dos strong { font-size: 19px; line-height: 1.05; }
+.dos div { display: grid; grid-template-columns: 1fr auto; gap: 2px 6px; }
+.dos div > i { grid-column: 1/-1; height: 7px; border-radius: 4px; background: #eadfc6; overflow: hidden; }
+.dos div > i > i { display: block; height: 100%; width: calc(var(--p) * 100%); background: var(--ac); border-radius: 4px; transform-origin: 0 0; transform: scaleX(0); transition: transform .8s .25s cubic-bezier(.2, .8, .3, 1); }
+.dedos .dos div > i > i { transform: none; }
+.dos .ou { font-weight: 700; } .dos .ou small { display: block; color: #6b5f4c; font-weight: 500; font-size: 13px; }
+.dos button { background: #231a10; color: #fff; min-height: 40px; padding: 4px 8px; border-radius: 12px; font-size: 14px; font-weight: 700; }
+.vue:not(.dedos) .dos { pointer-events: none; }
+.vue + h3 + .lien, .vue ~ .lien { min-height: 44px; }
+.maintenir { position: relative; overflow: hidden; touch-action: none; user-select: none; -webkit-user-select: none; --k: 0; }
+.maintenir > i { position: absolute; inset: 0; background: #12a150; transform-origin: 0 0; transform: scaleX(var(--k)); }
+.maintenir > span { position: relative; }
+/* ---------- la vague entre les onglets */
+.vague { position: absolute; z-index: 0; border-radius: 50%; background: var(--bg); pointer-events: none; will-change: transform; }
+.vague.vive { background: var(--ac); }
+#app { overflow: hidden; }
+#ecran { position: relative; z-index: 1; }
+#ecran.anime > * { animation: glisser .42s both cubic-bezier(.2, .9, .3, 1.08); }
+@keyframes glisser { from { opacity: 0; transform: translateY(70px); } }
+/* ---------- les chiffres qui roulent */
+.roule { display: inline-flex; font-variant-numeric: tabular-nums; line-height: 1; font-weight: 700; }
+.roule i { font-style: normal; position: relative; display: inline-block; height: 1em; line-height: 1; }
+.roule i.va { color: #0000; overflow: hidden; vertical-align: top; }
+.roule i.va > span { position: absolute; left: 0; top: 0; right: 0; text-align: center; }
+.roule i.va > span > span { display: block; height: 1em; color: var(--ink); }
+.compte { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; } .compte > span { display: inline-flex; gap: .3em; align-items: baseline; } .compte .roule { font-size: 1.25em; }
+.fin .roule i.va > span > span, .tf .roule i.va > span > span { color: inherit; }
+/* ---------- l'album */
+.resultats { display: grid; gap: 12px; }
+.resultats .rang { display: flex; justify-content: space-between; margin: 12px 2px 0; }
+#ecran > input[type="search"] { background: var(--pan); color: var(--pi); font-weight: 700; --doux: var(--gr); }
+.fi[hidden] { display: none; }
+.carte.page { overflow: clip; color: #fff; --doux: #fff; background: #333; isolation: isolate; }
+.carte.page > .flou { position: absolute; z-index: -1; left: -10%; top: 50%; width: 120%; aspect-ratio: 3/4; translate: 0 -50%; filter: blur(7px) brightness(.62) saturate(1.25); }
+.carte.page h2, .carte.page b, .carte.page small { text-shadow: 0 1px 6px #000a; }
+.carte.page .ct b, .carte.page .bt { text-shadow: none; }
+/* ---------- le paquet suit le téléphone */
+.pile { perspective: 900px; }
+.pile .pq > .pf { transform: rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)); transition: transform .14s; }
+.pile .pq:last-child .lu { animation: none; background-position: calc(100% - var(--gx, 50%)) 0; transition: background-position .14s; }
+.pile::before { content: ""; position: absolute; left: 50%; bottom: 2%; width: 56cqw; height: 8cqh; margin-left: -28cqw; border-radius: 50%; background: #000; opacity: .22; filter: blur(12px); transform: translateX(calc((50% - var(--gx, 50%)) * .7)); }
+.pile:disabled::before { display: none; }
+/* ---------- fêtes et lancement */
+#ou.fete { overflow: hidden; }
+#ou.fete > .flou { position: absolute; left: -10%; top: 50%; width: 120%; aspect-ratio: 3/4; min-height: 115%; translate: 0 -50%; filter: blur(12px) brightness(.45); }
+#ou.fete .sc { gap: 22px; padding-bottom: 24vh; } #ou.fete .sc > h1 { font-size: 40px; color: #fff; z-index: 3; }
+.etal { display: grid; gap: 7px; position: relative; z-index: 3; justify-content: center; } .etal .tc { width: 100%; font-size: inherit; }
+.grain { filter: brightness(1.5) saturate(1.2); position: absolute; overflow: hidden; border-radius: 2px; will-change: transform; } .grain > i { position: absolute; left: 0; top: -12%; width: 100%; aspect-ratio: 3/4; }
+.lancement { position: absolute; inset: 0; z-index: 40; overflow: hidden; background: var(--bg); }
+.lancement > div { position: absolute; font-size: 13px; }
+.lancement > h1 { position: absolute; left: 50%; top: 50%; width: 270px; margin: -72px 0 0 -135px; padding: 24px 0; border-radius: 32px; background: var(--bg); color: var(--ink); border: 8px solid var(--pan); text-align: center; font-size: 40px; line-height: 1; }
+.soir { display: grid; gap: 8px; } .soir .periode { box-shadow: none; background: var(--champ); }
+.periode.quatre { grid-template-columns: repeat(4, 1fr); }
+.periode.quatre::before { width: calc((100% - 8px) / 4); }
