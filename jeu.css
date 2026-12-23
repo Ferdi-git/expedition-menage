@@ -1018,3 +1018,49 @@
   background: var(--vif);
   color: #231a10;
 }
+/* ---------- onglet Jouer */
+.portes { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.porte { position: relative; padding: 0; aspect-ratio: 1/1.02; border-radius: var(--ra); overflow: hidden; background: #231a10; color: #fff; text-align: left; }
+.porte > i { position: absolute; left: 0; top: -9%; width: 100%; aspect-ratio: 3/4; }
+.porte.large { grid-column: 1/-1; aspect-ratio: 2/1; }
+.porte.large > i { top: 0; width: 52%; }
+.porte.large > i:nth-of-type(2) { left: auto; right: 0; clip-path: polygon(14% 0, 100% 0, 100% 100%, 0 100%); }
+.porte > span { position: absolute; inset: auto 0 0; padding: 44px 14px 12px; display: grid; background: linear-gradient(#0000, #000c 62%); }
+.porte b { font-size: 21px; line-height: 1.15; } .porte.large b { font-size: 27px; }
+.portes .porte small { color: #fff; font-size: 14px; font-weight: 500; line-height: 1.25; }
+.porte.appel { box-shadow: 0 0 0 4px var(--ac); }
+.indice { background: var(--badge); color: var(--pi); border-radius: var(--ra); padding: 13px 16px; font-weight: 700; text-align: center; }
+/* fusion */
+.cinq { display: grid; grid-template-columns: repeat(5, 1fr); gap: 7px; } .cinq button { padding: 0; background: none; border-radius: 0; } .cinq .ct { font-size: 9px; }
+.trou { aspect-ratio: 3/4; border: 3px dashed var(--doux); border-radius: 12px; display: grid; place-items: center; font-size: 30px; font-weight: 700; }
+.fusion .roue { position: absolute; left: 50%; top: 40%; z-index: 3; } .fusion .roue .tc { position: absolute; width: min(27vw, 118px); margin: -18vw 0 0 -13.5vw; font-size: 11px; }
+.fruit, .souvenir .tc { position: absolute; top: 38%; left: 50%; width: min(56vw, 34vh); margin: -19vh 0 0 calc(min(56vw, 34vh) / -2); z-index: 4; font-size: 20px; }
+/* carte cachée */
+.cache { display: grid; grid-template-columns: 62px 1fr auto; gap: 12px; align-items: center; } .cache .ct { font-size: 7px; } .cache small { display: block; } .cache button { font-size: 14px; }
+.vue.petite { width: 96px; font-size: 11px; }
+.lampe { background: #6b4a2a; } .lampe .ha { opacity: 0; } .lampe > i { position: absolute; font-style: normal; font-size: 44px; opacity: .8; } .lampe .sc { display: none; }
+.perdue { position: absolute; width: min(58vw, 35vh); font-size: 20px; }
+.noir { position: absolute; inset: 0; z-index: 2; background: radial-gradient(circle 135px at var(--x) var(--y), #ffe9a84d 0, #ffe9a830 50%, #0b0710ec 100%, #0b0710f7); } .noir.jour { background: #0b0710; }
+.lampe > h1 { position: absolute; z-index: 3; left: 20px; right: 20px; bottom: 9%; text-align: center; font-size: 24px; pointer-events: none; }
+.billet { position: absolute; z-index: 5; left: 50%; top: 59%; translate: -50%; width: max-content; max-width: 80%; background: #fff7dc; color: #231a10; padding: 10px 18px; border-radius: 4px; rotate: -2.5deg; font-weight: 700; text-align: center; overflow-wrap: anywhere; }
+/* nos cartes */
+.vs { --c: #fff; --k: #fff; box-shadow: 0 2px 14px #0004; } .vs .im { inset: 5%; background: #ddd center/cover; } .vs .no { left: 5%; right: 5%; bottom: 5%; overflow-wrap: anywhere; }
+.un { position: absolute; top: 7.5%; right: 7.5%; background: var(--ac); color: var(--aci); border-radius: 99px; padding: .1em .6em; font-size: .85em; font-weight: 700; }
+.vs canvas { position: absolute; inset: 5%; width: 90%; height: 90%; border-radius: 6%/4.6%; touch-action: none; cursor: grab; }
+input[type="range"] { padding: 0; min-height: 40px; background: none; accent-color: var(--ac); -webkit-appearance: auto; appearance: auto; }
+.souvenir .bl { z-index: 9; }
+/* bataille */
+#ou.bt-choix { background: var(--bg); color: inherit; touch-action: pan-y; overflow-y: auto; padding: 18px 16px 24px; display: grid; gap: 14px; align-content: start; }
+.bt-choix h1 { font-size: 27px; } .manches { display: grid; grid-template-columns: repeat(3, 1fr); gap: 9px; }
+.manche { background: var(--pan); color: var(--pi); border-radius: 18px; padding: 8px; display: grid; gap: 8px; align-content: space-between; font-size: 15px; line-height: 1.15; } .manche.on { box-shadow: 0 0 0 4px var(--ac); }
+.manche .ct { font-size: 12px; } .manche b { min-height: 36px; display: grid; place-items: center; } 
+.aide { font-weight: 700; text-align: center; min-height: 44px; } .bt-choix .gr button:disabled { opacity: .25; } .bt-choix .bt { position: sticky; bottom: 0; } .bt-choix .bt:disabled { opacity: 1; background: #b9b0a0; color: #fff; }
+.bt-tete { display: flex; justify-content: space-between; align-items: center; gap: 12px; } .bt-tete button { flex: none; background: var(--pan); color: var(--pi); }
+.cb .tc { display: block; width: 100%; font-size: inherit; }
+.duel .sc { justify-content: center; gap: 16px; padding: 54px 18px 10px; }
+.rg { display: flex; align-items: center; gap: 16px; width: 100%; position: relative; z-index: 3; } .rg.mien { justify-content: flex-end; } .rg strong { flex: 1; font: 700 34px/1.05 var(--ft); text-align: center; } .rg strong.g { color: #ffcf4a; font-size: 40px; }
+.cb { width: min(44vw, 24vh, 190px); font-size: 17px; } .bande { text-align: center; z-index: 4; background: #fff; color: #231a10; padding: 8px 22px 10px; border-radius: 20px; } .bande h1 { font-size: 26px; } .bande small { color: #231a10; font-weight: 700; opacity: .7; }
+.points { position: absolute; top: 14px; left: 18px; right: 18px; display: flex; justify-content: space-between; z-index: 6; } .points span { display: flex; align-items: center; gap: 6px; } .points i { width: 15px; height: 15px; border-radius: 50%; background: #fff3; } .points i.on { background: #ffcf4a; }
+#ou .bilan-duel { justify-content: flex-start; padding-top: 5vh; } .tab { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px 14px; align-items: center; text-align: center; font-weight: 700; z-index: 3; width: 100%; max-width: 380px; } .case { opacity: .55; } .case.on { opacity: 1; } .case .ct { width: min(100%, 13vh); margin: 0 auto 4px; font-size: 11px; } .tab .case small { color: #fff; } .tab .case.on small { color: #ffcf4a; } .case { opacity: 1 !important; } .case:not(.on) .ct { opacity: .5; }
+
+#ou { user-select: none; -webkit-user-select: none; }

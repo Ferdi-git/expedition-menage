@@ -1,0 +1,46 @@
+// Les animaux qui sortent un peu plus à un moment. Même liste dans la table menage_moments.
+export const MOMENTS = {
+  hiver: "husky macareux irbis beluga elan renne ourspolaire manchot phoque".split(" "),
+  nuit: "porcepic mouffette opossum blaireau furet chauvesouris genette loup renard hibou herisson raton lynx".split(" "),
+  matin: "chardonneret mesange rougegorge loriot pie moineau cardinal canari lapin ecureuil cerf poule".split(" "),
+};
+// Ceux dont on a le vrai cri : cris/<animal>.mp3. Origine de chaque son : cris/SOURCES.md.
+export const CRIS = new Set("abeille ane baleine berger bison canard cerf cheval chevre chimpanze cochon corgi corneille dauphin dindon europeen furet golden gorille hibou husky koala labrador mainecoon mouton noir oursbrun poule ragdoll renard renne roux shiba siamois tigre toucan vache".split(" "));
+// Pour la bataille : [poids en kg, vitesse de pointe en km/h, durée de vie en années]. Ordres de grandeur pour un adulte. Mêmes chiffres dans la table menage_faits.
+export const FAITS = {
+  europeen: [4.5, 48, 15], roux: [4.5, 48, 15], noir: [4.5, 48, 15], siamois: [4, 48, 16], mainecoon: [7, 45, 13], ragdoll: [7.5, 40, 14],
+  golden: [30, 45, 12], labrador: [32, 45, 12], husky: [24, 45, 14], corgi: [12, 40, 13], shiba: [10, 40, 14], berger: [34, 48, 11],
+  okapi: [250, 60, 25], tapir: [300, 45, 30], fourmilier: [35, 50, 16], quokka: [3.5, 30, 10], macareux: [0.45, 85, 30], becsabot: [5.5, 50, 35],
+  casoar: [50, 50, 40], axolotl: [0.2, 10, 12], murene: [5, 15, 25], mandrill: [30, 40, 25], irbis: [45, 65, 16], pelican: [9, 55, 25],
+  tatou: [5, 45, 13], porcepic: [18, 10, 20], mouffette: [3, 16, 6], picepeiche: [0.085, 25, 10], geaibleu: [0.085, 40, 10], scorpion: [0.02, 15, 8],
+  wombat: [27, 40, 18], echidne: [4.5, 2.3, 45], opossum: [4, 6, 3], blaireau: [11, 30, 14], wallaby: [15, 48, 12], phacochere: [80, 50, 15],
+  hyene: [60, 60, 20], koudou: [240, 70, 15], impala: [50, 80, 13], oryx: [210, 60, 20], marmotte: [5, 15, 15], chienprairie: [1, 55, 6],
+  mangouste: [1.5, 32, 10], chacal: [10, 60, 10], coati: [5, 27, 12], serval: [13, 80, 12], caracal: [14, 80, 12], babouin: [25, 45, 30],
+  gibbon: [6, 55, 30], ouistiti: [0.3, 38, 12], tamarin: [0.45, 35, 13], tamarinemp: [0.45, 38, 12], capucin: [3, 40, 25], martinpecheur: [0.04, 40, 7],
+  cigogne: [3.5, 45, 30], heron: [1.7, 45, 20], spatule: [1.4, 40, 15], ibis: [1.5, 45, 20], calao: [3, 45, 35], kookaburra: [0.35, 32, 15],
+  urubu: [1.6, 60, 16], condor: [12, 55, 50], cacatoes: [0.8, 65, 50], loriquet: [0.13, 55, 20], faisan: [1.2, 70, 5], emeu: [40, 50, 20],
+  huppe: [0.065, 40, 8], jaseur: [0.032, 40, 7], chardonneret: [0.014, 60, 7], mesange: [0.011, 30, 5], rougegorge: [0.018, 30, 4], balbuzard: [1.6, 55, 20],
+  fou: [3, 95, 25], cormoran: [2.5, 60, 15], avocette: [0.3, 45, 15], grebe: [1, 60, 12], loriot: [0.07, 40, 9], iguane: [4, 34, 15],
+  komodo: [80, 20, 30], scinque: [0.02, 15, 8], salamandre: [0.12, 8, 14], triton: [0.01, 2, 12], dendrobate: [0.003, 5, 10], mante: [0.004, 10, 1],
+  criquet: [0.002, 15, 0.5], cigale: [0.003, 24, 5], mygale: [0.08, 8, 20], atlas: [0.01, 12, 0.1], demoiselle: [0.0001, 10, 1], rascasse: [0.9, 8, 12],
+  nudibranche: [0.05, 0.01, 1], seiche: [4, 20, 2], mantaray: [1500, 35, 45], oursin: [0.3, 0.01, 30], nautile: [1.2, 1, 20], beluga: [1300, 27, 40],
+  lamantin: [500, 25, 50], otarie: [200, 40, 25], yak: [500, 40, 22], elan: [450, 56, 18], renne: [140, 75, 15], furet: [1.2, 25, 8],
+  cochoninde: [1, 9, 6], daman: [3.5, 16, 10], etoile: [1, 0.06, 20], escargot: [0.02, 0.003, 7], libellule: [0.001, 50, 4], jaguar: [80, 80, 15],
+  leopard: [60, 58, 15], tortuegeante: [200, 0.3, 120], alpaga: [65, 55, 18], orque: [4500, 55, 60], chauvesouris: [0.006, 28, 16], pie: [0.22, 45, 8],
+  corneille: [0.5, 50, 13], canard: [1.1, 80, 10], abeille: [0.0001, 28, 0.15], pieride: [0.0001, 12, 0.1], idea: [0.0004, 8, 0.4], papitigre: [0.0005, 20, 0.1],
+  dindon: [8, 88, 5], faucon: [0.9, 320, 15], moineau: [0.03, 40, 4], python: [1.5, 2, 20], crotale: [2, 5, 20], gruecour: [3.5, 55, 25],
+  gruedem: [2.5, 65, 25], cardinal: [0.045, 40, 6], gnou: [200, 80, 20], elandcap: [600, 40, 20], coyote: [14, 65, 12], lynxroux: [10, 48, 11],
+  ocelot: [12, 60, 13], puma: [65, 75, 12], tangara: [0.03, 35, 7], colin: [0.18, 60, 3], guepe: [0.0001, 22, 0.15], bourdon: [0.0003, 20, 0.3],
+  canari: [0.02, 30, 10], genette: [2, 30, 13], courlis: [0.8, 60, 15], mandarin: [0.55, 70, 8], butor: [1.3, 45, 11], aigrette: [0.5, 40, 12],
+  guepier: [0.055, 45, 6], baliste: [2.5, 10, 15], lion: [190, 80, 14], tigre: [200, 60, 15], panda: [100, 32, 20], elephant: [5500, 40, 65],
+  girafe: [1000, 60, 25], dauphin: [250, 37, 40], cheval: [500, 70, 28], loup: [40, 60, 8], ourspolaire: [450, 40, 25], manchot: [30, 10, 20],
+  koala: [9, 32, 13], lapin: [2, 45, 8], renard: [6, 50, 5], requin: [1100, 50, 70], aigle: [4.5, 160, 25], zebre: [300, 65, 25],
+  gorille: [160, 40, 38], guepard: [50, 110, 11], hippopotame: [1500, 30, 45], rhinoceros: [2000, 50, 45], kangourou: [66, 70, 18], crocodile: [500, 17, 70],
+  oursbrun: [300, 55, 25], hibou: [2.7, 65, 20], tortuemer: [150, 35, 65], baleine: [30000, 27, 80], herisson: [0.8, 9, 5], ecureuil: [0.33, 20, 6],
+  cerf: [180, 65, 16], flamant: [3, 60, 40], ara: [1, 60, 55], paon: [5, 16, 18], pandaroux: [5, 38, 12], loutre: [9, 27, 11],
+  phoque: [90, 35, 28], vache: [700, 40, 20], cochon: [200, 18, 17], chimpanze: [45, 40, 40], mouton: [80, 35, 11], chevre: [60, 30, 16],
+  poule: [2.5, 14, 8], ane: [200, 50, 30], dromadaire: [500, 65, 40], lama: [150, 55, 20], raton: [8, 24, 4], suricate: [0.75, 32, 11],
+  paresseux: [4.5, 0.25, 22], cameleon: [0.15, 0.3, 6], rainette: [0.01, 6, 5], monarque: [0.0005, 20, 0.6], coccinelle: [0.00003, 24, 1.5], meduse: [0.4, 2, 1],
+  pieuvre: [7, 40, 2], hippocampe: [0.008, 0.01, 4], clown: [0.1, 3, 10], toucan: [0.6, 60, 18], cygne: [11, 80, 18], autruche: [110, 70, 40],
+  colibri: [0.0035, 48, 4], lynx: [22, 70, 15], orang: [75, 6, 40], maki: [2.2, 28, 17], bison: [750, 55, 18], capybara: [50, 35, 9],
+};

@@ -1,6 +1,7 @@
 // L'ouverture d'un paquet : on le déchire au doigt, il explose, puis chaque carte se retourne.
 import { LUEURS, etoiles, TOTAL, carte, classiques, face, fichier, garder, lireCarte, muet, niveau, photo, rare, rareDe, sorteDe } from "./cartes.js";
 import { CALME, FX, SON, pencher, vib } from "./fx.js";
+import { crier, taireCri } from "./cris.js";
 import { aScene, nettoie, prepare, scene } from "./scenes.js";
 const app = document.getElementById("app"),
   $ = (s, r = document) => r.querySelector(s),
@@ -442,8 +443,10 @@ export async function ouvrir(cartes, { avant = 0, reste = 0, n = 0, holo = false
         280,
       );
       if (don) FX.vole(cx, cy, [cx + dk.offsetWidth * 0.42, cy - dk.offsetHeight * 0.5], Math.min(14, 4 + don), "#ffc56b");
+      if (v != "e") setTimeout(() => e.isConnected && e.style.visibility != "hidden" && crier(x.cle, true), r > 3 ? 900 : 350);
       await w(r > 3 ? 700 : 200);
       await tap();
+      taireCri();
       d.onpointermove = null;
       ry.style.opacity = 0;
       $(".ha", d).style.opacity = 0.2;

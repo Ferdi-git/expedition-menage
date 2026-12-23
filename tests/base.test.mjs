@@ -4,6 +4,8 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import { ANIMAUX } from "../animaux.js";
+import { MOMENTS, FAITS } from "../faits.js";
+import { cle, TACHES } from "../regles.js";
 import { CHANCE, CHANCE_HOLO, BRILLANTES_HOLO, DON, PRIX, BADGES, COLLECTIONS, RARES, RARES_LISTE, niveau, rare, lireCarte } from "../cartes.js";
 
 const racine = process.env.PGLITE;
@@ -261,5 +263,129 @@ test("la base", { skip: !racine && "PGLITE non défini" }, async (t) => {
     await db.query("delete from menage_cartes where qui = $1 and carte = 'husky-t'", [ana]);
     assert.equal(await repondre(ana, neuf, true), "perime");
     assert.deepEqual(await album(sam), { "lion-a": 1, "pie-a": 2 });
+  });
+
+  // ---------- Jouer ----------
+  const mettre = (qui, carte, n = 1) => db.query("insert into menage_cartes (couple_id, carte, qui, n, cree) select couple_id, $2, user_id, $3, '2026-01-01' from menage_membres where user_id = $1 on conflict (qui, carte) do update set n = excluded.n", [qui, carte, n]);
+  const album = async (qui) => Object.fromEntries((await db.query("select carte, n from menage_cartes where qui = $1 order by carte", [qui])).rows.map((x) => [x.carte, x.n]));
+  const joueur = async (qui) => (await db.query("select * from menage_joueurs where user_id = $1", [qui])).rows[0];
+
+  await t.test("moments et faits : mêmes listes que l'app, effet léger", async () => {
+    const m = (await db.query("select cle, moment from menage_moments")).rows, par = {};
+    for (const x of m) (par[x.moment] ??= []).push(x.cle);
+    for (const k of Object.keys(MOMENTS)) assert.deepEqual(par[k].sort(), [...MOMENTS[k]].sort());
+    assert.deepEqual(Object.fromEntries((await db.query("select * from menage_faits")).rows.map((x) => [x.cle, [x.poids, x.vitesse, x.vie]])), FAITS);
+    assert.deepEqual(Object.keys(FAITS).sort(), ANIMAUX.filter((x) => x[3] < 6).map((x) => x[0]).sort());
+    const [{ l }] = (await db.query("select menage_moment('2026-12-23 23:00+01') l")).rows;
+    assert.deepEqual(l, ["nuit", "hiver"]);
+    for (const [h, attendu] of [["2026-07-01 05:59+02", ["nuit"]], ["2026-07-01 06:00+02", ["matin"]], ["2026-07-01 10:00+02", []], ["2026-02-28 12:00+01", ["hiver"]]]) assert.deepEqual((await db.query("select menage_moment($1::timestamptz) l", [h])).rows[0].l, attendu);
+    // de la nuit ou pas, le poids reste 1,5 : on le vérifie avec un moment forcé
+    await db.exec("create or replace function menage_moment(p_quand timestamptz) returns text[] language sql stable as $$ select array['matin'] $$");
+    const rang1 = new Set(ANIMAUX.filter((x) => x[3] === 2).map((x) => x[0])), dedans = MOMENTS.matin.filter((x) => rang1.has(x)).length, N = 6000;
+    const n = (await db.query("select count(*)::int n from (select menage_tirer(2) c from generate_series(1, $1)) x where c = any ($2)", [N, MOMENTS.matin])).rows[0].n;
+    const p = (dedans * 1.5) / (rang1.size + dedans * 0.5);
+    assert.ok(dedans > 0 && Math.abs(n / N - p) < 0.03, `${n / N} au lieu de ${p}`);
+    for (const x of [...TACHES.map((x) => x.nom), "🪟  Laver  LES vitres", "Étendre l'été", "✨"]) assert.equal((await db.query("select menage_cle($1) c", [x])).rows[0].c, cle(x));
+  });
+
+  await t.test("la fusion : cinq doubles, une carte plus rare, il en reste toujours une", async () => {
+    await db.exec("delete from menage_cartes");
+    const communs = ANIMAUX.filter((x) => x[3] === 1).map((x) => x[0]), rares = ANIMAUX.filter((x) => x[3] === 2).map((x) => x[0]);
+    const fusion = async (qui, l) => (await comme(qui, "select menage_fusion($1) f", [l]))[0].f;
+    const [a, b] = [communs[0] + "-a", communs[1] + "-b"];
+    await mettre(ana, a, 4); await mettre(ana, b, 3);
+    await refuse(fusion(ana, [a, a, a, a, b]), /double/);
+    await refuse(fusion(ana, [a, a, a, b]), /cinq/);
+    await refuse(fusion(ana, [a, a, a, b, null]), /cinq/);
+    await refuse(fusion(sam, [a, a, a, b, b]), /double/);
+    assert.deepEqual(await album(ana), { [a]: 4, [b]: 3 });
+    for (const r of rares.slice(1)) await mettre(ana, r + "-a");           // il ne manque qu'un animal rare : c'est lui qui vient
+    const f = await fusion(ana, [a, a, a, b, b]), l = await album(ana);
+    assert.equal(f.rang, 2); assert.equal(f.carte.split("-")[0], rares[0]); assert.equal(f.nouv, true);
+    assert.equal(l[a], 1); assert.equal(l[b], 1);
+    // la plus commune décide ; le mythique mène au fantastique, pas plus haut
+    await mettre(ana, "lion-o", 6); assert.equal((await fusion(ana, Array(5).fill("lion-o"))).rang, 6);
+    await mettre(ana, "licorne-a", 6); assert.equal((await fusion(ana, Array(5).fill("licorne-a"))).rang, 6);
+    await mettre(ana, a, 2); await mettre(ana, "lion-o", 5); assert.equal((await fusion(ana, [a, ...Array(4).fill("lion-o")])).rang, 2);
+  });
+
+  await t.test("la carte cachée : l'autre la trouve en faisant la tâche", async () => {
+    await db.exec("delete from menage_cartes; delete from menage_cachettes");
+    await mettre(ana, "lion-a", 2); await mettre(ana, "pie-a", 1); await mettre(ana, "zebre-a", 3);
+    const cacher = async (qui, c, tache, mot = "") => (await comme(qui, "select menage_cacher($1, $2, $3) i", [c, tache, mot]))[0].i;
+    await refuse(cacher(ana, "tigre-a", "x"), /absente/);
+    await refuse(cacher(zoe, "lion-a", "x"), /personne|absente/);
+    await refuse(cacher(ana, "lion-a", " "), /check/);
+    assert.equal((await album(ana))["lion-a"], 2);
+    const i = await cacher(ana, "lion-a", "🧹 Passer le balai", "Pour toi <b>"), k = await cacher(ana, "pie-a", "🧺 Faire la lessive");
+    assert.deepEqual(await album(ana), { "lion-a": 1, "zebre-a": 3 });
+    assert.equal((await joueur(sam)).surprises, 2);
+    assert.equal((await comme(sam, "select * from menage_cachettes")).length, 0);
+    assert.equal((await comme(ana, "select * from menage_cachettes")).length, 2);
+    await refuse(comme(sam, "update menage_cachettes set trouve = now()"), /permission/);
+    await refuse(comme(sam, "select menage_donner($1, $1, 'lion-a', now())", [sam]), /permission/);
+    await cacher(ana, "zebre-a", "Vitres"); await refuse(cacher(ana, "zebre-a", "Vitres"), /trois/);
+    // mes propres tâches ne trouvent rien, une autre tâche non plus
+    await noter(ana, "🧹 Passer le balai", ana, "2026-12-03"); await noter(sam, "🍳 Faire à manger", sam, "2026-12-03");
+    assert.deepEqual(await album(sam), {});
+    await noter(sam, "passer LE balai", sam, "2026-12-03");
+    assert.deepEqual(await album(sam), { "lion-a": 1 });
+    assert.equal((await db.query("select cree from menage_cartes where qui = $1", [sam])).rows[0].cree.getUTCFullYear(), new Date("2026-01-01").getUTCFullYear());
+    const vues = await comme(sam, "select * from menage_cachettes");
+    assert.deepEqual(vues.map((x) => [x.id, x.mot]), [[i, "Pour toi <b>"]]);
+    assert.equal((await joueur(sam)).surprises, 2);
+    // une fois trouvée, elle ne se retrouve pas et ne se reprend pas
+    await noter(sam, "🧹 Passer le balai", sam, "2026-12-03"); assert.deepEqual(await album(sam), { "lion-a": 1 });
+    const reprendre = async (qui, x) => (await comme(qui, "select menage_decacher($1) r", [x]))[0].r;
+    assert.equal(await reprendre(ana, i), false); assert.equal(await reprendre(sam, k), false); assert.equal(await reprendre(ana, k), true); assert.equal(await reprendre(ana, k), false);
+    assert.deepEqual(await album(ana), { "lion-a": 1, "pie-a": 1, "zebre-a": 2 });
+    assert.equal((await joueur(sam)).surprises, 1);
+    // si quelque chose casse ici, la tâche est quand même notée
+    await db.exec("alter table menage_cartes add constraint casse check (carte <> 'zebre-a' or n > 1) not valid");
+    const x = await noter(ana, "Vitres", sam, "2026-12-03");
+    assert.ok(await relire(x)); assert.equal((await joueur(sam)).surprises, 1);
+    await db.exec("alter table menage_cartes drop constraint casse");
+  });
+
+  await t.test("nos cartes : à deux, cinq par jour, chacun efface les siennes", async () => {
+    const photo = "data:image/jpeg;base64,AAAA", faire = async (qui, nom, p = photo) => (await comme(qui, "select menage_souvenir($1, $2) i", [nom, p]))[0].i;
+    await refuse(faire(ana, " "), /check/); await refuse(faire(ana, "x", "data:image/svg+xml;base64,AAAA"), /check/); await refuse(faire(ana, "x", photo + "A".repeat(400000)), /check/);
+    const i = await faire(ana, "Notre été");
+    for (const u of [ana, sam]) { assert.equal((await comme(u, "select nom from menage_souvenirs"))[0].nom, "Notre été"); assert.equal((await comme(u, "select photo from menage_photos where id = $1", [i]))[0].photo, photo); }
+    for (const u of [zoe, max]) for (const table of ["menage_souvenirs", "menage_photos"]) assert.equal((await comme(u, `select * from ${table}`)).length, 0);
+    for (const u of [sam, zoe]) await comme(u, "select menage_effacer_souvenir($1)", [i]);
+    assert.equal((await comme(ana, "select * from menage_souvenirs")).length, 1);
+    for (let n = 0; n < 4; n++) await faire(ana, "x" + n);
+    await refuse(faire(ana, "trop"), /assez/); await faire(sam, "la mienne");
+    await comme(ana, "select menage_effacer_souvenir($1)", [i]);
+    assert.equal((await db.query("select count(*)::int n from menage_photos")).rows[0].n, 5);
+  });
+
+  await t.test("la bataille : choix secrets, meilleur des trois manches, rien n'est perdu", async () => {
+    await db.exec("delete from menage_cartes; delete from menage_duels; update menage_joueurs set croquettes = 0");
+    for (const x of ["baleine", "guepard", "tortuegeante", "escargot"]) await mettre(ana, x + "-a"); await mettre(ana, "licorne-a");
+    for (const x of ["herisson", "elephant", "lapin", "tortuemer"]) await mettre(sam, x + "-b");
+    const duel = async (u) => (await comme(u, "select menage_duel() d"))[0].d, miser = async (u, i, l) => (await comme(u, "select menage_miser($1, $2) d", [i, l]))[0].d;
+    const seul = "50000000-0000-4000-8000-000000000005";
+    await db.query("insert into auth.users values ($1)", [seul]); await comme(seul, "select menage_creer_couple('Lou')");
+    await refuse(duel(seul), /personne/);
+    const d = await duel(ana), e = await duel(sam);
+    assert.equal(d.id, e.id); assert.deepEqual(d.regles.map((x) => x.slice(0, -1)).sort(), ["poids", "vie", "vitesse"]); assert.deepEqual(d.main.sort(), ["baleine", "escargot", "guepard", "tortuegeante"]);
+    await db.exec("update menage_duels set regles = '{poids+,vitesse+,vie-}'");
+    const A = ["baleine", "guepard", "tortuegeante"], S = ["elephant", "lapin", "herisson"];
+    await refuse(miser(ana, d.id, ["baleine", "baleine", "guepard"]), /différents/); await refuse(miser(ana, d.id, ["baleine", "guepard", "licorne"]), /absent/); await refuse(miser(ana, d.id, ["baleine", "guepard", "herisson"]), /absent/);
+    assert.equal((await miser(ana, d.id, A)).etat, "attend");
+    await refuse(miser(ana, d.id, A), /déjà/); await refuse(miser(zoe, d.id, A), /déjà/);
+    assert.equal((await comme(sam, "select cles_de from menage_duels"))[0].cles_de, null); await refuse(comme(sam, "select * from menage_mises"), /permission/);
+    const f = await miser(sam, d.id, S);
+    assert.deepEqual([f.etat, f.cles_de, f.cles_a, f.prix], ["fini", A, S, true]);
+    assert.deepEqual([(await joueur(ana)).croquettes, (await joueur(sam)).croquettes], [15, 8]);
+    assert.equal(Object.keys(await album(ana)).length, 5);
+    // égalité, puis plus de croquettes après trois duels dans la journée
+    for (let n = 0; n < 3; n++) { const x = await duel(sam); assert.notEqual(x.id, d.id); await db.exec("update menage_duels set regles = '{poids+,vitesse-,vie+}' where etat <> 'fini'"); await miser(sam, x.id, ["elephant", "lapin", "tortuemer"]); const y = await miser(ana, x.id, ["guepard", "escargot", "baleine"]); assert.equal(y.prix, n < 2); }
+    const [ca, cs] = [(await joueur(ana)).croquettes, (await joueur(sam)).croquettes];
+    const { FAITS: F } = await import("../faits.js"), ecart = Math.sign(F.elephant[0] - F.guepard[0]) - Math.sign(F.lapin[1] - F.escargot[1]) + Math.sign(F.tortuemer[2] - F.baleine[2]);
+    const g = ecart ? [ecart > 0 ? 8 : 15, ecart > 0 ? 15 : 8] : [10, 10];
+    assert.deepEqual([ca, cs], [15 + 2 * g[0], 8 + 2 * g[1]]);
   });
 });
