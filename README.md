@@ -18,6 +18,7 @@ HTML/CSS/JS sans compilation, Supabase pour les comptes et les données, GitHub 
 - `supabase/migrations/` : les tables `menage_*` et leurs règles d'accès. Elles vivent dans le projet Supabase de Nous Deux.
 - `manifest.webmanifest` (`shortcuts`) et le début d'`app.js` : les raccourcis de l'icône, « ?aller=tache, bonus, paquets, album, menage ».
 - `android/` : Expédition Widgets, la petite app Android des neuf widgets. `Donnees.java` refait les calculs de `regles.js` et `jeu.js`, `Dessin.java` dessine, `Reseau.java` parle à Supabase, `Widgets.java` et `Action.java` répondent aux touchers.
+- `iphone/expedition.js` : les mêmes widgets pour iPhone, un script pour l'app gratuite Scriptable. Il lit `regles.js`, `animaux.js` et `versions.js` sur le site. Essai : `iphone/tests/scriptable.mjs`.
 
 Bon à savoir :
 
