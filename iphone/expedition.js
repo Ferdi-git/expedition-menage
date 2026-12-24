@@ -71,7 +71,7 @@ async function recevoir() {
   try {
     await vider();
     const [membres, taches, cartes, joueurs] = await Promise.all([toutes("membres", "select=user_id,rang,prenom,photo&order=rang"), toutes("taches", "select=id,tache,qui,jour,cree,merci&order=id"),
-      toutes("cartes", `select=carte,n,cree&order=carte&qui=eq.${moi}`), toutes("joueurs", `select=user_id,ouverts,bonus,holo,cadeau&user_id=eq.${moi}`)]);
+      toutes("cartes", `select=carte,n,cree&order=carte&qui=eq.${moi}`), toutes("joueurs", `select=*&user_id=eq.${moi}`)]);
     garder("copie.json", { moi, membres, taches, cartes, joueur: joueurs[0] || { bonus: 3, ouverts: 0, holo: 0 } });
   } catch (e) { console.log("réseau : " + e.message); }
   if (!session()) return null;
@@ -213,12 +213,12 @@ const W9 = {
     barre(w, n ? `${n} à ouvrir` : "Plus de paquet");
   },
   async cadeau(w, e) {
-    const pret = e.joueur.cadeau !== r.iso(new Date()), im = await photo(pret ? "ara-a" : "koala-a");
+    const le = e.joueur.cadeau_le, t = new Date(le ? Date.parse(le) + 12 * 3600e3 : 0), pret = t <= new Date(), im = await photo(pret ? "ara-a" : "koala-a");
     if (pret) w.backgroundGradient = degrade(HOLO);
     w.setPadding(12, 12, 12, 12);
     centre(w, (l) => { const c = Math.min(92, COTE - 66), i = image(l, im, c, c, c / 2, 0.36); i.borderWidth = 3; i.borderColor = ENCRE; });
     w.addSpacer(null);
-    barre(w, pret ? "Holo prêt" : "Demain");
+    barre(w, pret ? "Holo prêt" : `À ${t.getHours()} h ${String(t.getMinutes()).padStart(2, "0")}`);
   },
   async fait(w, e) {
     const d = annulable(), t = ligne(w);
