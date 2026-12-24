@@ -145,6 +145,9 @@ test("la base", { skip: !racine && "PGLITE non défini" }, async (t) => {
     await db.query("delete from menage_cartes where carte = 'lion-t'"); await db.query("update menage_joueurs set croquettes = 299 where user_id=$1", [ana]); await refuse(comme(ana, "select menage_choisir('lion-t')"), /pas assez/);
     await db.query("update menage_joueurs set croquettes = 450 where user_id=$1", [ana]); await comme(ana, "select menage_choisir('lion-t')"); assert.equal((await db.query("select croquettes c from menage_joueurs where user_id=$1", [ana])).rows[0].c, 150);
     await comme(zoe, "select menage_bonus('jour')"); await refuse(comme(zoe, "select menage_bonus('jour')"), /déjà pris/);
+    const recule = (d) => db.query(`update menage_joueurs set cadeau_le = now() - interval '${d}' where user_id=$1`, [zoe]), hz = async () => (await comme(zoe, "select holo, cadeau_le from menage_joueurs where user_id=$1", [zoe]))[0];
+    await recule("11 hours 59 minutes"); await refuse(comme(zoe, "select menage_bonus('jour')"), /déjà pris/);      // un booster gratuit toutes les 12 heures, même dans la même journée
+    const hz0 = (await hz()).holo; await recule("12 hours"); await comme(zoe, "select menage_bonus('jour')"); assert.equal((await hz()).holo, hz0 + 1); assert.ok(Date.now() - (await hz()).cadeau_le < 60e3);
     await refuse(comme(zoe, "select menage_choisir('lion-a')"), /pas assez/);
     await refuse(comme(zoe, "select menage_bonus('a:vingt')"), /pas encore/);
     await refuse(comme(zoe, "select menage_bonus('n''importe')"), /pas encore/);

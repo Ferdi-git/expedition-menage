@@ -14,7 +14,10 @@ import android.graphics.SweepGradient;
 import android.graphics.Typeface;
 import android.text.TextPaint;
 import org.json.JSONObject;
+import java.time.Instant;
 import java.time.LocalDate;
+import java.time.ZoneId;
+import java.time.format.DateTimeFormatter;
 import java.util.List;
 
 /** Le dessin des neuf widgets, en dp. Une image par widget : les lanceurs n'acceptent ni nos lettres, ni ces découpes. */
@@ -164,12 +167,14 @@ final class Dessin {
     g.restore();
   }
 
-  // ---------- 2. Cadeau du jour ----------
+  // ---------- 2. Booster gratuit ----------
   private void cadeau() {
-    boolean pret = d.cadeauPret(jour);
-    texte = pret ? "Cadeau du jour : booster Holo prêt" : "Cadeau du jour pris, reviens demain";
+    Instant suivant = d.prochainCadeau(Instant.now());
+    boolean pret = suivant == null;
+    String heure = pret ? "" : DateTimeFormatter.ofPattern("H' h 'mm").withZone(ZoneId.systemDefault()).format(suivant);
+    texte = pret ? "Booster gratuit prêt" : "Prochain booster gratuit à " + heure;
     if (pret) g.drawPaint(holo()); else g.drawColor(JAUNE);
-    float bas = barre(pret ? "Booster Holo prêt" : "Reviens demain"), r = Math.min(w * .4f, (bas - 20) / 2);
+    float bas = barre(pret ? "Booster Holo prêt" : "Prêt à " + heure), r = Math.min(w * .4f, (bas - 20) / 2);
     g.drawCircle(w / 2, bas / 2 + 1, r + 2.5f, plein(ENCRE));
     poser(photo(pret ? "ara-a" : "koala-a", 2 * r), new RectF(w / 2 - r, bas / 2 + 1 - r, w / 2 + r, bas / 2 + 1 + r), r, .5f, pret ? .36f : .3f, CASE);
   }

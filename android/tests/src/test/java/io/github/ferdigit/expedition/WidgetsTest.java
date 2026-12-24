@@ -50,7 +50,7 @@ public class WidgetsTest {
     String[] ids = {"tigre-a", "toucan-a", "pandaroux-a", "loup-b"};
     for (int i = 0; i < 175; i++) k.put(new JSONObject().put("carte", i < 4 ? ids[i] : "x" + i + "-a").put("n", 1).put("cree", "2026-12-0" + Math.max(1, 5 - i)));
     return new JSONObject().put("moi", "a").put("membres", new JSONArray().put(new JSONObject().put("user_id", "a").put("rang", 0).put("prenom", "Alex")).put(new JSONObject().put("user_id", "b").put("rang", 1).put("prenom", "Camille")))
-        .put("taches", t).put("cartes", k).put("joueur", new JSONObject().put("bonus", 3).put("ouverts", 7).put("holo", 0).put("cadeau", "2020-01-01"));
+        .put("taches", t).put("cartes", k).put("joueur", new JSONObject().put("bonus", 3).put("ouverts", 7).put("holo", 0).put("cadeau_le", "2020-01-01T08:00:00.123+00:00"));
   }
   static void png(Bitmap b, String nom) throws Exception { new File(VUES).mkdirs(); try (FileOutputStream o = new FileOutputStream(new File(VUES, nom + ".png"))) { b.compress(Bitmap.CompressFormat.PNG, 100, o); } }
 
@@ -64,7 +64,7 @@ public class WidgetsTest {
     for (Object[] x : tailles) for (int[] s : new int[][]{{200, 60}, {210, 100}, {340, 100}, {400, 420}, {200, 420}}) png(Dessin.faire(c, (String) x[0], d, s[0], s[1], 1.5f).image(), "t_" + x[0] + "_" + s[0] + "x" + s[1]);
     // Les autres états.
     JSONObject v = demo(Donnees.paris());
-    v.put("taches", new JSONArray()).put("cartes", new JSONArray()).put("joueur", new JSONObject().put("bonus", 0).put("cadeau", Donnees.paris().toString()));
+    v.put("taches", new JSONArray()).put("cartes", new JSONArray()).put("joueur", new JSONObject().put("bonus", 0).put("cadeau_le", java.time.Instant.now().toString()));
     Donnees vide = new Donnees(v, new JSONArray());
     for (Object[] x : tailles) png(Dessin.faire(c, (String) x[0], vide, (int) x[1], (int) x[2], 1.5f).image(), "v_" + x[0]);
     for (Object[] x : tailles) png(Dessin.faire(c, (String) x[0], null, (int) x[1], (int) x[2], 1.5f).image(), "n_" + x[0]);
@@ -87,7 +87,11 @@ public class WidgetsTest {
     LocalDate j = LocalDate.of(2026, 12, 23);
     Donnees d = new Donnees(demo(j), new JSONArray());
     assertEquals(3, d.paquets()); assertEquals(12, d.semaine(j).size()); assertEquals(175, d.album());
-    assertTrue(d.cadeauPret(j));
+    java.time.Instant pris = java.time.Instant.parse("2026-12-24T09:40:00Z");
+    assertNull(d.prochainCadeau(pris));
+    d.joueur.put("cadeau_le", "2026-12-24T09:40:00+00:00");
+    assertEquals(pris.plusSeconds(12 * 3600), d.prochainCadeau(pris.plusSeconds(12 * 3600 - 1))); assertNull(d.prochainCadeau(pris.plusSeconds(12 * 3600)));
+    d.joueur.put("cadeau_le", JSONObject.NULL); assertNull(d.prochainCadeau(pris));
     assertEquals("3 tâches chacun est finie, il reste jours (3/5) et mercis (1/3)", "5 jours différents", d.quete(j).nom);
     assertEquals("faire a manger", Donnees.cle("🍳 Faire à manger")); assertEquals("faire la vaisselle", Donnees.cle("🍽️ Faire la vaisselle"));
     assertEquals("🍽️", Donnees.emoji("🍽️ Faire la vaisselle")); assertEquals("✨", Donnees.emoji("Vitres"));

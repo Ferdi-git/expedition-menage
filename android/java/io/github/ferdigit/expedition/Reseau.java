@@ -105,7 +105,7 @@ final class Reseau {
     vider(c);
     jeton(c);
     String moi = Donnees.prefs(c).getString("moi", "");
-    JSONArray j = lire(c, "joueurs", "select=user_id,ouverts,bonus,holo,cadeau&user_id=eq." + moi);
+    JSONArray j = lire(c, "joueurs", "select=*&user_id=eq." + moi);
     Donnees.ranger(c, new JSONObject().put("moi", moi).put("membres", lire(c, "membres", "select=user_id,rang,prenom,photo&order=rang"))
         .put("taches", lire(c, "taches", "select=id,tache,qui,jour,cree,merci&order=id")).put("cartes", lire(c, "cartes", "select=carte,n,cree&order=carte&qui=eq." + moi))
         .put("joueur", j.length() > 0 ? j.get(0) : JSONObject.NULL));

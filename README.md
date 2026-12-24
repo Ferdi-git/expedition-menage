@@ -1,7 +1,7 @@
 # Expédition Ménage
 
 L'app où un couple note les tâches ménagères faites, voit si le partage est équitable, et collectionne les animaux du monde.
-Une tâche faite = un paquet de 3 cartes. Plus un animal est connu, plus il est rare. Le cadeau du jour et les badges donnent un booster Holo, aux meilleures chances. Chacun a son album et peut regarder celui de l'autre.
+Une tâche faite = un paquet de 3 cartes. Plus un animal est connu, plus il est rare. Un booster Holo est gratuit toutes les 12 heures, et chaque badge en donne aussi, aux meilleures chances. Chacun a son album et peut regarder celui de l'autre.
 HTML/CSS/JS sans compilation, Supabase pour les comptes et les données, GitHub Pages pour la mise en ligne.
 
 - `regles.js` : les calculs du ménage (scores, titres, quêtes). Tout vient des tâches, rien n'est enregistré à part.

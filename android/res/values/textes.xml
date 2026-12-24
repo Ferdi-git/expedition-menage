@@ -5,8 +5,8 @@
   <string name="dit_fait">Noter une tâche en un toucher</string>
   <string name="nom_paquets">Mes paquets</string>
   <string name="dit_paquets">Combien il en reste à ouvrir</string>
-  <string name="nom_cadeau">Cadeau du jour</string>
-  <string name="dit_cadeau">Il s\'allume quand il est prêt</string>
+  <string name="nom_cadeau">Booster gratuit</string>
+  <string name="dit_cadeau">Il s\'allume toutes les 12 heures</string>
   <string name="nom_animal">L\'animal du jour</string>
   <string name="dit_animal">Une photo et un petit fait chaque jour</string>
   <string name="nom_carte">Ma carte préférée</string>

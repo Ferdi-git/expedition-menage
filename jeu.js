@@ -229,20 +229,29 @@ function fiche(id, qui = store.etat().moi) {
 }
 
 // ---------- Bonus ----------
-// Le cadeau du jour et les badges donnent un booster Holo ; les quêtes de la semaine, des paquets normaux.
+// Le booster gratuit (toutes les 12 heures) et les badges donnent un booster Holo ; les quêtes de la semaine, des paquets normaux.
+// L'heure du prochain booster gratuit, ou null s'il est prêt.
+const DOUZE = 12 * 3600e3;
+function prochainGratuit(e) { const le = joueur(e).cadeau_le, t = le ? Date.parse(le) + DOUZE : 0; return t > Date.now() ? new Date(t) : null; }
+const aQuelleHeure = (d) => `${r.iso(d) === r.iso(new Date()) ? "" : "demain "}à ${d.getHours()} h ${String(d.getMinutes()).padStart(2, "0")}`;
+let reveil;
 function listeBonus(e) {
   const j = joueur(e), sem = r.lundi(new Date()), v = r.versDate(sem), avant = r.iso(new Date(v.getFullYear(), v.getMonth(), v.getDate() - 7)), miennes = e.taches.filter((x) => x.qui === e.moi);
   const semaine = (s, titre) => r.quetes(e.taches, uids(e), s).map((q) => ({ id: `s:${s}:${q.id}`, nom: q.nom + titre, fait: q.fait, but: q.but, gain: 2, pris: j.pris.includes(`s:${s}:${q.id}`) }));
   const menage = { "m:touche": () => new Set(miennes.map((x) => r.cle(x.tache))).size, "m:serie": () => r.recordSerie(e.taches), "m:mercis": () => miennes.filter((x) => x.merci).length };
   const fait = (b) => (b.id.startsWith("a:") ? c.trouves(cartesDe(e), b.espece) : (menage[b.id] || (() => miennes.length))());
   return {
-    jour: { id: "jour", pris: j.cadeau === r.iso(new Date()), gain: 1, fait: 1, but: 1, holo: true },
+    jour: { id: "jour", pris: !!prochainGratuit(e), gain: 1, fait: 1, but: 1, holo: true },
     semaine: [...semaine(avant, ", semaine passée").filter((q) => q.fait >= q.but && !q.pris), ...semaine(sem, "")],
     badges: c.BADGES.map((b) => ({ ...b, holo: true, fait: Math.min(b.but, fait(b)), pris: j.pris.includes(b.id) })),
   };
 }
 const pret = (b) => !b.pris && b.fait >= b.but;
-export const bonusPrets = (e) => { const l = listeBonus(e); return [l.jour, ...l.semaine, ...l.badges].filter(pret).length + (piocheEtat(e) === "prete" ? 1 : 0); };
+export const bonusPrets = (e) => {
+  const l = listeBonus(e), t = prochainGratuit(e);
+  clearTimeout(reveil); if (t) reveil = setTimeout(redessiner, t - Date.now() + 1000);      // il s'allume tout seul
+  return [l.jour, ...l.semaine, ...l.badges].filter(pret).length + (piocheEtat(e) === "prete" ? 1 : 0);
+};
 async function prendre(b, ev) {
   const bt = ev.currentTarget;
   bt.disabled = true;
@@ -261,7 +270,7 @@ export function ecranBonus(e) {
   const l = listeBonus(e), etat = piocheEtat(e), lui = e.membres.find((m) => m.user_id !== e.moi)?.prenom;
   const pioche = lui ? el("div", { className: "li" }, el("div", {}, el("span", { textContent: "Pioche merci" }), el("br"), el("small", { textContent: { prete: "Une carte cachée à choisir parmi cinq", prise: "Reviens demain", attend: `Dis merci à ${lui} pour une tâche` }[etat] })),
     el("button", { type: "button", className: "bt", disabled: etat !== "prete", onclick: lancerPioche, textContent: etat === "prise" ? "Prise" : "Piocher" })) : null;
-  return [ligne(l.jour, l.jour.pris ? "Cadeau du jour : reviens demain" : "Cadeau du jour", "+1 Holo"), pioche,
+  return [ligne(l.jour, l.jour.pris ? `Booster gratuit : ${aQuelleHeure(prochainGratuit(e))}` : "Booster gratuit", "+1 Holo"), pioche,
     el("h2", { className: "rang" }, el("span", { textContent: "Mes badges" }), el("span", { textContent: `${l.badges.filter((b) => b.pris).length} / ${l.badges.length}` })),
     el("p", { className: "sous", textContent: "Chaque badge donne un booster Holo." }), el("div", { className: "badges" }, ...l.badges.map(badge)),
     el("h2", { textContent: "Cette semaine, à deux" }), ...l.semaine.map((b) => ligne(b, b.nom, "+" + pl(b.gain, "paquet"))),

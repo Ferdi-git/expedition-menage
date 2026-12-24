@@ -29,7 +29,7 @@ public abstract class Widgets extends AppWidgetProvider {
   }
   static final Sorte[] SORTES = {
       new Sorte(Fait.class, "fait", "J'ai fait…", "tache", R.drawable.apercu_fait), new Sorte(Paquets.class, "paquets", "Mes paquets", "paquets", R.drawable.apercu_paquets),
-      new Sorte(Cadeau.class, "cadeau", "Cadeau du jour", "bonus", R.drawable.apercu_cadeau), new Sorte(Animal.class, "animal", "L'animal du jour", "album", R.drawable.apercu_animal),
+      new Sorte(Cadeau.class, "cadeau", "Booster gratuit", "bonus", R.drawable.apercu_cadeau), new Sorte(Animal.class, "animal", "L'animal du jour", "album", R.drawable.apercu_animal),
       new Sorte(Carte.class, "carte", "Ma carte préférée", "album", R.drawable.apercu_carte), new Sorte(Album.class, "album", "Mon album", "album", R.drawable.apercu_album),
       new Sorte(Semaine.class, "semaine", "Notre semaine", "menage", R.drawable.apercu_semaine), new Sorte(Merci.class, "merci", "Dire merci", "menage", R.drawable.apercu_merci),
       new Sorte(Quete.class, "quete", "La quête à deux", "bonus", R.drawable.apercu_quete)};

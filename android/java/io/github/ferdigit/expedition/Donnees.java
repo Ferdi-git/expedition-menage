@@ -14,7 +14,10 @@ import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
 import java.text.Normalizer;
 import java.time.DayOfWeek;
+import java.time.Duration;
+import java.time.Instant;
 import java.time.LocalDate;
+import java.time.OffsetDateTime;
 import java.time.ZoneId;
 import java.time.temporal.TemporalAdjusters;
 import java.util.ArrayList;
@@ -144,7 +147,7 @@ final class Donnees {
   }
 
   // ---------- Les calculs ----------
-  /** Le jour qui compte pour la base (cadeau du jour). */
+  /** Le jour qui compte pour la base. */
   static LocalDate paris() { return LocalDate.now(ZoneId.of("Europe/Paris")); }
   static LocalDate lundi(LocalDate d) { return d.with(TemporalAdjusters.previousOrSame(DayOfWeek.MONDAY)); }
   static String cle(String t) {
@@ -162,7 +165,12 @@ final class Donnees {
     int bonus = joueur == null ? 3 : joueur.optInt("bonus"), ouverts = joueur == null ? 0 : joueur.optInt("ouverts");
     return Math.max(0, compte(moi) + bonus - ouverts) + holo();
   }
-  boolean cadeauPret(LocalDate jour) { return joueur == null || !jour.toString().equals(joueur.optString("cadeau")); }
+  /** L'heure du prochain booster gratuit (12 heures après le dernier), ou null s'il est prêt. */
+  Instant prochainCadeau(Instant maintenant) {
+    if (joueur == null || joueur.isNull("cadeau_le")) return null;
+    Instant t = OffsetDateTime.parse(joueur.optString("cadeau_le")).toInstant().plus(Duration.ofHours(12));
+    return t.isAfter(maintenant) ? t : null;
+  }
 
   JSONObject membre(String uid) { for (int i = 0; i < membres.length(); i++) if (membres.optJSONObject(i).optString("user_id").equals(uid)) return membres.optJSONObject(i); return null; }
   JSONObject autre() { for (int i = 0; i < membres.length(); i++) if (!membres.optJSONObject(i).optString("user_id").equals(moi)) return membres.optJSONObject(i); return null; }
