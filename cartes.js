@@ -107,8 +107,8 @@ export const manquante = (x, v) => `<span class="ct mq"><span><b>${v === "b" ? "
 
 const TRIOS = [["panda", "roux", "macareux"], ["tigre", "golden", "ara"], ["ara", "lion", "pandaroux"], ["girafe", "loup", "rainette"], ["loup", "corgi", "clown"], ["lion", "rainette", "lapin"]];
 export const face = (n, sorte) => `<span class="pf"><span class="ph">${TRIOS[n % 6].map((k) => `<b><i style="${photo(PAR_CLE.get(k), "a", true)}"></i></b>`).join("")}</span><em><span>Animaux<br>du monde</span><small>${{ holo: "Booster Holo", dore: "Paquet doré" }[sorte] || "3 cartes"}</small></em><span class="vol"></span><span class="lu"></span></span>`;
-// Celui du paquet divin montre toute la famille.
-export const faceDivine = (t) => `<span class="pf"><span class="ph">${t.cartes.slice(-6).map(lireCarte).map(({ x, v }) => `<b><i style="${photo(x, v, true)}"></i></b>`).join("")}</span><em><span>${t.nom}</span><small>Paquet divin</small></em><span class="vol"></span><span class="lu"></span></span>`;
+// Celui du paquet divin ne dit pas ce qu'il y a dedans : une étoile, et c'est tout.
+export const FACE_DIVINE = `<span class="pf"><svg class="etoile" viewBox="-50 -50 100 100"><path d="M0-48 9-14 34-34 14-9 48 0 14 9 34 34 9 14 0 48-9 14-34 34-14 9-48 0-14-9-34-34-9-14Z"/></svg><em><span>Paquet divin</span></em><span class="vol"></span><span class="lu"></span></span>`;
 export const paquet = (n, classe = "", sorte = "") => `<span class="pq ${classe} ${sorte}">${face(n, sorte)}</span>`;
 
 // ---------- Son, réglé sur chaque téléphone ----------

@@ -57,13 +57,13 @@ async function lancer(moi) {
   occupe = true;
   try {
     for (let encore = true; encore;) {
-      const e = store.etat(), n = joueur(e).ouverts, enReserve = holos(e) > 0, holo = prochainHolo(e), reste = paquets(e) - 1, avant = c.classiques(cartesDe(e)), dessus = $(".pile .pq:last-child");
+      const e = store.etat(), n = joueur(e).ouverts, su = dores(e) > 0, enReserve = holos(e) > 0, holo = prochainHolo(e), reste = paquets(e) - 1, avant = c.classiques(cartesDe(e)), dessus = $(".pile .pq:last-child");
       const tremble = dessus?.animate([{ transform: "rotate(-2.5deg)" }, { transform: "rotate(2.5deg)" }], { duration: 90, direction: "alternate", iterations: Infinity });
       let cartes;
       try { cartes = await store.ouvrirPaquet(enReserve); } finally { tremble?.cancel(); }
       if (store.etat()?.moi !== moi) return;
       taire();
-      encore = await ouvrir(cartes, { avant, reste, n, holo });
+      encore = await ouvrir(cartes, { avant, reste, n, holo, su });
     }
   } catch (err) { surErreur(err); } finally { occupe = false; redessiner(); suite.quoi(); }
 }
@@ -89,7 +89,7 @@ function trouvailles(e) {
   // toute une famille, dont au moins trois cartes d'un coup : c'était un paquet divin
   const a = (l, x) => l.some((k) => k.carte === x), divin = Object.values(c.THEMES).find((t) => t.cartes.every((x) => a(siennes, x)) && t.cartes.filter((x) => a(neuves, x)).length > 2);
   const { qui, x, v } = belles[0], nom = e.membres.find((m) => m.user_id === qui)?.prenom || "L'autre";
-  toast(divin ? `${nom} a ouvert un paquet divin : ${divin.nom} !` : belles.length > 1 ? `${nom} a trouvé ${belles.length} cartes très rares, dont ${c.nomCarte(x, v)} !` : `${nom} a trouvé une carte ${c.sorteDe(x, v).toLowerCase()} : ${c.nomCarte(x, v)} !`);
+  toast(divin ? `${nom} a ouvert un paquet divin !` : belles.length > 1 ? `${nom} a trouvé ${belles.length} cartes très rares, dont ${c.nomCarte(x, v)} !` : `${nom} a trouvé une carte ${c.sorteDe(x, v).toLowerCase()} : ${c.nomCarte(x, v)} !`);
 }
 
 // ---------- Les grands moments : une page terminée, une centaine de cartes ----------

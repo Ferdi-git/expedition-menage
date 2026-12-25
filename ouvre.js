@@ -1,5 +1,5 @@
 // L'ouverture d'un paquet : on le déchire au doigt, il explose, puis chaque carte se retourne.
-import { LUEURS, etoiles, TOTAL, carte, classiques, face, faceDivine, fichier, garder, lireCarte, muet, niveau, photo, rare, rareDe, sorteDe, THEMES } from "./cartes.js";
+import { LUEURS, etoiles, TOTAL, carte, classiques, face, FACE_DIVINE, fichier, garder, lireCarte, muet, niveau, photo, rare, rareDe, sorteDe, THEMES } from "./cartes.js";
 import { CALME, FX, SON, pencher, vib } from "./fx.js";
 import { crier, taireCri } from "./cris.js";
 import { aScene, nettoie, prepare, scene } from "./scenes.js";
@@ -17,8 +17,9 @@ const LENT = 1.63;
 const RESS = "cubic-bezier(.2,1.6,.35,1)",
   an = (e, k, d, o = {}) => e.animate(k, { duration: CALME ? 1 : d, fill: "forwards", easing: "ease-out", ...o }).finished.catch(() => {});
 // cartes : ce que la base a tiré. avant : cartes dans l'album juste avant. reste : paquets encore à ouvrir. holo : un booster Holo.
+// su : on savait déjà qu'il serait doré.
 // Rend true si on veut en ouvrir un autre.
-export async function ouvrir(cartes, { avant = 0, reste = 0, n = 0, holo = false } = {}) {
+export async function ouvrir(cartes, { avant = 0, reste = 0, n = 0, holo = false, su = false } = {}) {
   SON.pret();
   const L = cartes.map((c) => ({ ...lireCarte(c.carte), id: c.carte, nouv: c.nouv, don: c.don, n: c.n })).map((l) => ({ ...l, r: niveau(l.x, l.v) })),
     // Un paquet divin garde l'ordre de sa famille ; sinon la plus belle carte vient à la fin.
@@ -28,8 +29,9 @@ export async function ouvrir(cartes, { avant = 0, reste = 0, n = 0, holo = false
   if (!theme) L.sort((a, b) => a.r - b.r || (a.v > b.v ? 1 : -1));
   const d = document.createElement("div");
   d.id = "ou";
-  // Que des légendaires : le paquet est doré. Un paquet divin a l'air ordinaire, jusqu'à ce qu'on le déchire.
-  const sorte = !theme && L[0].r >= 4 ? "dore" : holo ? "holo" : "";
+  // Que des légendaires : le paquet est doré. Doré ou divin, il a l'air ordinaire jusqu'à ce qu'on le déchire.
+  const dore = !theme && L[0].r >= 4,
+    sorte = dore && su ? "dore" : holo ? "holo" : "";
   d.className = sorte;
   d.setAttribute("role", "dialog");
   d.setAttribute("aria-label", "Ouverture du paquet");
@@ -136,7 +138,7 @@ export async function ouvrir(cartes, { avant = 0, reste = 0, n = 0, holo = false
             [0.6, 3],
             [0.82, 4],
           ])
-            if (t > s && cran < r && max >= r && !theme) {
+            if (t > s && cran < r && max >= r && !theme && (!dore || su)) {
               cran = r;
               lum(r);
               $(".ha", d).style.opacity = 0.2 + r * 0.13;
@@ -191,8 +193,9 @@ export async function ouvrir(cartes, { avant = 0, reste = 0, n = 0, holo = false
       easing: "cubic-bezier(.2,.6,.5,1)",
     });
     const outils = { d, sc, p, w, q, an, flash, secoue, mid };
-    if (theme && !CALME) await divin({ ...outils, theme, L, face: faceDivine(theme) });
-    else if (sorte === "dore" && !CALME) await orCoule(outils);
+    if (theme && !CALME) await divin({ ...outils, face: FACE_DIVINE });
+    else if (dore && !CALME) await orCoule({ ...outils, peau: su ? null : face(n, "dore") });
+    if (dore) d.className = "dore";
     SON.monte(max > 3 ? 0.75 : 0.38);
     FX.aspire(cx, cy - ph * 0.37, max * 14 + 16, COUL(max), max > 3 ? 0.75 : 0.4);
     const tr = max > 3 ? 760 : 380;

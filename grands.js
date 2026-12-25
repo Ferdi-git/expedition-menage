@@ -1,8 +1,8 @@
 // Les deux grandes ouvertures, entre la déchirure et les cartes : l'or qui déborde du paquet doré, et le paquet divin.
 // Tout ce qu'elles posent est dans « .grand », que l'ouverture retire à la fin ou si on passe.
-import { photo } from "./cartes.js";
 import { FX, SON, vib } from "./fx.js";
 const app = document.getElementById("app"),
+  PRISME = ["#b79bff", "#8ffff2", "#ff8fe0"],
   OR = ["#ffd24a", "#fff3b8", "#ff9d00"],
   hasard = (a, b) => a + Math.random() * (b - a);
 const pose = (parent, classe, html = "", style = "") => {
@@ -55,11 +55,17 @@ function mer(cv) {
   requestAnimationFrame(tour);
   return o;
 }
-export async function orCoule({ d, p, w, q, an, flash, secoue, mid }) {
+export async function orCoule({ d, p, peau, w, q, an, flash, secoue, mid }) {
   const gr = pose(d, "grand or", '<div class="ombrage"></div><canvas></canvas>'), o = mer(gr.querySelector("canvas")), [cx, cy, , h] = mid(p);
   gr.firstChild.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 500, fill: "forwards" });
+  // l'air ordinaire d'abord : à chaque tour, une couche d'or de plus le recouvre, du bas vers le haut
+  const mue = peau && pose(p.querySelector(".bas"), "mue dore", peau), vitesses = [620, 470, 340, 240, 170, 130];
   // la pièce : de plus en plus vite
-  for (const ms of [620, 470, 340, 240, 170, 130]) {
+  for (const [i, ms] of vitesses.entries()) {
+    if (mue) {
+      const haut = (k) => `inset(${100 - (100 * k) / vitesses.length}% -20% -20% -20%)`;
+      an(mue, [{ clipPath: haut(i) }, { clipPath: haut(i + 1) }], ms);
+    }
     SON.tic();
     SON.vent();
     vib(12);
@@ -94,7 +100,7 @@ export async function orCoule({ d, p, w, q, an, flash, secoue, mid }) {
   setTimeout(() => { o.vif = false; gr.remove(); }, 1400);
 }
 
-// ---------- Le paquet divin : un paquet ordinaire, qui se fige, se brise, et révèle toute une famille ----------
+// ---------- Le paquet divin : un paquet ordinaire, qui se fige, se brise, et en révèle un autre. Rien ne dit ce qu'il contient : la surprise reste pour les cartes ----------
 const morceaux = () => {
   // des éclats en étoile autour du milieu
   const n = 11, l = [];
@@ -104,8 +110,8 @@ const morceaux = () => {
   }
   return l;
 };
-export async function divin({ d, p, theme, L, face, w, q, an, flash, secoue, mid }) {
-  const K = theme.couleurs, [cx, cy, l, h] = mid(p), H = app.clientHeight, N = L.length;
+export async function divin({ d, p, face, w, q, an, flash, secoue, mid }) {
+  const K = PRISME, [cx, cy, l, h] = mid(p);
   const gr = pose(d, "grand divin", '<div class="ombrage"></div>', `--k1:${K[0]};--k2:${K[1]};--k3:${K[2]}`), noir = gr.firstChild;
   // 1. tout s'arrête
   await w(260);
@@ -148,40 +154,38 @@ export async function divin({ d, p, theme, L, face, w, q, an, flash, secoue, mid
   for (const [a, e] of eclats) an(e, [{ transform: "none", opacity: 1 }, { transform: `translate(${Math.cos(a) * l * 1.5}px,${Math.sin(a) * h * 1.1 + 60}px) rotate(${hasard(-160, 160)}deg) scale(.7)`, opacity: 0 }], 900, { easing: "cubic-bezier(.1,.7,.4,1)" }).then(() => e.remove());
   an(dessous, [{ transform: "scale(.7)" }, { transform: "scale(1.16)", offset: 0.35 }, { transform: "scale(1.04) rotate(-2deg)", offset: 0.6 }, { transform: "scale(1.08) rotate(2deg)" }], 1900);
   await w(1650);
-  // 3. il grandit jusqu'à remplir l'écran, et la famille arrive, animal par animal
+  // 3. il fonce vers nous, et les deux mots tombent, l'un après l'autre
   SON.monte(0.4);
   await q(an(dessous, [{ transform: "scale(1.08) rotate(2deg)" }, { transform: "scale(4)", opacity: 0 }], 420, { easing: "ease-in" }));
   dessous.remove();
   flash(300);
-  const seul = (i) => N % 2 && i === N - 1,
-    mur = pose(gr, "mur"), bandes = L.map(({ x, v }, i) => pose(mur, "dalle", `<i style="${photo(x, v, true)}"></i>`, `left:${(i % 2) * 50}%;top:${(i >> 1) * 33.34}%;width:${seul(i) ? 100 : 50}%;visibility:hidden`));
-  for (const [i, b] of bandes.entries()) {
-    b.style.visibility = "";
-    an(b, [{ transform: `translateX(${i % 2 ? 105 : -105}%)` }, { transform: `translateX(${i % 2 ? -3 : 3}%)`, offset: 0.75 }, { transform: "none" }], 300, { easing: "cubic-bezier(.2,.9,.4,1)" });
-    an(b.firstChild, [{ transform: "scale(1.5)" }, { transform: "scale(1.04)" }], 1600);
-    await w(190);
-    SON.tampon();
-    SON.fil(i + 3);
-    vib(35);
-    secoue(7 + i * 2, 220);
-    FX.feu(app.clientWidth / 2, H * (0.17 + (i >> 1) * 0.33), 26, K, 560);
-    await w(i === N - 1 ? 260 : 130);
-  }
-  const titre = pose(gr, "titre", `<small>Paquet divin</small><b>${theme.nom.split(" ").map((m) => `<span>${m}</span>`).join(" ")}</b>`);
-  SON.boum();
-  SON.gain(5);
-  flash(260, 0.7);
-  secoue(20, 460);
-  vib([120, 40, 120]);
-  an(titre, [{ transform: "translateY(-50%) rotate(-4deg) scale(2.6)", opacity: 0 }, { transform: "translateY(-50%) rotate(-4deg) scale(.94)", opacity: 1, offset: 0.7 }, { transform: "translateY(-50%) rotate(-4deg)", opacity: 1 }], 340);
-  FX.pluie(140, [...K, "#fff"]);
-  await w(2100);
-  // 4. tout se resserre, et devient les cartes
-  SON.vent();
-  SON.monte(0.45);
-  an(titre, [{ opacity: 1 }, { opacity: 0 }], 200);
-  bandes.forEach((b, i) => an(b, [{ transform: "none", opacity: 1 }, { transform: `translate(${seul(i) ? 0 : i % 2 ? -50 : 50}%,${(1 - (i >> 1)) * 100}%) scale(.8)`, opacity: 1 }], 430, { easing: "cubic-bezier(.6,0,.8,.4)" }));
+  const ciel = pose(gr, "ciel", "<i></i><i></i>");
+  FX.pluie(60, [...K, "#fff"]);
   await w(420);
+  const mots = [];
+  for (const [i, mot] of ["Paquet", "Divin"].entries()) {
+    const m = pose(gr, "mot m" + i, `<b>${mot}</b>`);
+    mots.push(m);
+    an(m, [{ transform: "rotate(-5deg) scale(5)", opacity: 0 }, { transform: "rotate(-5deg) scale(.9)", opacity: 1, offset: 0.7 }, { transform: "rotate(-5deg)", opacity: 1 }], 330, { easing: "ease-in" });
+    await w(240);
+    SON.boum();
+    SON.gain(3 + i * 2);
+    flash(240, 0.5 + i * 0.3);
+    secoue(18 + i * 14, 500);
+    vib([110 + i * 60, 40, 80]);
+    K.forEach((k, n) => FX.anneau(cx, app.clientHeight * (0.42 + i * 0.16), k, 320 + n * 80, 28, n * 0.07));
+    FX.feu(cx, app.clientHeight * (0.42 + i * 0.16), 90 + i * 60, [...K, "#fff"], 1100);
+    await w(i ? 300 : 480);
+  }
+  FX.pluie(140, [...K, "#fff"]);
+  await w(1700);
+  // 4. tout est aspiré au milieu, et devient les cartes
+  SON.vent();
+  SON.monte(0.5);
+  FX.aspire(cx, cy, 110, K, 0.45);
+  for (const m of mots) an(m, [{ transform: "rotate(-5deg)", opacity: 1 }, { transform: "rotate(8deg) scale(0)", opacity: 1 }], 420, { easing: "cubic-bezier(.6,-.3,.9,.5)" });
+  an(ciel, [{ opacity: 1 }, { opacity: 0 }], 460);
+  await w(460);
   p.style.visibility = "";
   p.style.opacity = 0;
   flash(500);
