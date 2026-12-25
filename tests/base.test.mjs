@@ -101,6 +101,8 @@ test("la base", { skip: !racine && "PGLITE non défini" }, async (t) => {
     await refuse(comme(ana, "update menage_joueurs set bonus = 99"), /permission/);
     await refuse(comme(ana, "insert into menage_cartes (couple_id, carte) select couple_id, 'lion-a' from menage_membres"), /permission/);
 
+    // Pas de paquet divin avant son propre test : il fausserait les comptes.
+    await db.exec("insert into menage_divins (couple_id, qui, des) select couple_id, user_id, now() + interval '99 years' from menage_membres");
     // Les chances, les garanties et les croquettes, sur 3000 paquets.
     await db.query("update menage_joueurs set bonus = 5000, sans = 0, sansm = 0, surprise = 1000000 where user_id = $1", [ana]);
     const rangs = [0, 0, 0, 0, 0, 0, 0]; const versions = {}; let brillantes = 0, sansL = 0, sansM = 0, dons = (await joueur(ana)).croquettes;
@@ -337,7 +339,7 @@ test("la base", { skip: !racine && "PGLITE non défini" }, async (t) => {
     assert.equal((await J(ana)).recents.length, 9); assert.ok((await J(ana)).ouvert_le);
     // la chance donnée au paquet doré : elle monte, et triple pour qui en a eu moins
     await db.exec("create table vues (p double precision); create or replace function menage_chance(p double precision) returns boolean language sql volatile as $$ insert into public.vues values (p); select false $$");
-    const p = async (u, holo) => { await db.exec("delete from vues"); await ouvrir(u, holo); return (await db.query("select p from vues")).rows[1].p; }, presque = (a, b) => assert.ok(Math.abs(a - b) < 1e-9, `${a} au lieu de ${b}`);
+    const p = async (u, holo) => { await db.exec("delete from vues"); await ouvrir(u, holo); return (await db.query("select p from vues")).rows[0].p; }, presque = (a, b) => assert.ok(Math.abs(a - b) < 1e-9, `${a} au lieu de ${b}`);
     await regle(ana); presque(await p(ana), 0.01); presque(await p(ana), 0.0102); await regle(ana, "sansd = 100, holo = 1"); presque(await p(ana, true), 0.04);
     await regle(ana, "dores = 1"); await regle(sam); presque(await p(ana), 0.01); presque(await p(sam), 0.03); await regle(ana, "dores = 9"); await regle(sam); presque(await p(sam), 0.05);
     // un doré trouvé compte, un doré gagné ensemble non
