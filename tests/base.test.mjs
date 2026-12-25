@@ -132,7 +132,7 @@ test("la base", { skip: !racine && "PGLITE non défini" }, async (t) => {
     for (const { l: cartes } of l) { assert.ok(cartes[2].rang >= 3); for (const c of cartes) brillantes += c.carte.endsWith("-b"); for (const c of cartes.slice(0, 2)) if (/[ab]$/.test(c.carte)) rangs[c.rang]++; }
     const prise = Object.values(RARES).reduce((t, s) => t + s.chance * 2, 0) / 100;          // les versions rares prennent la place des rangs 1 à 3
     CHANCE_HOLO.forEach((p, i) => assert.ok(Math.abs(rangs[i] / 20 - p * (i < 4 ? 1 - prise : 1)) < 4, rangs.join()));
-    assert.ok(Math.abs(brillantes / 3000 - BRILLANTES_HOLO / 100) < 0.03);
+    assert.ok(Math.abs(brillantes / 3000 - (BRILLANTES_HOLO / 100) * (1 - prise)) < 0.03);
     assert.deepEqual((await db.query("select holo, ouverts from menage_joueurs where user_id=$1", [ana])).rows[0], { holo: 0, ouverts: avant });
   });
 

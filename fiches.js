@@ -215,7 +215,92 @@ licorne||lg|Légendes d’Europe
 dragon||lg|Légendes du monde entier
 griffon||lg|Légendes de Perse et de Grèce
 phenix||lg|Légendes d’Égypte et de Grèce
-pegase||lg|Mythes grecs`.split("\n").map((l) => { const [k, taille, zone, pays] = l.split("|"); return [k, { taille: +taille || null, zone, pays }]; }));
+pegase||lg|Mythes grecs
+fourmi|0.8|mo|Partout sauf en Antarctique
+moustique|0.6|mo|Partout où il y a de l’eau
+mouche|1|mo|Partout avec nous
+syrphe|1.3|eu|Jardins d’Europe
+morpho|13|am|Du Mexique à l’Amazonie
+paonjour|6|eu|Europe et Asie
+machaon|8|eu|Europe, Asie et Amérique du Nord
+sphinx|6|eu|Europe et Asie
+actias|10|am|États-Unis et Canada
+rhino|3.5|eu|Europe
+lucane|7|eu|Forêts de chênes d’Europe
+cetoine|1.8|eu|Europe
+hanneton|2.8|eu|Europe
+charancon|1.5|mo|Presque partout
+phasme|8|mo|Pays chauds
+sauterelle|4|mo|Prairies et jardins
+sautfeuille|5|am|États-Unis
+grillon|2.5|eu|Sud de l’Europe, Afrique et Asie
+frelon|3|eu|Europe et Asie
+sauteuse|1.2|mo|Presque partout
+argiope|1.6|eu|Europe
+veuve|1.2|am|États-Unis et Mexique
+crabespider|0.9|eu|Europe et Amérique du Nord
+scolopendre|13|mo|Pays chauds, sud de la France aussi
+scutigere|2.8|mo|Nos maisons
+millepattes|10|mo|Sols humides
+cloporte|1.5|mo|Sous les pierres et les pots
+punaise|1.3|mo|Jardins et potagers
+limace|11|eu|Jardins d’Europe
+chenille|4|mo|Partout où il y a des feuilles
+luciole|1.3|am|États-Unis
+ephemere|2|mo|Près des rivières
+cafard|4|mo|Partout au chaud
+hamster|15|as|Syrie et Turquie
+mulot|9.5|eu|Europe
+rat|24|mo|Partout avec nous
+castor|85|am|États-Unis et Canada
+taupe|14|eu|Europe
+morse|300|me|Océan Arctique
+fennec|38|af|Sahara
+sanglier|80|eu|Europe et Asie
+belette|20|eu|Europe, Asie et Amérique du Nord
+loutremer|130|me|Pacifique Nord
+glouton|80|eu|Scandinavie, Sibérie et Canada
+mouflon|95|am|Montagnes Rocheuses
+bouquetin|85|eu|Alpes
+buffle|150|af|Savanes d’Afrique
+poney|130|eu|Islande et îles Britanniques
+chinchilla|28|am|Chili
+loris|22|as|Inde et Sri Lanka
+ornitho|45|oc|Est de l’Australie
+pigeon|33|mo|Toutes les villes
+mouette|36|eu|Europe et Asie
+hirondelle|17|mo|Presque partout, elle voyage
+oie|85|mo|Fermes du monde entier
+corbeau|63|eu|Europe, Asie et Amérique du Nord
+effraie|36|mo|Presque partout
+harfang|60|am|Tout autour de l’Arctique
+perruche|18|oc|Australie
+inseparable|16|af|Namibie
+vautour|100|eu|Europe, Afrique et Asie
+albatros|85|me|Océans du Sud et Pacifique
+coq|65|mo|Fermes du monde entier
+pintade|55|af|Afrique
+kiwi|45|oc|Nouvelle-Zélande
+poissonrouge|20|as|Chine
+koi|65|as|Japon
+crabe|8|me|Toutes les mers
+bernard|5|me|Plages et fonds marins
+crevette|6|me|Toutes les mers
+globe|50|me|Mers chaudes et fleuve Congo
+anemone|15|me|Toutes les mers
+mandarinp|6|me|Pacifique, du Japon à l’Australie
+piranha|30|am|Amazonie
+grenouille|8|mo|Près des mares
+crapaud|10|mo|Jardins et forêts
+cobra|150|as|Asie et Afrique
+boa|220|am|Amérique centrale et du Sud
+gecko|25|af|Madagascar
+lezard|18|eu|Murs du sud de l’Europe
+pogona|50|oc|Déserts d’Australie
+basilic|70|am|Costa Rica et Nicaragua
+vipere|60|eu|Europe et Asie
+tortueb|25|am|États-Unis
+alligator|300|am|Floride et Louisiane`.split("\n").map((l) => { const [k, taille, zone, pays] = l.split("|"); return [k, { taille: +taille || null, zone, pays }]; }));
 const virgule = (n) => String(n).replace(".", ",");
 export const enTaille = (cm) => (cm >= 100 ? `${virgule(Math.round(cm / 10) / 10)} m` : cm < 1 ? `${Math.round(cm * 10)} mm` : `${virgule(cm)} cm`);
 export const enPoids = (kg) => (kg >= 1000 ? `${virgule(Math.round(kg / 100) / 10)} tonne${kg >= 2000 ? "s" : ""}` : kg >= 1 ? `${virgule(kg)} kg` : kg >= 0.001 ? `${virgule(Math.round(kg * 1000))} g` : `${virgule(+(kg * 1000).toFixed(2))} g`);

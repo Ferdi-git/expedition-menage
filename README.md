@@ -24,7 +24,7 @@ Bon à savoir :
 
 - Le code est public, pas les données : c'est la base qui vérifie que chacun ne voit que son couple.
 - C'est la base qui tire les cartes. Changer une chance, un prix, un badge ou un animal : le faire aussi dans la base (`menage_ouvrir`, `menage_choisir`, `menage_bonus`, `menage_pioche`, tables `menage_animaux` et `menage_collections`).
-- Un animal ajouté va toujours à la fin de la liste : sa place dit où est sa photo. Si une photo change, monter aussi `PHOTOS` dans `sw.js`.
+- Un animal ajouté va toujours à la fin de la liste : sa place dit où est sa photo. Si la dernière planche `g…` ou `v…` reçoit un animal de plus, la noter dans `COMPLETEES` (`sw.js`) ; si une photo change, monter `PHOTOS`. Remplir aussi `faits.js`, `fiches.js` et les tables `menage_animaux`, `menage_faits`, `menage_moments`.
 - Un fichier changé : monter la version dans `sw.js`.
 - Tests : `node --test tests/*.mjs` (la partie base demande `PGLITE`, voir `tests/base.test.mjs`).
 - Polices : Fredoka et Unbounded (licence SIL OFL). Photos : Unsplash et Flickr (CC BY 2.0), voir `animaux/SOURCES.md` ; les auteurs sont aussi dans l'app. Bibliothèque : @supabase/supabase-js 2.121.0.

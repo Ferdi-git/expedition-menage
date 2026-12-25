@@ -18,7 +18,7 @@ import java.util.Set;
 final class Photos {
   private static final Set<String> MANQUANTES = Collections.synchronizedSet(new LinkedHashSet<>());
 
-  private static File dossier(Context c) { File d = new File(c.getCacheDir(), "photos"); d.mkdirs(); return d; }
+  private static File dossier(Context c) { File d = new File(c.getCacheDir(), "photos-2"); d.mkdirs(); return d; }
 
   static Bitmap de(Context c, Catalogue.Carte k, int largeur) {
     if (k == null) return null;

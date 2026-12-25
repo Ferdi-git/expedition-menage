@@ -191,7 +191,7 @@ Unsplash : licence Unsplash. Flickr (via Open Images) : CC BY 2.0, crédit oblig
 - Jaguar : bm.iphone, https://www.flickr.com/photos/bmiphone/6000847949
 - Léopard : Orias1978, https://www.flickr.com/photos/63478301@N05/12458843215
 - Léopard : David Berkowitz, https://www.flickr.com/photos/davidberkowitz/5699766824
-- Tortue géante : Makuahine Pa&#x27;i Ki&#x27;i, https://www.flickr.com/photos/hawaii-mcgraths/4485497761
+- Tortue géante : Makuahine Pa’i Ki’i, https://www.flickr.com/photos/hawaii-mcgraths/4485497761
 - Alpaga : ADT 04, https://www.flickr.com/photos/alpesdehauteprovence-tourisme/6268047379
 - Alpaga : GoToVan, https://www.flickr.com/photos/gotovan/4488566507
 - Orque : Putneypics, https://www.flickr.com/photos/38983646@N06/3724918559
@@ -229,10 +229,10 @@ Unsplash : licence Unsplash. Flickr (via Open Images) : CC BY 2.0, crédit oblig
 - Lynx roux : DGriebeling, https://www.flickr.com/photos/dgriebeling/5565474690
 - Lynx roux : liz west, https://www.flickr.com/photos/calliope/6819542428
 - Ocelot : Elizabeth Krumbach Joseph, https://www.flickr.com/photos/pleia2/6113151726
-- Ocelot : Kathy &amp; sam, https://www.flickr.com/photos/39871249@N07/5495737441
+- Ocelot : Kathy & sam, https://www.flickr.com/photos/39871249@N07/5495737441
 - Puma : Bob Haarmans, https://www.flickr.com/photos/rhaarmans/9241874605
 - Puma : Chris, https://www.flickr.com/photos/cedwardmoran/819571512
-- Tangara : Kathy &amp; sam, https://www.flickr.com/photos/39871249@N07/6739304297
+- Tangara : Kathy & sam, https://www.flickr.com/photos/39871249@N07/6739304297
 - Tangara : Dawn Beattie, https://www.flickr.com/photos/pics4dawn/8368423723
 - Colin de Californie : Linda Tanner, https://www.flickr.com/photos/goingslo/2425203071
 - Colin de Californie : devra, https://www.flickr.com/photos/minicooper93402/6051874654
@@ -482,3 +482,173 @@ Des œuvres et des statues. Aucune image faite par une IA.
 - Phénix ✦ : tapisserie de soie, The Metropolitan Museum of Art, domaine public (CC0), https://www.metmuseum.org/art/collection/search/44102
 - Pégase : ZJ Luk, https://images.unsplash.com/photo-1773076374253-fa4410bb32b1
 - Pégase ✦ : maks_d, https://images.unsplash.com/photo-1744538183479-5950e9fb0817
+- Fourmi : Judy Gallagher, https://www.flickr.com/photos/52450054@N04/17983396011
+- Fourmi ✦ : carol2chat, https://www.flickr.com/photos/carolsphotospace/2323064924
+- Moustique : Animal Diversity Web, https://www.flickr.com/photos/adwsocial/14733146890
+- Moustique ✦ : Katja Schulz, https://www.flickr.com/photos/treegrow/7469978464
+- Mouche : S. Rae, https://www.flickr.com/photos/35142635@N05/17196970904
+- Mouche ✦ : Jim, the Photographer, https://www.flickr.com/photos/jcapaldi/6164796726
+- Syrphe : S. Rae, https://www.flickr.com/photos/35142635@N05/4682087929
+- Syrphe ✦ : S. Rae, https://www.flickr.com/photos/35142635@N05/14273282989/
+- Morpho bleu : Tom Hilton, https://www.flickr.com/photos/tomhilton/11786190916
+- Morpho bleu ✦ : Alias 0591, https://www.flickr.com/photos/renemensen/12327081485
+- Paon-du-jour : Colin Gregory, https://www.flickr.com/photos/27538469@N06/20388751994
+- Paon-du-jour ✦ : William Warby, https://www.flickr.com/photos/wwarby/5109491483
+- Machaon : Ingrid Taylar, https://www.flickr.com/photos/taylar/4684668562
+- Machaon ✦ : Spencer Wright, https://www.flickr.com/photos/spencer77/4824005757
+- Sphinx de la vigne : gailhampshire, https://www.flickr.com/photos/gails_pictures/4876140272
+- Sphinx de la vigne ✦ : gailhampshire, https://www.flickr.com/photos/gails_pictures/10651083193
+- Papillon lune : USFWSmidwest, https://www.flickr.com/photos/usfwsmidwest/14845335755
+- Papillon lune ✦ : Audubon Center of the North Woods, https://www.flickr.com/photos/auduboncenter/5455863537
+- Scarabée rhinocéros : gailhampshire, https://www.flickr.com/photos/gails_pictures/4979992104
+- Scarabée rhinocéros ✦ : Hafiz Issadeen, https://www.flickr.com/photos/yimhafiz/2582977689
+- Lucane cerf-volant : Roberto Verzo, https://www.flickr.com/photos/verzo/18854268063
+- Lucane cerf-volant ✦ : gailhampshire, https://www.flickr.com/photos/gails_pictures/6558781505
+- Cétoine dorée : gailhampshire, https://www.flickr.com/photos/gails_pictures/6558778969
+- Cétoine dorée ✦ : gailhampshire, https://www.flickr.com/photos/gails_pictures/16093022369
+- Hanneton : gailhampshire, https://www.flickr.com/photos/gails_pictures/4621706816
+- Hanneton ✦ : Anders Sandberg, https://www.flickr.com/photos/arenamontanus/513196637
+- Charançon : gailhampshire, https://www.flickr.com/photos/gails_pictures/22168017275
+- Charançon ✦ : gailhampshire, https://www.flickr.com/photos/gails_pictures/8414552694/
+- Phasme : Marc Lehmann, https://www.flickr.com/photos/marclehmann/3308196291
+- Phasme ✦ : Graham Wise, https://www.flickr.com/photos/108308648@N03/14503414796
+- Sauterelle : sdbeazley, https://www.flickr.com/photos/sdbeazley/5355252519
+- Sauterelle ✦ : TANAKA Juuyoh (田中十洋), https://www.flickr.com/photos/tanaka_juuyoh/6356274881
+- Sauterelle-feuille : James St. John, https://www.flickr.com/photos/jsjgeology/17065137919
+- Sauterelle-feuille ✦ : Scott Akerman, https://www.flickr.com/photos/sterlic/4003242940
+- Grillon : Eran Finkle, https://www.flickr.com/photos/finklez/3732016830
+- Grillon ✦ : gailhampshire, https://www.flickr.com/photos/gails_pictures/5170102110
+- Frelon : Roberto Verzo, https://www.flickr.com/photos/verzo/8043004031
+- Frelon ✦ : Toshihiro Gamo, https://www.flickr.com/photos/dakiny/8341497258
+- Araignée sauteuse : giovzaid85, https://www.flickr.com/photos/diazseptsix/8108678613
+- Araignée sauteuse ✦ : Jason Levesque, https://www.flickr.com/photos/xstuntkidx/3894460817
+- Argiope frelon : OliBac, https://www.flickr.com/photos/olibac/2749137528
+- Argiope frelon ✦ : gailhampshire, https://www.flickr.com/photos/gails_pictures/6031866079
+- Veuve noire : JadedDelilah, https://www.flickr.com/photos/jadeddelilah/3315172859
+- Veuve noire ✦ : Frank Boston, https://www.flickr.com/photos/fixersphotos/9898959413
+- Araignée-crabe : gailhampshire, https://www.flickr.com/photos/gails_pictures/7183346678
+- Araignée-crabe ✦ : gailhampshire, https://www.flickr.com/photos/gails_pictures/8433151400
+- Scolopendre : John, https://www.flickr.com/photos/8373783@N07/6884438512
+- Scolopendre ✦ : gailhampshire, https://www.flickr.com/photos/gails_pictures/5146424836
+- Scutigère : gailhampshire, https://www.flickr.com/photos/gails_pictures/5169455483
+- Scutigère ✦ : David Levine, https://www.flickr.com/photos/daveemma/9516262951
+- Mille-pattes : Graham Wise, https://www.flickr.com/photos/108308648@N03/15869027380
+- Mille-pattes ✦ : Kerry Wixted, https://www.flickr.com/photos/kwixted0/2064165570
+- Cloporte : Mick Talbot, https://www.flickr.com/photos/micks-wildlife-macros/3466991812
+- Cloporte ✦ : gailhampshire, https://www.flickr.com/photos/gails_pictures/8415633735
+- Punaise verte : Michael MK Khor, https://www.flickr.com/photos/mk-creatures/8589131258
+- Punaise verte ✦ : Paul Albertella, https://www.flickr.com/photos/paulspace/14998301206/
+- Limace : Roberto Verzo, https://www.flickr.com/photos/verzo/15642467371
+- Limace ✦ : Jon Rawlinson, https://www.flickr.com/photos/london/48027691
+- Chenille : Clinton & Charles Robertson, https://www.flickr.com/photos/dad_and_clint/433156231
+- Chenille ✦ : Jay Sturner, https://www.flickr.com/photos/50352333@N06/4645643510
+- Luciole : Greg Schechter, https://www.flickr.com/photos/gregthebusker/3773232093
+- Luciole ✦ : David Hill, https://www.flickr.com/photos/dehill/9103644895
+- Éphémère : chenawind, https://www.flickr.com/photos/vl57/9761871792
+- Éphémère ✦ : brokinhrt2, https://www.flickr.com/photos/dq090702/2674973080
+- Cafard : Lennart Tange, https://www.flickr.com/photos/lennartt/7236283554
+- Cafard ✦ : Anil Jadhav, https://www.flickr.com/photos/k790i/3639234792
+- Hamster : Dominique Godbout, https://www.flickr.com/photos/dominiquegodbout/5140544743
+- Hamster ✦ : Marina Avila, https://www.flickr.com/photos/marinaavila/2763843236
+- Mulot : jans canon, https://www.flickr.com/photos/43158397@N02/5484019278
+- Mulot ✦ : - C_G -, https://www.flickr.com/photos/44730926@N07/4688399359
+- Rat : Dana Sibera, https://www.flickr.com/photos/microraptor/4566925069
+- Rat ✦ : Forsaken Fotos, https://www.flickr.com/photos/55229469@N07/15685363372
+- Castor : Larry Smith, https://www.flickr.com/photos/lsmith2010/10735685623
+- Castor ✦ : Marie Hale, https://www.flickr.com/photos/15016964@N02/5894915087
+- Taupe : J Marsh, https://www.flickr.com/photos/75894308@N03/7163532770
+- Taupe ✦ : Northwest Power and Conservation Council, https://www.flickr.com/photos/nwcouncil/7362706482
+- Morse : Polar Cruises, https://www.flickr.com/photos/polarphotos/4684089330
+- Morse ✦ : claumoho, https://www.flickr.com/photos/claudiah/2707658699
+- Fennec : terren in Virginia, https://www.flickr.com/photos/8136496@N05/3750377827
+- Fennec ✦ : Charles Barilleaux, https://www.flickr.com/photos/bontempscharly/8017464015
+- Sanglier : Andy Hay, https://www.flickr.com/photos/andyhay/18865969555
+- Sanglier ✦ : Malte Sörensen, https://www.flickr.com/photos/malte_s/5750478478
+- Belette : USFWS Mountain-Prairie, https://www.flickr.com/photos/usfwsmtnprairie/15483000477
+- Belette ✦ : Bering Land Bridge National Preserve, https://www.flickr.com/photos/bering_land_bridge/3766818218
+- Loutre de mer : Christopher Michel, https://www.flickr.com/photos/cmichel67/16190948732
+- Loutre de mer ✦ : Linda Tanner, https://www.flickr.com/photos/goingslo/6965355478
+- Glouton : Scott Calleja, https://www.flickr.com/photos/scottcalleja/7236343378
+- Glouton ✦ : Marie Hale, https://www.flickr.com/photos/15016964@N02/5214572336
+- Mouflon canadien : Jessica Merz, https://www.flickr.com/photos/jessicafm/206266963
+- Mouflon canadien ✦ : Jeremy Weber, https://www.flickr.com/photos/jeremyweber/7756217250
+- Bouquetin : ERIC FORGET, https://www.flickr.com/photos/tarchamps/2785042350
+- Bouquetin ✦ : frederic.jacobs, https://www.flickr.com/photos/91027340@N03/9570531649
+- Buffle d’Afrique : Steve Slater, https://www.flickr.com/photos/wildlife_encounters/15143090597
+- Buffle d’Afrique ✦ : Nick  Perretti, https://www.flickr.com/photos/nickperretti/4179259815
+- Poney : Winniepix, https://www.flickr.com/photos/winnie_pix/8586194455
+- Poney ✦ : Virginia State Parks, https://www.flickr.com/photos/vastateparksstaff/14995765249
+- Chinchilla : Beatnik Photos, https://www.flickr.com/photos/dharmabum1964/3666640192
+- Chinchilla ✦ : tomo, https://www.flickr.com/photos/garlik/10027440274
+- Loris grêle : Rikki’s  Refuge, https://www.flickr.com/photos/rikkis_refuge/5336601125/
+- Loris grêle ✦ : Michael Camilleri, https://www.flickr.com/photos/michaelcamilleri/6332343051
+- Ornithorynque : David Clode, https://images.unsplash.com/photo-1579570806650-b335656b96a9
+- Ornithorynque ✦ : Aaron De Wit, https://images.unsplash.com/photo-1709187149178-8142bdac880c
+- Pigeon : liz west, https://www.flickr.com/photos/calliope/1935687279
+- Pigeon ✦ : Don DeBold, https://www.flickr.com/photos/ddebold/235630238
+- Mouette : Maarten van Kleinwee, https://www.flickr.com/photos/little-w/8158536039
+- Mouette ✦ : Richard Hurd, https://www.flickr.com/photos/rahimageworks/14044570079
+- Hirondelle : James Niland, https://www.flickr.com/photos/bareego/8059388382
+- Hirondelle ✦ : Katsura  Miyamoto, https://www.flickr.com/photos/kei-miyamoto/7196039866
+- Oie : Larry Lamsa, https://www.flickr.com/photos/larry1732/2546481829/
+- Oie ✦ : Tristan Schmurr, https://www.flickr.com/photos/kewl/5863685472
+- Grand corbeau : Tony Hisgett, https://www.flickr.com/photos/hisgett/14931186263
+- Grand corbeau ✦ : Tupulak, https://www.flickr.com/photos/tupulak/12260948903
+- Chouette effraie : Tony Hisgett, https://www.flickr.com/photos/hisgett/6942362843
+- Chouette effraie ✦ : Richard Fisher, https://www.flickr.com/photos/richardfisher/3016108789
+- Harfang des neiges : Will Thomas, https://www.flickr.com/photos/96491161@N03/11343677145
+- Harfang des neiges ✦ : Spencer Wright, https://www.flickr.com/photos/spencer77/6153548285
+- Perruche : 2il org, https://www.flickr.com/photos/78134895@N03/12945491824
+- Perruche ✦ : *higetiger, https://www.flickr.com/photos/higetiger/2245510551/
+- Inséparable : Andy Blackledge, https://www.flickr.com/photos/hockeyholic/16064378773
+- Inséparable ✦ : Drew Avery, https://www.flickr.com/photos/33590535@N06/3332903051
+- Vautour : Tony Hisgett, https://www.flickr.com/photos/hisgett/20572012360
+- Vautour ✦ : Ronnie Macdonald, https://www.flickr.com/photos/ronmacphotos/9690361188
+- Albatros : Brian Gratwicke, https://www.flickr.com/photos/briangratwicke/7100304099
+- Albatros ✦ : USFWS - Pacific Region, https://www.flickr.com/photos/usfwspacific/5229371265
+- Coq : Ron Cogswell, https://www.flickr.com/photos/22711505@N05/15676322399
+- Coq ✦ : Linda Tanner, https://www.flickr.com/photos/goingslo/2859265830
+- Pintade : Guinea Fowl Flock, https://www.flickr.com/photos/7846004@N05/4295002726
+- Pintade ✦ : Esin Üstün, https://www.flickr.com/photos/pamas/16493513930
+- Kiwi : Smithsonian, https://images.unsplash.com/photo-1779097582340-8204bee53310
+- Kiwi ✦ : Smithsonian, https://images.unsplash.com/photo-1779097582340-8204bee53310
+- Poisson rouge : KateMonkey, https://www.flickr.com/photos/katemonkey/4012107057
+- Poisson rouge ✦ : sayot, https://www.flickr.com/photos/sayot/15056309128
+- Carpe koï : randychiu, https://www.flickr.com/photos/randychiu/4129864903/
+- Carpe koï ✦ : Guy Renard, https://www.flickr.com/photos/tusca/6181746007
+- Crabe : SaraYeomans, https://www.flickr.com/photos/yeomans/84111149
+- Crabe ✦ : Kathy, https://www.flickr.com/photos/44603071@N00/8396266335
+- Bernard-l’ermite : jim, https://www.flickr.com/photos/jimsnapper/466148687
+- Bernard-l’ermite ✦ : Lakshmi Sawitri, https://www.flickr.com/photos/elsaw/10020603935
+- Crevette : Robynlou Kavanagh, https://www.flickr.com/photos/robynlou8/4889549300
+- Crevette ✦ : Dan Hershman, https://www.flickr.com/photos/hershman/497419276
+- Poisson-globe : Ozzy Delaney, https://www.flickr.com/photos/24931020@N02/17161691795
+- Poisson-globe ✦ : Lakshmi Sawitri, https://www.flickr.com/photos/elsaw/16422663590
+- Anémone de mer : Ching, https://www.flickr.com/photos/36302473@N03/9467380303
+- Anémone de mer ✦ : Mike Baird, https://www.flickr.com/photos/mikebaird/4107306658
+- Poisson mandarin : Steve Childs, https://www.flickr.com/photos/steve_childs/3166602472
+- Poisson mandarin ✦ : Elias Levy, https://www.flickr.com/photos/elevy/6851479478
+- Piranha : Lisa Williams, https://www.flickr.com/photos/pixellou/4243167518
+- Piranha ✦ : Dick Thomas Johnson, https://www.flickr.com/photos/31029865@N06/16979159546
+- Grenouille : BrunoSchalch, https://www.flickr.com/photos/bsgphotos/7594888088
+- Grenouille ✦ : USFWS Endangered Species, https://www.flickr.com/photos/usfwsendsp/5038883215
+- Crapaud : Feans, https://www.flickr.com/photos/endogamia/3369244639
+- Crapaud ✦ : Mike Nelson, https://www.flickr.com/photos/mike_nelson/4953950857
+- Cobra : Department of Environment & Primary Industries, https://www.flickr.com/photos/dsevictoria/4765755557
+- Cobra ✦ : Soli, https://www.flickr.com/photos/quantumbutterfly/5552517471
+- Boa : Department of Environment & Primary Industries, https://www.flickr.com/photos/dsevictoria/4765758515
+- Boa ✦ : Alex Popovkin, Bahia, Brazil, https://www.flickr.com/photos/plants_of_russian_in_brazil/9688772460
+- Gecko : Cambodia4kids.org Beth Kanter, https://www.flickr.com/photos/cambodia4kidsorg/332999506
+- Gecko ✦ : Steve Jurvetson, https://www.flickr.com/photos/jurvetson/2017527
+- Lézard des murailles : xlibber, https://www.flickr.com/photos/xlibber/18109921930
+- Lézard des murailles ✦ : gailhampshire, https://www.flickr.com/photos/gails_pictures/8412966651
+- Dragon barbu : tanakawho, https://www.flickr.com/photos/28481088@N00/2190049616
+- Dragon barbu ✦ : Alexandru Panoiu, https://www.flickr.com/photos/alexpanoiu/21046777055
+- Basilic vert : Aaron_M, https://www.flickr.com/photos/amatthews/525182591
+- Basilic vert ✦ : gailhampshire, https://www.flickr.com/photos/gails_pictures/8109275640
+- Vipère : David Evans, https://www.flickr.com/photos/21081514@N08/5290034411
+- Vipère ✦ : Vijay Sonar, https://www.flickr.com/photos/83613432@N02/15453545578
+- Tortue d’eau : Toshihiro Gamo, https://www.flickr.com/photos/dakiny/8896928635
+- Tortue d’eau ✦ : Kerry Wixted, https://www.flickr.com/photos/kwixted0/2587973786
+- Alligator : Ricardo’s Photography, https://www.flickr.com/photos/ricardo_mangual/7014818299
+- Alligator ✦ : Trish Hartmann, https://www.flickr.com/photos/21078769@N00/7841606346

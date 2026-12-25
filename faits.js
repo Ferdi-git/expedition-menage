@@ -1,8 +1,8 @@
 // Les animaux qui sortent un peu plus à un moment. Même liste dans la table menage_moments.
 export const MOMENTS = {
-  hiver: "husky macareux irbis beluga elan renne ourspolaire manchot phoque".split(" "),
-  nuit: "porcepic mouffette opossum blaireau furet chauvesouris genette loup renard hibou herisson raton lynx".split(" "),
-  matin: "chardonneret mesange rougegorge loriot pie moineau cardinal canari lapin ecureuil cerf poule".split(" "),
+  hiver: "husky macareux irbis beluga elan renne ourspolaire manchot phoque morse harfang glouton".split(" "),
+  nuit: "porcepic mouffette opossum blaireau furet chauvesouris genette loup renard hibou herisson raton lynx effraie fennec loris luciole actias".split(" "),
+  matin: "chardonneret mesange rougegorge loriot pie moineau cardinal canari lapin ecureuil cerf poule coq hirondelle".split(" "),
 };
 // Ceux dont on a le vrai cri : cris/<animal>.mp3. Origine de chaque son : cris/SOURCES.md.
 export const CRIS = new Set("abeille ane baleine berger bison canard cerf cheval chevre chimpanze cochon corgi corneille dauphin dindon europeen furet golden gorille hibou husky koala labrador mainecoon mouton noir oursbrun poule ragdoll renard renne roux shiba siamois tigre toucan vache".split(" "));
@@ -43,4 +43,19 @@ export const FAITS = {
   paresseux: [4.5, 0.25, 22], cameleon: [0.15, 0.3, 6], rainette: [0.01, 6, 5], monarque: [0.0005, 20, 0.6], coccinelle: [0.00003, 24, 1.5], meduse: [0.4, 2, 1],
   pieuvre: [7, 40, 2], hippocampe: [0.008, 0.01, 4], clown: [0.1, 3, 10], toucan: [0.6, 60, 18], cygne: [11, 80, 18], autruche: [110, 70, 40],
   colibri: [0.0035, 48, 4], lynx: [22, 70, 15], orang: [75, 6, 40], maki: [2.2, 28, 17], bison: [750, 55, 18], capybara: [50, 35, 9],
+  fourmi: [0.00001, 0.3, 2], moustique: [0.0000025, 2.5, 0.1], mouche: [0.00003, 8, 0.1], syrphe: [0.00005, 12, 0.1], morpho: [0.0005, 12, 0.3], paonjour: [0.0003, 15, 0.9],
+  machaon: [0.0004, 15, 0.1], sphinx: [0.001, 30, 0.1], actias: [0.001, 10, 0.03], rhino: [0.005, 8, 3], lucane: [0.006, 6, 5], cetoine: [0.001, 10, 2],
+  hanneton: [0.001, 9, 4], charancon: [0.0001, 1, 1], phasme: [0.005, 1, 1], sauterelle: [0.002, 10, 0.5], sautfeuille: [0.003, 6, 0.6], grillon: [0.001, 4, 0.3],
+  frelon: [0.0005, 24, 0.5], sauteuse: [0.0001, 3, 1], argiope: [0.0005, 1, 1], veuve: [0.001, 1, 2], crabespider: [0.0002, 0.5, 1.5], scolopendre: [0.01, 1.8, 7],
+  scutigere: [0.0003, 1.5, 5], millepattes: [0.01, 0.2, 7], cloporte: [0.0001, 0.1, 3], punaise: [0.0001, 3, 1], limace: [0.01, 0.01, 1.5], chenille: [0.002, 0.05, 0.1],
+  luciole: [0.00005, 2, 1.5], ephemere: [0.00005, 3, 1], cafard: [0.001, 5, 1], hamster: [0.13, 8, 2.5], mulot: [0.02, 13, 2], rat: [0.35, 13, 3],
+  castor: [20, 35, 12], taupe: [0.1, 4, 4], morse: [1000, 35, 35], fennec: [1.2, 40, 11], sanglier: [80, 48, 10], belette: [0.06, 25, 3],
+  loutremer: [30, 9, 15], glouton: [14, 48, 10], mouflon: [90, 50, 12], bouquetin: [80, 40, 16], buffle: [650, 57, 20], poney: [300, 45, 28],
+  chinchilla: [0.6, 24, 12], loris: [0.2, 3, 14], ornitho: [1.5, 8, 15], pigeon: [0.33, 90, 5], mouette: [0.3, 60, 15], hirondelle: [0.02, 65, 4],
+  oie: [5, 60, 20], corbeau: [1.2, 70, 15], effraie: [0.35, 80, 5], harfang: [2, 80, 10], perruche: [0.035, 55, 8], inseparable: [0.05, 55, 15],
+  vautour: [8, 80, 30], albatros: [3, 90, 45], coq: [3, 15, 7], pintade: [1.3, 35, 12], kiwi: [2.5, 19, 30], poissonrouge: [0.2, 5, 12],
+  koi: [6, 12, 35], crabe: [0.2, 5, 8], bernard: [0.05, 0.2, 15], crevette: [0.01, 10, 3], globe: [3, 8, 10], anemone: [0.3, 0.0001, 50],
+  mandarinp: [0.02, 1, 10], piranha: [1, 25, 10], grenouille: [0.05, 8, 7], crapaud: [0.1, 3, 10], cobra: [2, 19, 20], boa: [15, 1.6, 25],
+  gecko: [0.06, 15, 10], lezard: [0.006, 11, 7], pogona: [0.4, 14, 10], basilic: [0.2, 11, 8], vipere: [0.15, 3, 12], tortueb: [1.5, 2, 30],
+  alligator: [250, 32, 45],
 };

@@ -137,7 +137,7 @@ export function ecranAlbum(e) {
   return [autre ? deux("Album", [[e.moi, "Mon album"], [autre.user_id, autre.prenom]], qui, (k) => { album = k; }) : null, el("p", { className: "compte" }, el("span", {}, roule("cartes" + qui, n), ` cartes sur ${c.TOTAL}`), qui === e.moi ? el("span", { className: "sous" }, roule("croquettes", joueur(e).croquettes || 0), " croquettes") : ""), jauge(n / c.TOTAL),
     deux("Vue", [["cartes", "Cartes"], ["pages", "Collections"], ["rares", "Rares"]], vue, (k) => { vue = k; }), ...{ cartes: toutesLesCartes, pages: pagesCollections, rares: versionsRares }[vue](e, qui)].filter(Boolean);
 }
-const DECOR = { ferme: 5, foret: 1, jungle: 5, ocean: 1 };        // la photo floue derrière la page, choisie pour ses couleurs
+const DECOR = { ferme: 5, foret: 1, jungle: 5, ocean: 1, papillons: 1, canape: 5, bassecour: 0, montagne: 1 };        // la photo floue derrière la page, choisie pour ses couleurs
 function pagesCollections(e, qui) {
   const moi = qui === e.moi, a = new Map(cartesDe(e, qui).map((x) => [x.carte, x.n])), ordre = (k) => (pret(k) ? 0 : k.pris ? 2 : 1);
   return collections(e, qui).sort((x, y) => ordre(x) - ordre(y)).map((k) => el("section", { className: "carte page" }, el("i", { className: "flou", style: c.photo(k.animaux[DECOR[k.id] || 0], "a", false) }), el("div", { className: "tete-page" }, el("h2", { textContent: k.nom }), moi && pret(k) ? el("button", { type: "button", className: "bt", onclick: (ev) => prendre(k, ev), textContent: `+${k.gain} Holo` }) : el("b", { textContent: k.pris ? "Complète ✓" : `${k.fait} / ${k.but}` })),

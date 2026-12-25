@@ -76,6 +76,13 @@ export const COLLECTIONS = [
   ["asie", "Asie", "panda pandaroux paon orang komodo irbis"],
   ["jardin", "Jardin", "coccinelle abeille escargot mesange rougegorge moineau"],
   ["nuit", "La nuit", "loup hibou chauvesouris raton porcepic mygale"],
+  ["papillons", "Papillons", "monarque morpho machaon paonjour sphinx actias"],
+  ["carapaces", "Petites carapaces", "rhino lucane cetoine hanneton charancon luciole"],
+  ["frissons", "Petits frissons", "veuve sauteuse argiope crabespider scolopendre scorpion"],
+  ["canape", "Sous le canapé", "cafard cloporte scutigere mouche moustique millepattes"],
+  ["bassecour", "Basse-cour", "coq oie pintade pigeon canard dindon"],
+  ["reptiles", "Écailles", "cobra boa alligator gecko pogona vipere"],
+  ["montagne", "Montagne", "bouquetin mouflon glouton belette vautour marmotte"],
   ["chats", "Tous les chats", "europeen roux noir siamois mainecoon ragdoll"],
   ["chiens", "Tous les chiens", "golden labrador husky corgi shiba berger"],
 ].map(([id, nom, cles]) => ({ id: "c:" + id, nom, animaux: cles.split(" ").map((k) => PAR_CLE.get(k)), gain: id === "chats" || id === "chiens" ? 5 : 2 }));
