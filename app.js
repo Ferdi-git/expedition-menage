@@ -327,6 +327,7 @@ store.demarrer({
     else if (premier) lancement(r.iso(new Date())).finally(() => jouer.annoncer(e));
     feterMercis();
     jeu.annoncerTrouvailles(e);
+    jeu.annoncerChance(e);
     jouer.annoncer(e);
   },
   surRefus: () => toast("Un changement n'a pas pu être enregistré."),

@@ -35,16 +35,20 @@ const surErreur = (err) => toast(ERREURS[err.code] || "Ça n'a pas marché. Rée
 
 // ---------- Paquets ----------
 let occupe = false;
-export const signaturePaquets = (e) => `${paquets(e)}/${holos(e)}/${joueur(e).ouverts}/${joueur(e).voeu}/${joueur(e).sans}`;     // l'écran n'est refait que si ceci change
+// Le prochain paquet : doré un jour de chance ; Holo s'il y en a en réserve, ou quand la base a décidé que ce paquet normal en serait un.
+const dores = (e) => joueur(e).surs || 0;
+const surprise = (e) => !holos(e) && paquets(e) > 0 && joueur(e).ouverts >= (joueur(e).surprise ?? Infinity);
+const prochainHolo = (e) => holos(e) > 0 || surprise(e);
+export const signaturePaquets = (e) => `${paquets(e)}/${holos(e)}/${joueur(e).ouverts}/${joueur(e).voeu}/${joueur(e).sans}/${dores(e)}/${surprise(e)}`;     // l'écran n'est refait que si ceci change
 export function ecranPaquets(e, noter) {
   const p = paquets(e), h = holos(e), n = joueur(e).ouverts, pile = el("button", { type: "button", className: "pile", ariaLabel: "Ouvrir un paquet", disabled: !p, onclick: () => lancer(e.moi) });
-  pile.innerHTML = (p > 2 ? c.paquet(n + 2, "so so2", h > 2 ? "holo" : "") : "") + (p > 1 ? c.paquet(n + 1, "so so1", h > 1 ? "holo" : "") : "") + c.paquet(n, p ? "fl" : "vide", h > 0 ? "holo" : "");   // les Holo d'abord
+  pile.innerHTML = (p > 2 ? c.paquet(n + 2, "so so2", h > 2 ? "holo" : "") : "") + (p > 1 ? c.paquet(n + 1, "so so1", h > 1 ? "holo" : "") : "") + c.paquet(n, p ? "fl" : "vide", dores(e) ? "dore" : prochainHolo(e) ? "holo" : "");   // les Holo d'abord
   if (p) pencher(pile, pile);          // le paquet penche avec le téléphone
   const { voeu, sans } = joueur(e), reste = c.SUR_LEGENDAIRE - (sans || 0);
-  const attente = !p ? "Une tâche faite, un paquet gagné." : reste < 2 ? "Légendaire sûr, là, maintenant !" : (sans || 0) >= c.MONTE_LEGENDAIRE ? `Ta chance monte : légendaire sûr d'ici ${reste} paquets` : `Légendaire sûr d'ici ${reste} paquets`;
+  const attente = dores(e) ? `Jour de chance à deux : ${p ? "ce paquet est doré !" : "ton prochain paquet sera doré !"}` : !p ? "Une tâche faite, un paquet gagné." : surprise(e) ? "Surprise : ce paquet est un booster Holo !" : reste < 2 ? "Légendaire sûr, là, maintenant !" : (sans || 0) >= c.MONTE_LEGENDAIRE ? `Ta chance monte : légendaire sûr d'ici ${reste} paquets` : `Légendaire sûr d'ici ${reste} paquets`;
   const souhait = el("button", { type: "button", className: "voeu", onclick: () => (voeu ? fiche(voeu + "-a") : (vue = "cartes", album = null, aller("album"), toast("Touche une carte qui manque, puis « Faire un vœu ».")))}, voeu ? el("i", { style: c.image(voeu) }) : "", el("span", {}, el("small", { textContent: voeu ? "Mon vœu" : "" }), voeu ? c.nomDe(voeu) : "Faire un vœu"));
   return [el("div", { className: "sous-titre" }, el("p", { textContent: attente }), souhait), pile,
-    p ? el("button", { type: "button", className: "bt", onclick: () => lancer(e.moi), textContent: h ? "Ouvrir le booster Holo" : "Ouvrir un paquet" }) : null,
+    p ? el("button", { type: "button", className: "bt", onclick: () => lancer(e.moi), textContent: dores(e) ? "Ouvrir le paquet doré" : prochainHolo(e) ? "Ouvrir le booster Holo" : "Ouvrir un paquet" }) : null,
     el("button", { type: "button", className: "bt" + (p ? " cl" : ""), onclick: noter }, "J'ai fait une tâche de ménage", el("small", { textContent: "+1 paquet" }))];
 }
 export const paquetGagne = gagne;
@@ -53,10 +57,10 @@ async function lancer(moi) {
   occupe = true;
   try {
     for (let encore = true; encore;) {
-      const e = store.etat(), n = joueur(e).ouverts, holo = holos(e) > 0, reste = paquets(e) - 1, avant = c.classiques(cartesDe(e)), dessus = $(".pile .pq:last-child");
+      const e = store.etat(), n = joueur(e).ouverts, enReserve = holos(e) > 0, holo = prochainHolo(e), reste = paquets(e) - 1, avant = c.classiques(cartesDe(e)), dessus = $(".pile .pq:last-child");
       const tremble = dessus?.animate([{ transform: "rotate(-2.5deg)" }, { transform: "rotate(2.5deg)" }], { duration: 90, direction: "alternate", iterations: Infinity });
       let cartes;
-      try { cartes = await store.ouvrirPaquet(holo); } finally { tremble?.cancel(); }
+      try { cartes = await store.ouvrirPaquet(enReserve); } finally { tremble?.cancel(); }
       if (store.etat()?.moi !== moi) return;
       taire();
       encore = await ouvrir(cartes, { avant, reste, n, holo });
@@ -64,6 +68,13 @@ async function lancer(moi) {
   } catch (err) { surErreur(err); } finally { occupe = false; redessiner(); suite.quoi(); }
 }
 
+// Les deux ont fait une tâche aujourd'hui, et la base a tiré un jour de chance. Rangé sur le téléphone, pour ne le dire qu'une fois.
+export function annoncerChance(e) {
+  const cle = "em-chance-" + e.moi, n = dores(e), vu = Number(localStorage.getItem(cle));
+  if (document.hidden || n === vu) return;
+  c.garder(cle, n);
+  if (n > vu) toast("Jour de chance ! Un paquet doré pour chacun de vous.");
+}
 // Un bel animal trouvé par l'autre depuis la dernière fois.
 export function annoncerTrouvailles(e) {
   const cle = "em-cartes-" + e.moi, vu = Number(localStorage.getItem(cle)), dernier = Math.max(0, ...e.cartes.map((x) => Date.parse(x.cree)));
@@ -282,8 +293,10 @@ function chances() {
     ...Object.values(c.RARES).map((x) => l(x.nom, pc(x.chance), pc(x.chance * 2))),
     el("p", { textContent: "Ces versions prennent la place d'une carte commune, rare ou épique, jamais d'une plus belle." }),
     el("p", { textContent: `La dernière carte est au moins rare, ou épique dans un Holo. Un légendaire est sûr en ${c.SUR_LEGENDAIRE} paquets, un chat ou un chien en ${c.SUR_MYTHIQUE}. La chance monte avant : dès ${c.MONTE_LEGENDAIRE} paquets sans légendaire, dès ${c.MONTE_MYTHIQUE} sans mythique.` }),
-    el("p", { textContent: `Un animal qui te manque sort plus souvent qu'un animal que tu as : ${String(c.MANQUE[1]).replace(".", ",")} fois plus pour un commun, ${c.MANQUE[2]} pour un rare, ${c.MANQUE[3]} pour un épique, ${c.MANQUE[4]} au-delà. Et encore plus après un paquet sans rien de nouveau.` }),
-    el("p", { textContent: `Un paquet sur 100 est doré (2 sur 100 pour les Holo) : trois cartes légendaires ou mythiques.` }),
+    el("p", { textContent: "Un animal qui te manque sort plus souvent, surtout s'il est rare, si tu n'as rien eu de nouveau, ou s'il finit une page. Jamais deux fois le même animal dans un paquet." }),
+    el("p", { textContent: "La chance s'équilibre entre vous deux : celui qui a eu moins de belles cartes, de paquets dorés ou d'animaux en a un peu plus." }),
+    el("p", { textContent: `Un paquet sur 100 au moins est doré (2 sur 100 pour les Holo) : trois cartes légendaires ou mythiques. Cette chance monte à chaque paquet. Et les jours où vous faites tous les deux une tâche, vous pouvez en gagner un chacun.` }),
+    el("p", { textContent: "De temps en temps, un paquet normal est un booster Holo, et une carte échangée devient brillante." }),
     el("p", { textContent: "Certains animaux sortent un peu plus la nuit, le matin ou en hiver. Les chances de chaque rareté ne changent pas." }),
     el("p", { textContent: "Les paquets se gagnent avec le ménage, jamais avec de l'argent." }), bouton("Compris", fermerFeuille, { className: "principal" })]);
 }

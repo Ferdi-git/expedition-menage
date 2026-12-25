@@ -9,7 +9,7 @@ export const CHANCE = [0, 56, 28, 11, 4, 0.8, 0.2], DON = [0, 1, 3, 6, 15, 40, 1
 // Le booster Holo : jamais de commun, plus de cartes brillantes, la dernière carte au moins épique.
 export const CHANCE_HOLO = [0, 0, 60, 27, 10, 2.5, 0.5], BRILLANTES_HOLO = 25;
 export const BRILLANTES = 10, SUR_LEGENDAIRE = 15, SUR_MYTHIQUE = 60, DORE = 1, DORE_HOLO = 2, VOEU = 30;
-// À rareté égale, un animal qui manque compte pour MANQUE[rang] au lieu de 1. La chance monte à partir de tant de paquets sans légendaire, ou sans mythique.
+// À rareté égale, un animal qui manque compte pour MANQUE[rang] au lieu de 1 (le reste des réglages est dans la base, menage_tirer et menage_ouvrir). La chance monte à partir de tant de paquets sans légendaire, ou sans mythique.
 export const MANQUE = [0, 1.5, 2, 3, 4, 4, 4], MONTE_LEGENDAIRE = 8, MONTE_MYTHIQUE = 40;
 export const GROUPES = [["tous", "Tous"], ["m", "Mammifères"], ["o", "Oiseaux"], ["e", "Mer"], ["r", "Reptiles"], ["i", "Insectes"]];
 

@@ -50,13 +50,17 @@ function voir(id) {
   if (!k || k.etat !== "propose") return;
   const recu = k.de !== e.moi, jeDonne = recu ? k.veut : k.donne, jeRecois = recu ? k.donne : k.veut;
   const repondre = (oui) => async (ev) => {
-    const f = ev.currentTarget.closest("form"), boutons = [...f.querySelectorAll("button")], neuves = jeRecois.filter((x) => !nombre(store.etat(), e.moi, x));
+    const f = ev.currentTarget.closest("form"), boutons = [...f.querySelectorAll("button")], avant = store.etat();
     boutons.forEach((b) => (b.disabled = true));
     try {
       const r = await store.repondreEchange(id, oui);
       fermerFeuille();
-      if (r === "accepte" && oui) { vu("echanges", new Date().toISOString()); await scene(e, jeDonne, jeRecois, neuves); }
-      else if (r === "perime") toast("Une de ces cartes n'est plus là. Échange annulé.");
+      if (r === "accepte" && oui) {
+        vu("echanges", new Date().toISOString());
+        await store.synchroniser().catch(() => {});
+        const fait = store.etat()?.echanges.find((x) => x.id === id), recues = passees(fait, jeRecois);
+        await scene(e, passees(fait, jeDonne), recues, recues.filter((x) => !nombre(avant, e.moi, x)));
+      } else if (r === "perime") toast("Une de ces cartes n'est plus là. Échange annulé.");
       else toast(recu ? "C'est noté, les cartes ne bougent pas." : "Échange annulé.");
     } catch (err) { boutons.forEach((b) => (b.disabled = false)); surErreur(err); }
   };
@@ -66,6 +70,9 @@ function voir(id) {
     ...(recu ? [el("button", { type: "button", className: "bt", onclick: repondre(true), textContent: "Accepter l'échange" }), bouton("Proposer autre chose", () => composer([...jeDonne], [...jeRecois])), bouton("Non merci", repondre(false))]
       : [bouton("Annuler l'échange", repondre(false)), bouton("Fermer", fermerFeuille)])]);
 }
+
+// Une carte échangée sur dix devient brillante : la base dit lesquelles.
+const passees = (k, ids) => ids.map((x) => (k?.brille?.includes(x) ? x.replace(/-a$/, "-b") : x));
 
 // ---------- Ce que l'autre a fait depuis la dernière fois ----------
 export function annoncer(e) {
@@ -77,7 +84,7 @@ export function annoncer(e) {
   if (k.de === e.moi && k.etat === "accepte" && plusTard()) return;
   vu("echanges", quand);
   if (k.de !== e.moi) return toast(`${autre.prenom} te propose un échange de cartes !`);
-  if (k.etat === "accepte") return void scene(e, k.donne, k.veut, k.veut.filter((x) => nombre(e, e.moi, x) <= 1));
+  if (k.etat === "accepte") return void scene(e, passees(k, k.donne), passees(k, k.veut), passees(k, k.veut).filter((x) => nombre(e, e.moi, x) <= 1));
   toast(k.etat === "refuse" ? `${autre.prenom} garde ses cartes cette fois.` : "Une des cartes n'est plus là. Échange annulé.");
 }
 
