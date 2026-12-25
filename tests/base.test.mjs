@@ -6,7 +6,7 @@ import fs from "node:fs";
 import { ANIMAUX } from "../animaux.js";
 import { MOMENTS, FAITS } from "../faits.js";
 import { cle, TACHES } from "../regles.js";
-import { CHANCE, CHANCE_HOLO, BRILLANTES_HOLO, DON, PRIX, BADGES, COLLECTIONS, RARES, RARES_LISTE, niveau, rare, lireCarte } from "../cartes.js";
+import { CHANCE, CHANCE_HOLO, BRILLANTES_HOLO, DON, PRIX, MANQUE, MONTE_LEGENDAIRE, MONTE_MYTHIQUE, BADGES, COLLECTIONS, RARES, RARES_LISTE, niveau, rare, lireCarte } from "../cartes.js";
 
 const racine = process.env.PGLITE;
 test("la base", { skip: !racine && "PGLITE non défini" }, async (t) => {
@@ -289,6 +289,35 @@ test("la base", { skip: !racine && "PGLITE non défini" }, async (t) => {
     const p = (dedans * 1.5) / (rang1.size + dedans * 0.5);
     assert.ok(dedans > 0 && Math.abs(n / N - p) < 0.03, `${n / N} au lieu de ${p}`);
     for (const x of [...TACHES.map((x) => x.nom), "🪟  Laver  LES vitres", "Étendre l'été", "✨"]) assert.equal((await db.query("select menage_cle($1) c", [x])).rows[0].c, cle(x));
+  });
+
+  await t.test("ce qui manque sort plus, et la chance monte avec la malchance", async () => {
+    const [{ couple_id: couple }] = (await db.query("select couple_id from menage_membres where user_id=$1", [ana])).rows;
+    await db.exec("delete from menage_cartes; create or replace function menage_moment(p_quand timestamptz) returns text[] language sql stable as $$ select array[]::text[] $$");
+    // À rareté égale : la moitié de l'album, puis la part des animaux qui manquent, avec et sans paquets secs.
+    for (const [rang, secs] of [[1, 0], [3, 0], [4, 0], [4, 3], [5, 0]]) {
+      const tous = ANIMAUX.filter((x) => x[3] === rang).map((x) => x[0]), eus = tous.slice(0, tous.length >> 1), N = 4000;
+      await db.query("delete from menage_cartes"); await db.query("insert into menage_cartes (couple_id, carte, qui) select $1, x || case when random() < 0.5 then '-a' else '-b' end, $2 from unnest($3::text[]) x", [couple, ana, eus]);
+      const part = (await db.query("select count(*)::int n from (select menage_tirer($1, $2, $3) c from generate_series(1, $4)) x where not c = any ($5)", [rang, ana, secs, N, eus])).rows[0].n / N;
+      const m = (tous.length - eus.length) * MANQUE[rang] * (1 + secs), p = m / (m + eus.length); assert.ok(Math.abs(part - p) < 0.035, `rang ${rang}, ${secs} secs : ${part} au lieu de ${p}`);
+      const autre = (await db.query("select count(*)::int n from (select menage_tirer($1, $2, 0) c from generate_series(1, $3)) x where not c = any ($4)", [rang, sam, N, eus])).rows[0].n / N;
+      assert.ok(Math.abs(autre - (tous.length - eus.length) / tous.length) < 0.035);                      // l'album de l'autre ne change rien
+    }
+    // La chance d'un légendaire, puis d'un mythique, selon le nombre de paquets sans.
+    const part = async (sans, sansm, rang, holo = false) => { let n = 0; await db.query("update menage_joueurs set bonus = 100000, holo = 100000 where user_id=$1", [ana]);
+      await db.transaction(async (tx) => { await tx.exec(`set local app.uid = '${ana}'`); for (let i = 0; i < 400; i++) { await tx.query("update menage_joueurs set sans=$1, sansm=$2 where user_id=$3", [sans, sansm, ana]); n += (await tx.query("select menage_ouvrir($1) l", [holo])).rows[0].l.some((c) => /[ab]$/.test(c.carte) && c.rang >= rang); } });
+      return n / 400; };
+    const [l0, l8, l11, l14, m39, m50, m59, h11] = [await part(MONTE_LEGENDAIRE - 1, 0, 4), await part(MONTE_LEGENDAIRE, 0, 4), await part(11, 0, 4), await part(14, 0, 4), await part(0, MONTE_MYTHIQUE - 1, 5), await part(0, 50, 5), await part(0, 59, 5), await part(11, 0, 4, true)];
+    assert.ok(l0 > 0.08 && l0 < 0.22 && Math.abs(l8 - 0.21) < 0.08 && Math.abs(l11 - 0.42) < 0.09 && l14 === 1, [l0, l8, l11, l14].join()); assert.ok(m39 < 0.08 && Math.abs(m50 - 0.46) < 0.09 && m59 === 1, [m39, m50, m59].join()); assert.ok(h11 > l11, `${h11}`);
+    // « secs » compte les paquets sans rien de neuf, et repart à zéro.
+    await db.query("delete from menage_cartes"); await db.query("update menage_joueurs set secs = 5, voeu = null where user_id=$1", [ana]);
+    const secs = async () => (await db.query("select secs from menage_joueurs where user_id=$1", [ana])).rows[0].secs;
+    await comme(ana, "select menage_ouvrir()"); assert.equal(await secs(), 0);
+    await db.query("insert into menage_cartes (couple_id, carte, qui) select $1, cle || v, $2 from menage_animaux, unnest(array['-a', '-b', '-o', '-r']) v on conflict do nothing", [couple, ana]);
+    await db.query("insert into menage_cartes (couple_id, carte, qui) select $1, cle || '-' || v, $2 from menage_versions on conflict do nothing", [couple, ana]);
+    await comme(ana, "select menage_ouvrir()"); await comme(ana, "select menage_ouvrir(true)"); assert.equal(await secs(), 2);
+    await refuse(comme(ana, "select menage_tirer(1, $1, 0)", [ana]), /permission/); await refuse(comme(ana, "update menage_joueurs set secs = 99"), /permission/);
+    await db.exec("delete from menage_cartes");
   });
 
   await t.test("la fusion : cinq doubles, une carte plus rare, il en reste toujours une", async () => {

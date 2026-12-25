@@ -41,7 +41,7 @@ export function ecranPaquets(e, noter) {
   pile.innerHTML = (p > 2 ? c.paquet(n + 2, "so so2", h > 2 ? "holo" : "") : "") + (p > 1 ? c.paquet(n + 1, "so so1", h > 1 ? "holo" : "") : "") + c.paquet(n, p ? "fl" : "vide", h > 0 ? "holo" : "");   // les Holo d'abord
   if (p) pencher(pile, pile);          // le paquet penche avec le téléphone
   const { voeu, sans } = joueur(e), reste = c.SUR_LEGENDAIRE - (sans || 0);
-  const attente = !p ? "Une tâche faite, un paquet gagné." : reste < 2 ? "Légendaire sûr, là, maintenant !" : `Légendaire sûr d'ici ${reste} paquets`;
+  const attente = !p ? "Une tâche faite, un paquet gagné." : reste < 2 ? "Légendaire sûr, là, maintenant !" : (sans || 0) >= c.MONTE_LEGENDAIRE ? `Ta chance monte : légendaire sûr d'ici ${reste} paquets` : `Légendaire sûr d'ici ${reste} paquets`;
   const souhait = el("button", { type: "button", className: "voeu", onclick: () => (voeu ? fiche(voeu + "-a") : (vue = "cartes", album = null, aller("album"), toast("Touche une carte qui manque, puis « Faire un vœu ».")))}, voeu ? el("i", { style: c.image(voeu) }) : "", el("span", {}, el("small", { textContent: voeu ? "Mon vœu" : "" }), voeu ? c.nomDe(voeu) : "Faire un vœu"));
   return [el("div", { className: "sous-titre" }, el("p", { textContent: attente }), souhait), pile,
     p ? el("button", { type: "button", className: "bt", onclick: () => lancer(e.moi), textContent: h ? "Ouvrir le booster Holo" : "Ouvrir un paquet" }) : null,
@@ -281,7 +281,8 @@ function chances() {
   ouvrirFeuille([el("h3", { textContent: "Chaque carte", tabIndex: -1, autofocus: true }), l("", "Paquet", "Holo"), ...[6, 5, 4, 3, 2, 1].map((x) => l(c.RANGS[x], pc(c.CHANCE[x]), pc(c.CHANCE_HOLO[x]))), l("Brillante", `${c.BRILLANTES} %`, `${c.BRILLANTES_HOLO} %`),
     ...Object.values(c.RARES).map((x) => l(x.nom, pc(x.chance), pc(x.chance * 2))),
     el("p", { textContent: "Ces versions prennent la place d'une carte commune, rare ou épique, jamais d'une plus belle." }),
-    el("p", { textContent: `La dernière carte est au moins rare, ou épique dans un Holo. Un légendaire est sûr en ${c.SUR_LEGENDAIRE} paquets, un chat ou un chien en ${c.SUR_MYTHIQUE}.` }),
+    el("p", { textContent: `La dernière carte est au moins rare, ou épique dans un Holo. Un légendaire est sûr en ${c.SUR_LEGENDAIRE} paquets, un chat ou un chien en ${c.SUR_MYTHIQUE}. La chance monte avant : dès ${c.MONTE_LEGENDAIRE} paquets sans légendaire, dès ${c.MONTE_MYTHIQUE} sans mythique.` }),
+    el("p", { textContent: `Un animal qui te manque sort plus souvent qu'un animal que tu as : ${String(c.MANQUE[1]).replace(".", ",")} fois plus pour un commun, ${c.MANQUE[2]} pour un rare, ${c.MANQUE[3]} pour un épique, ${c.MANQUE[4]} au-delà. Et encore plus après un paquet sans rien de nouveau.` }),
     el("p", { textContent: `Un paquet sur 100 est doré (2 sur 100 pour les Holo) : trois cartes légendaires ou mythiques.` }),
     el("p", { textContent: "Certains animaux sortent un peu plus la nuit, le matin ou en hiver. Les chances de chaque rareté ne changent pas." }),
     el("p", { textContent: "Les paquets se gagnent avec le ménage, jamais avec de l'argent." }), bouton("Compris", fermerFeuille, { className: "principal" })]);
