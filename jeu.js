@@ -301,6 +301,7 @@ function chances() {
     el("p", { textContent: "Un animal qui te manque sort plus souvent, surtout s'il est rare, si tu n'as rien eu de nouveau, ou s'il finit une page. Jamais deux fois le même animal dans un paquet." }),
     el("p", { textContent: "La chance s'équilibre entre vous deux : celui qui a eu moins de belles cartes, de paquets dorés ou d'animaux en a un peu plus." }),
     el("p", { textContent: `Un paquet sur ${1 / (c.DIVIN / 100)} est divin : une famille entière d'un coup, rien que des versions rares ou brillantes.` }),
+    el("p", { textContent: `Environ un paquet sur ${Math.round(100 / c.BEBES)} est un paquet bébé : trois bébés, et une ouverture un peu ridicule.` }),
     el("p", { textContent: `Un paquet sur 100 au moins est doré (2 sur 100 pour les Holo) : trois cartes légendaires ou mythiques. Cette chance monte à chaque paquet. Et les jours où vous faites tous les deux une tâche, vous pouvez en gagner un chacun.` }),
     el("p", { textContent: "De temps en temps, un paquet normal est un booster Holo, et une carte échangée devient brillante." }),
     el("p", { textContent: "Certains animaux sortent un peu plus la nuit, le matin ou en hiver. Les chances de chaque rareté ne changent pas." }),

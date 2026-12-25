@@ -309,6 +309,16 @@ export const SON = (() => {
       ton(620 + n * 110, 0.11, 0.32, 0, "sine", 1150 + n * 160);
       ton(820 + n * 110, 0.13, 0.28, 0.13, "sine", 1500 + n * 160);
     },
+    // le paquet bébé : il prend son souffle, éternue, a le hoquet, et se dégonfle
+    souffle: (n) => ton(260 + n * 90, 0.5, 0.2, 0, "sine", 420 + n * 150),
+    tchoum: () => {
+      bruit(900, 0.45, 0.9, 0, 5200, 0.7);
+      ton(500, 0.3, 0.4, 0, "sawtooth", 90);
+    },
+    hic: (n) => ton(380 + n * 90, 0.09, 0.45, 0, "sine", 1300 + n * 200),
+    prout: (d) => {
+      for (let t = 0; t < d; t += 0.055) ton(210 - (120 * t) / d + Math.random() * 50, 0.075, 0.22, t, "sawtooth");
+    },
     // une ligne gravée qui s'allume
     fil: (n) => ton(G[n % 5] * (n > 9 ? 4 : n > 4 ? 2 : 1), 0.9, 0.13, 0, "sine"),
     fissure: (n) => {

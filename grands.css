@@ -30,3 +30,12 @@
 .mue { position: absolute; inset: 0; z-index: 2; clip-path: inset(100% -20% -20% -20%); }
 /* tout en or, photos comprises */
 .mue .ph { filter: sepia(1) saturate(2.8) hue-rotate(-6deg) brightness(1.1); }
+
+/* Le paquet bébé */
+.pq.poupon { --pk: #ff9fc6; --pk2: #ffe08a; }
+.poupon .pf { background: linear-gradient(115deg, #ffe08a, #ffb3d1 35%, #a8f0d0 70%, #a9d4ff); }
+.poupon .ph { grid-template-columns: 1fr; }
+.poupon .ph i { width: 100%; height: auto; top: 50%; translate: 0 -50%; }
+.poupon .pf em { color: #4b2340; font-size: 1.35em; }
+#ou.poupon .do { background: linear-gradient(135deg, #ffe08a, #ffb3d1 40%, #a8f0d0 75%, #a9d4ff); color: #4b2340; }
+.bulle { position: absolute; z-index: 30; white-space: nowrap; font-weight: 800; color: #fff; -webkit-text-stroke: 9px #4b2340; paint-order: stroke fill; pointer-events: none; }

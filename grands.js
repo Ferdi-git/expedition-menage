@@ -1,5 +1,6 @@
 // Les deux grandes ouvertures, entre la déchirure et les cartes : l'or qui déborde du paquet doré, et le paquet divin.
 // Tout ce qu'elles posent est dans « .grand », que l'ouverture retire à la fin ou si on passe.
+import { crier } from "./cris.js";
 import { FX, SON, vib } from "./fx.js";
 const app = document.getElementById("app"),
   PRISME = ["#b79bff", "#8ffff2", "#ff8fe0"],
@@ -190,4 +191,130 @@ export async function divin({ d, p, face, w, q, an, flash, secoue, mid }) {
   p.style.opacity = 0;
   flash(500);
   gr.remove();
+}
+
+// ---------- Le paquet bébé : il éternue, rétrécit, se dandine, tombe, a le hoquet, gonfle, et se dégonfle comme un ballon ----------
+const DOUX = ["#ffb3d1", "#ffe08a", "#a8f0d0", "#a9d4ff", "#fff"];
+// Un petit mot au-dessus de lui, qui saute puis s'en va.
+const bulle = (parent, an, mot, x, y, taille = 44) => {
+  const b = pose(parent, "bulle", mot, `left:${Math.max(90, Math.min(app.clientWidth - 90, x))}px;top:${y}px;font-size:${taille}px`);
+  an(b, [{ transform: "translate(-50%,0) scale(0) rotate(-14deg)" }, { transform: "translate(-50%,-50%) scale(1.2) rotate(5deg)", offset: 0.2 }, { transform: "translate(-50%,-60%) rotate(-4deg)", opacity: 1, offset: 0.75 }, { transform: "translate(-50%,-130%) rotate(-4deg)", opacity: 0 }], 950).then(() => b.remove());
+};
+export async function bebes({ d, p, face, w, q, an, flash, secoue, mid }) {
+  const gr = pose(d, "grand bebes"), [cx, cy, l, h] = mid(p), H = app.clientHeight, bas = p.querySelector(".bas"), dit = (mot, x = cx, y = cy - h * 0.36, t) => bulle(gr, an, mot, x, y, t), RAS = "50% 100%";
+  p.style.transformOrigin = RAS;
+  await w(450);
+  // 1. ça chatouille… et il éternue
+  for (const [i, mot] of ["Ah…", "Aaah…", "Aaaaah…"].entries()) {
+    SON.souffle(i);
+    dit(mot, cx + (i - 1) * 40, cy - h * 0.4, 34 + i * 10);
+    await q(an(p, [{ transform: `scale(${1 + i * 0.04})` }, { transform: `scale(${0.95 - i * 0.02},${1.08 + i * 0.05}) rotate(${(i % 2 ? 1 : -1) * 3}deg)`, offset: 0.7 }, { transform: `scale(${1.04 + i * 0.04})` }], 520));
+    await w(i === 2 ? 420 : 130);
+  }
+  SON.tchoum();
+  vib([180, 40, 60]);
+  flash(260, 0.8);
+  secoue(26, 520);
+  dit("Atchoum !", cx, cy - h * 0.1, 66);
+  FX.conf(cx, cy - h * 0.3, 90, DOUX, 1300, { a: -1.57, e: 1.5 });
+  // le voilà tout petit
+  p.classList.add("poupon");
+  bas.innerHTML = face;
+  bas.style.clipPath = "none";
+  p.querySelectorAll(":scope > :not(.bas)").forEach((e) => (e.style.visibility = "hidden"));
+  const sol = H * 0.8 - (cy + h / 2), a = (x, y, s, r = 0, sx = s) => `translate(${x}px,${y}px) rotate(${r}deg) scale(${sx},${s})`, P = 0.26, marge = app.clientWidth / 2 - l * P * 0.7;
+  await q(an(p, [{ transform: "scale(1.1)" }, { transform: a(0, -h * 0.37, 0.5, 400), offset: 0.4 }, { transform: a(0, sol, P, 720), offset: 0.8, easing: "ease-out" }, { transform: a(0, sol, P * 0.6, 720, P * 1.35), offset: 0.88 }, { transform: a(0, sol, P, 720) }], 900, { easing: "ease-in" }));
+  SON.couic(0);
+  vib(20);
+  await w(420);
+  // 2. il se dandine, en faisant coin-coin
+  const marche = async (de, vers, pas) => {
+    for (let i = 0; i < pas; i++) {
+      const x0 = de + ((vers - de) * i) / pas, x1 = de + ((vers - de) * (i + 1)) / pas, r = i % 2 ? 15 : -15;
+      SON.tic();
+      vib(8);
+      await q(an(p, [{ transform: a(x0, sol, P, -r) }, { transform: a((x0 + x1) / 2, sol - 11, P * 1.05), offset: 0.5 }, { transform: a(x1, sol, P, r) }], 150, { easing: "linear" }));
+    }
+  };
+  crier("canard", true);
+  await marche(0, marge, 7);
+  await w(260);
+  await marche(marge, -marge, 11);
+  // il trébuche
+  SON.couic(3);
+  await q(an(p, [{ transform: a(-marge, sol, P, -15) }, { transform: a(-marge + 26, sol - 34, P, 50), offset: 0.45 }, { transform: a(-marge + 52, sol, P, 92) }], 360, { easing: "ease-in" }));
+  SON.tampon();
+  vib(45);
+  secoue(7, 200);
+  dit("Oups.", cx - marge + 60, cy + h / 2 + sol - h * 0.3, 40);
+  FX.conf(cx - marge + 60, cy + h / 2 + sol, 14, ["#fff", "#e9dcc6"], 320, { a: -1.57, e: 1.3 });
+  await w(850);
+  SON.couic(1);
+  await q(an(p, [{ transform: a(-marge + 52, sol, P, 92) }, { transform: a(-marge * 0.4, sol - 70, P, 20), offset: 0.5 }, { transform: a(0, sol, P) }], 480));
+  await w(260);
+  // 3. le hoquet : à chaque fois, il gonfle
+  const T = [P, 0.46, 0.72, 1.02], lieu = (i) => sol * (1 - i / 3);
+  for (let i = 0; i < 3; i++) {
+    SON.hic(i);
+    vib([25 + i * 15]);
+    dit("Hic !", cx + (i % 2 ? 1 : -1) * (30 + i * 20), cy + h / 2 + lieu(i) - h * T[i + 1] - 24, 40 + i * 10);
+    await q(an(p, [{ transform: a(0, lieu(i), T[i]) }, { transform: a(0, lieu(i) - 60, T[i + 1] * 1.12, 0, T[i + 1] * 0.86), offset: 0.35 }, { transform: a(0, lieu(i + 1), T[i + 1] * 0.86, 0, T[i + 1] * 1.14), offset: 0.7 }, { transform: a(0, lieu(i + 1), T[i + 1]) }], 430));
+    await w(i === 2 ? 200 : 330);
+  }
+  // il devient tout rond, et retient son souffle
+  SON.souffle(4);
+  await q(an(p, [{ transform: a(0, 0, 1.02), borderRadius: "0" }, { transform: a(0, 0, 1, 0, 1.24) }], 520));
+  await q(an(p, Array.from({ length: 16 }, (_, i) => ({ transform: a((i % 2 ? 1 : -1) * 3, 0, 1, (i % 2 ? 1 : -1) * 1.2, 1.24) })), 620));
+  // 4. et il se dégonfle dans tous les sens
+  SON.prout(1.75);
+  dit("Prrrrout", cx, cy - h * 0.2, 60);
+  vib(Array(24).fill([30, 40]).flat().slice(0, 46));
+  const X = app.clientWidth * 0.34, vol = [[0, 0, 1, 0], [X, -h * 0.55, 0.8, 130], [-X, -h * 0.25, 0.68, -110], [X * 0.9, h * 0.35, 0.58, 220], [-X * 0.8, h * 0.5, 0.5, 420], [-X, -h * 0.5, 0.44, 600], [X * 0.6, -h * 0.1, 0.4, 860], [0, 0, 0.4, 1080]];
+  const suit = setInterval(() => { if (!p.isConnected || !gr.isConnected) return clearInterval(suit); const [x, y] = mid(p); FX.conf(x, y, 5, DOUX, 260); }, 70);
+  try { await q(an(p, vol.map(([x, y, s, r]) => ({ transform: a(x, y, s, r) })), 1750, { easing: "linear" })); } finally { clearInterval(suit); }
+  SON.pop();
+  // il reprend sa taille, prêt à exploser
+  bas.style.clipPath = "";
+  await q(an(p, [{ transform: a(0, 0, 0.4) }, { transform: a(0, 0, 1.14), offset: 0.6 }, { transform: "none" }], 420));
+  p.style.transformOrigin = "";
+  gr.remove();
+}
+// Chaque bébé a sa façon de se retourner : le hoquet, la sieste, le rot.
+export async function gag(i, { d, e, f, w, q, an, secoue, mid }) {
+  const [cx, cy, , h] = mid(e), dit = (mot, x, y, t) => bulle(d, an, mot, x, y, t);
+  const tourne = (ms) => {
+    f.style.transform = "rotateY(180deg)";
+    return an(f, [{ transform: "rotateY(0)" }, { transform: "rotateY(196deg)", offset: 0.75 }, { transform: "rotateY(180deg)" }], ms);
+  };
+  if (i === 0) {
+    for (let k = 0; k < 3; k++) {
+      SON.hic(k);
+      vib(25);
+      dit("Hic !", cx + (k % 2 ? 80 : -80), cy - h * 0.36, 38 + k * 6);
+      an(e, [{ transform: "none" }, { transform: `translateY(${-36 - k * 14}px) scale(.94,1.08) rotate(${k % 2 ? 5 : -5}deg)`, offset: 0.35 }, { transform: "scale(1.07,.93)", offset: 0.75 }, { transform: "none" }], 360);
+      if (k === 2) tourne(420);
+      await w(k === 2 ? 420 : 520);
+    }
+  } else if (i === 1) {
+    await q(an(e, [{ transform: "none" }, { transform: "rotate(9deg)", offset: 0.4 }, { transform: "rotate(7deg)", offset: 0.55 }, { transform: "rotate(20deg) translateY(14px)" }], 1050, { easing: "ease-in-out" }));
+    dit("Zzz…", cx + 90, cy - h * 0.34, 46);
+    SON.prout(0.5);
+    await q(an(e, [{ transform: "rotate(20deg) translateY(14px)" }, { transform: "rotate(23deg) translateY(18px) scale(1.03)" }, { transform: "rotate(20deg) translateY(14px)" }], 950));
+    dit("Hein ?!", cx - 70, cy - h * 0.36, 56);
+    SON.couic(4);
+    vib([60, 30, 60]);
+    secoue(10, 260);
+    an(e, [{ transform: "rotate(20deg) translateY(14px)" }, { transform: "translateY(-70px) rotate(-9deg) scale(1.1)", offset: 0.4 }, { transform: "scale(1.06,.94)", offset: 0.8 }, { transform: "none" }], 520);
+    await q(tourne(480));
+  } else {
+    SON.souffle(2);
+    await q(an(e, [{ transform: "none" }, { transform: "scale(1.2,.96)" }], 620));
+    await q(an(e, Array.from({ length: 14 }, (_, k) => ({ transform: `scale(1.2,.96) rotate(${(k % 2 ? 1 : -1) * 2}deg)` })), 460));
+    dit("Burp !", cx, cy - h * 0.3, 74);
+    SON.prout(0.35);
+    vib([140]);
+    secoue(18, 420);
+    an(e, [{ transform: "scale(1.2,.96)" }, { transform: "scale(.82,1.12) translateY(-26px)", offset: 0.4 }, { transform: "scale(1.06,.95)", offset: 0.75 }, { transform: "none" }], 520);
+    await q(tourne(480));
+  }
 }

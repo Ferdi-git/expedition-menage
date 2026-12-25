@@ -25,7 +25,7 @@ export const RARES = {
   p: { nom: "Panorama", chance: 1.2, niveau: 3, don: 10, prix: 120 }, d: { nom: "Dessinée", chance: 1.6, niveau: 3, don: 15, prix: 150 }, r: { nom: "Arc-en-ciel", chance: 0.3, niveau: 5, don: 60 }, o: { nom: "Or", chance: 0.2, niveau: 5, don: 100 },
 };
 // Le paquet divin : une famille entière d'un coup, rien que des versions rares ou brillantes. Les mêmes listes sont dans la base (menage_themes).
-export const DIVIN = 0.1, THEMES = {
+export const BEBES = 1.5, DIVIN = 0.1, THEMES = {
   chats: { nom: "Tous les chats", couleurs: ["#ff9a3d", "#ffd9a0", "#ff5d8f"], cartes: ["europeen-t", "noir-t", "roux-e", "siamois-r", "mainecoon-r", "ragdoll-o"] },
   chiens: { nom: "Tous les chiens", couleurs: ["#ffc23d", "#fff0b8", "#ff7a2f"], cartes: ["corgi-t", "husky-t", "golden-e", "labrador-r", "shiba-r", "berger-o"] },
   legendes: { nom: "Les créatures de légende", couleurs: ["#b79bff", "#8ffff2", "#ff8fe0"], cartes: ["licorne-b", "pegase-b", "griffon-b", "phenix-b", "dragon-b"] },
@@ -109,6 +109,8 @@ const TRIOS = [["panda", "roux", "macareux"], ["tigre", "golden", "ara"], ["ara"
 export const face = (n, sorte) => `<span class="pf"><span class="ph">${TRIOS[n % 6].map((k) => `<b><i style="${photo(PAR_CLE.get(k), "a", true)}"></i></b>`).join("")}</span><em><span>Animaux<br>du monde</span><small>${{ holo: "Booster Holo", dore: "Paquet doré" }[sorte] || "3 cartes"}</small></em><span class="vol"></span><span class="lu"></span></span>`;
 // Celui du paquet divin ne dit pas ce qu'il y a dedans : une étoile, et c'est tout.
 export const FACE_DIVINE = `<span class="pf"><svg class="etoile" viewBox="-50 -50 100 100"><path d="M0-48 9-14 34-34 14-9 48 0 14 9 34 34 9 14 0 48-9 14-34 34-14 9-48 0-14-9-34-34-9-14Z"/></svg><em><span>Paquet divin</span></em><span class="vol"></span><span class="lu"></span></span>`;
+// Celui du paquet bébé, qui se dandine : un caneton tout seul.
+export const FACE_BEBE = `<span class="pf"><span class="ph"><b><i style="${photo(PAR_CLE.get("canard"), "e", true)}"></i></b></span><em><span>Paquet bébé</span></em><span class="vol"></span><span class="lu"></span></span>`;
 export const paquet = (n, classe = "", sorte = "") => `<span class="pq ${classe} ${sorte}">${face(n, sorte)}</span>`;
 
 // ---------- Son, réglé sur chaque téléphone ----------

@@ -1,10 +1,10 @@
 // L'ouverture d'un paquet : on le déchire au doigt, il explose, puis chaque carte se retourne.
-import { LUEURS, etoiles, TOTAL, carte, classiques, face, FACE_DIVINE, fichier, garder, lireCarte, muet, niveau, photo, rare, rareDe, sorteDe, THEMES } from "./cartes.js";
+import { LUEURS, etoiles, TOTAL, carte, classiques, face, FACE_BEBE, FACE_DIVINE, fichier, garder, lireCarte, muet, niveau, photo, rare, rareDe, sorteDe, THEMES } from "./cartes.js";
 import { CALME, FX, SON, pencher, vib } from "./fx.js";
 import { crier, taireCri } from "./cris.js";
 import { aScene, nettoie, prepare, scene } from "./scenes.js";
 import { tirer } from "./surprises.js";
-import { divin, orCoule } from "./grands.js";
+import { bebes, divin, gag, orCoule } from "./grands.js";
 const app = document.getElementById("app"),
   $ = (s, r = document) => r.querySelector(s),
   att = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -29,8 +29,9 @@ export async function ouvrir(cartes, { avant = 0, reste = 0, n = 0, holo = false
   if (!theme) L.sort((a, b) => a.r - b.r || (a.v > b.v ? 1 : -1));
   const d = document.createElement("div");
   d.id = "ou";
-  // Que des légendaires : le paquet est doré. Doré ou divin, il a l'air ordinaire jusqu'à ce qu'on le déchire.
-  const dore = !theme && L[0].r >= 4,
+  // Que des légendaires : le paquet est doré. Doré, divin ou bébé, il a l'air ordinaire jusqu'à ce qu'on le déchire.
+  const bebe = cartes[0].sorte === "bebe",
+    dore = !theme && !bebe && L[0].r >= 4,
     sorte = dore && su ? "dore" : holo ? "holo" : "";
   d.className = sorte;
   d.setAttribute("role", "dialog");
@@ -138,7 +139,7 @@ export async function ouvrir(cartes, { avant = 0, reste = 0, n = 0, holo = false
             [0.6, 3],
             [0.82, 4],
           ])
-            if (t > s && cran < r && max >= r && !theme && (!dore || su)) {
+            if (t > s && cran < r && max >= r && !theme && !bebe && (!dore || su)) {
               cran = r;
               lum(r);
               $(".ha", d).style.opacity = 0.2 + r * 0.13;
@@ -195,7 +196,8 @@ export async function ouvrir(cartes, { avant = 0, reste = 0, n = 0, holo = false
     const outils = { d, sc, p, w, q, an, flash, secoue, mid };
     if (theme && !CALME) await divin({ ...outils, face: FACE_DIVINE });
     else if (dore && !CALME) await orCoule({ ...outils, peau: su ? null : face(n, "dore") });
-    if (dore) d.className = "dore";
+    else if (bebe && !CALME) await bebes({ ...outils, face: FACE_BEBE });
+    if (dore || bebe) d.className = dore ? "dore" : "poupon";
     SON.monte(max > 3 ? 0.75 : 0.38);
     FX.aspire(cx, cy - ph * 0.37, max * 14 + 16, COUL(max), max > 3 ? 0.75 : 0.4);
     const tr = max > 3 ? 760 : 380;
@@ -303,7 +305,7 @@ export async function ouvrir(cartes, { avant = 0, reste = 0, n = 0, holo = false
         FX.conf(app.clientWidth, app.clientHeight, 70, [...C, "#fff"], 1500, { a: -2.04, e: 0.35, d: 0.4 });
         if (r >= 5) setTimeout(() => d.isConnected && FX.pluie(110, C), 500);
       };
-      const surprise = theme ? null : tirer(x, v, r);
+      const surprise = theme || bebe ? null : tirer(x, v, r);
       if (theme) {
         // la famille défile vite : chaque carte tourne et éclate à ses couleurs, la dernière a le grand bouquet
         SON.monte(0.35);
@@ -328,6 +330,13 @@ export async function ouvrir(cartes, { avant = 0, reste = 0, n = 0, holo = false
           ry.style.opacity = 0.7;
         }
         await w(260);
+      } else if (bebe) {
+        au.classList.remove("on");
+        inf.innerHTML = "";
+        if (CALME) f.style.transform = "rotateY(180deg)";
+        else await gag(i, { d: sc, e, f, w, q, an, secoue, mid });
+        bouquet();
+        await w(200);
       } else if (surprise || aScene(v, r)) {
         // panorama, bébé, alt art, mythique et fantastique ont chacun leur scène ; pour les autres belles cartes, une scène au hasard
         pi.slice(i + 1).forEach((c) => (c.style.visibility = "hidden"));
@@ -511,7 +520,7 @@ export async function ouvrir(cartes, { avant = 0, reste = 0, n = 0, holo = false
   nettoie(d);
   const nv = L.filter((l) => l.nouv).length,
     nc = classiques(L.filter((l) => l.nouv).map((l) => ({ carte: l.id })));
-  sc.innerHTML = `<div class="fin${theme ? " famille" : ""}"><h1>${theme ? theme.nom : nv ? s(nv, "nouvelle") + (nv > 1 ? " cartes !" : " carte !") : "Que des doublons"}</h1><div class="gr">${L.map(({ x, v, n }) => carte(x, v, 0, n)).join("")}</div><div class="ba"><i style="width:${(av / TOTAL) * 100}%"></i></div><p class="cpt"><span class="n">${av}</span> cartes sur ${TOTAL}</p>${reste ? `<button class="bt" data-enc>Encore un paquet<small>il t’en reste ${reste}</small></button>` : ""}<button class="bt cl">Ranger dans l’album</button></div>`;
+  sc.innerHTML = `<div class="fin${theme ? " famille" : ""}"><h1>${theme ? theme.nom : bebe ? "Trois bébés !" : nv ? s(nv, "nouvelle") + (nv > 1 ? " cartes !" : " carte !") : "Que des doublons"}</h1><div class="gr">${L.map(({ x, v, n }) => carte(x, v, 0, n)).join("")}</div><div class="ba"><i style="width:${(av / TOTAL) * 100}%"></i></div><p class="cpt"><span class="n">${av}</span> cartes sur ${TOTAL}</p>${reste ? `<button class="bt" data-enc>Encore un paquet<small>il t’en reste ${reste}</small></button>` : ""}<button class="bt cl">Ranger dans l’album</button></div>`;
   [...sc.querySelectorAll(".gr .ct")].forEach((c, i) => {
     c.animate([{ transform: `translateY(70vh) rotate(${(i - 1) * 40}deg) scale(1.3)` }, { transform: "translateY(-7%) scale(1.05)", offset: 0.7 }, { transform: "none" }], {
       duration: CALME ? 1 : 520,

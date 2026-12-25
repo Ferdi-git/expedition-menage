@@ -6,7 +6,7 @@ import fs from "node:fs";
 import { ANIMAUX } from "../animaux.js";
 import { MOMENTS, FAITS } from "../faits.js";
 import { cle, TACHES } from "../regles.js";
-import { CHANCE, CHANCE_HOLO, BRILLANTES_HOLO, DON, PRIX, MANQUE, MONTE_LEGENDAIRE, MONTE_MYTHIQUE, BADGES, COLLECTIONS, RARES, RARES_LISTE, niveau, rare, lireCarte } from "../cartes.js";
+import { BEBES, CHANCE, CHANCE_HOLO, BRILLANTES_HOLO, DON, PRIX, MANQUE, MONTE_LEGENDAIRE, MONTE_MYTHIQUE, BADGES, COLLECTIONS, RARES, RARES_LISTE, niveau, rare, lireCarte } from "../cartes.js";
 
 const racine = process.env.PGLITE;
 test("la base", { skip: !racine && "PGLITE non défini" }, async (t) => {
@@ -105,12 +105,13 @@ test("la base", { skip: !racine && "PGLITE non défini" }, async (t) => {
     await db.exec("insert into menage_divins (couple_id, qui, des) select couple_id, user_id, now() + interval '99 years' from menage_membres");
     // Les chances, les garanties et les croquettes, sur 3000 paquets.
     await db.query("update menage_joueurs set bonus = 5000, sans = 0, sansm = 0, surprise = 1000000 where user_id = $1", [ana]);
-    const rangs = [0, 0, 0, 0, 0, 0, 0]; const versions = {}; let brillantes = 0, sansL = 0, sansM = 0, dons = (await joueur(ana)).croquettes;
+    const rangs = [0, 0, 0, 0, 0, 0, 0]; const versions = {}; let bebes = 0, brillantes = 0, sansL = 0, sansM = 0, dons = (await joueur(ana)).croquettes;
     for (let n = 0; n < 60; n++) {
       const l = (await db.transaction(async (tx) => { await tx.exec(`set local app.uid = '${ana}'`); return tx.query("select menage_ouvrir() l from generate_series(1, 50)"); })).rows;
       for (const { l: cartes } of l) {
         sansL = cartes.some((c) => /[ab]$/.test(c.carte) && c.rang >= 4) ? 0 : sansL + 1; sansM = cartes.some((c) => /[ab]$/.test(c.carte) && c.rang >= 5) ? 0 : sansM + 1;
         assert.ok(sansL < 15 && sansM < 60 && cartes[2].rang >= 2);
+        if (cartes[0].sorte) { bebes++; assert.ok(cartes.every((c) => c.carte.endsWith("-e") && c.rang === 4) && new Set(cartes.map((c) => c.carte)).size === 3); for (const c of cartes) dons += c.don; continue; }
         for (const c of cartes) {
           const { x, v } = lireCarte(c.carte), sp = rare(v); assert.equal(niveau(x, v), c.rang); dons += c.don;
           if (sp) { versions[sp.nom] = (versions[sp.nom] || 0) + 1; assert.ok(x.rang < 6); assert.equal(c.don, c.nouv ? 0 : sp.don); continue; }
@@ -119,7 +120,7 @@ test("la base", { skip: !racine && "PGLITE non défini" }, async (t) => {
       }
     }
     assert.equal((await joueur(ana)).croquettes, dons);
-    assert.ok(Math.abs(brillantes / 9000 - 0.1) < 0.02);
+    assert.ok(Math.abs(brillantes / 9000 - 0.1) < 0.02); assert.ok(Math.abs(bebes / 30 - BEBES) < 0.9, `${bebes} paquets bébé`);
     assert.ok(Math.abs(rangs[3] / 9000 - CHANCE[3] / 100) < 0.02 && rangs[4] / 9000 > 0.03 && rangs[5] / 9000 > 0.005 && rangs[5] / 9000 < 0.025 && rangs[6] > 4 && rangs[6] < 40, rangs.join());
     for (const s of Object.values(RARES)) assert.ok(Math.abs(versions[s.nom] / 86.4 - s.chance) < 0.45, `${s.nom} : ${versions[s.nom]}`);
   });
@@ -478,6 +479,17 @@ test("la base", { skip: !racine && "PGLITE non défini" }, async (t) => {
     await vues(); await ouvrir(ana); assert.ok(Math.abs((await vues())[0] - 0.003) < 1e-9);
     for (const q of ["select * from menage_divins", "select * from menage_themes", "insert into menage_divins (couple_id, qui) values (null, null)", "select menage_ouvrir_divin(null, false)"]) await refuse(comme(sam, q), /permission/);
     await db.exec(avant);
+  });
+
+  await t.test("le paquet bébé : trois bébés, jamais à la place d'une carte promise", async () => {
+    const avant = (await db.query("select pg_get_functiondef('public.menage_chance'::regproc) d")).rows[0].d, ouvrir = async (h = false) => (await comme(ana, "select menage_ouvrir($1) l", [h]))[0].l;
+    await db.exec(`create or replace function menage_chance(p double precision) returns boolean language sql volatile as $$ select p = ${BEBES / 100} $$`);
+    const regle = (q) => db.exec(`update menage_joueurs set bonus = 100000, holo = 5, sans = 3, sansm = 3, sansd = 3, surs = 0, secs = 4, dores = 0, surprise = 999999, ouvert_le = now() where true; ${q || ""}`);
+    await db.exec("delete from menage_cartes"); await regle(); const o = await joueur(ana), l = await ouvrir(), j = await joueur(ana);
+    assert.ok(l.length === 3 && l.every((c) => c.sorte === "bebe" && c.carte.endsWith("-e") && c.nouv)); assert.deepEqual([j.ouverts, j.sans, j.sansm, j.sansd, j.secs, j.holo], [o.ouverts + 1, 4, 4, 4, 0, 5]);
+    await ouvrir(true); assert.equal((await joueur(ana)).holo, 4);
+    await regle("update menage_joueurs set sans = 14"); let p = await ouvrir(); assert.ok(!p[0].sorte && p.some((c) => c.rang >= 4)); await regle("update menage_joueurs set surs = 1"); p = await ouvrir(); assert.ok(!p[0].sorte && p.every((c) => c.rang >= 4));
+    await refuse(comme(ana, "select menage_ouvrir_bebes(null, false)"), /permission/); await db.exec(avant);
   });
 
   await t.test("la bataille : choix secrets, meilleur des trois manches, rien n'est perdu", async () => {
