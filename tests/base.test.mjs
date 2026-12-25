@@ -297,6 +297,7 @@ test("la base", { skip: !racine && "PGLITE non défini" }, async (t) => {
   await t.test("ce qui manque sort plus, et la chance monte avec la malchance", async () => {
     const [{ couple_id: couple }] = (await db.query("select couple_id from menage_membres where user_id=$1", [ana])).rows;
     await db.exec("delete from menage_cartes; create or replace function menage_moment(p_quand timestamptz) returns text[] language sql stable as $$ select array[]::text[] $$");
+    await db.exec("update menage_joueurs set recents = '{}'");      // les derniers sortis reviennent moins : pas ici
     // À rareté égale : la moitié de l'album, puis la part des animaux qui manquent, avec et sans paquets secs.
     for (const [rang, secs] of [[1, 0], [3, 0], [4, 0], [4, 3], [5, 0]]) {
       const tous = ANIMAUX.filter((x) => x[3] === rang).map((x) => x[0]), eus = tous.slice(0, tous.length >> 1), N = 4000;
