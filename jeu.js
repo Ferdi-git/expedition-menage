@@ -75,16 +75,21 @@ export function annoncerChance(e) {
   c.garder(cle, n);
   if (n > vu) toast("Jour de chance ! Un paquet doré pour chacun de vous.");
 }
-// Un bel animal trouvé par l'autre depuis la dernière fois.
-export function annoncerTrouvailles(e) {
+// Un bel animal trouvé par l'autre depuis la dernière fois. Les cartes d'un paquet arrivent une par une : on attend la dernière.
+let bientot = 0;
+export const annoncerTrouvailles = (e) => { clearTimeout(bientot); bientot = setTimeout(trouvailles, 1200, e); };
+function trouvailles(e) {
   const cle = "em-cartes-" + e.moi, vu = Number(localStorage.getItem(cle)), dernier = Math.max(0, ...e.cartes.map((x) => Date.parse(x.cree)));
   if (document.hidden || dernier <= vu) return;
   c.garder(cle, dernier);
   if (!vu) return;
-  const belles = e.cartes.filter((k) => Date.parse(k.cree) > vu && k.qui && k.qui !== e.moi).map((k) => ({ qui: k.qui, ...c.lireCarte(k.carte) })).map((k) => ({ ...k, rang: k.x ? c.niveau(k.x, k.v) : 0 })).filter((k) => k.rang >= 4).sort((a, b) => b.rang - a.rang);
+  const siennes = e.cartes.filter((k) => k.qui && k.qui !== e.moi), neuves = siennes.filter((k) => Date.parse(k.cree) > vu);
+  const belles = neuves.map((k) => ({ qui: k.qui, ...c.lireCarte(k.carte) })).map((k) => ({ ...k, rang: k.x ? c.niveau(k.x, k.v) : 0 })).filter((k) => k.rang >= 4).sort((a, b) => b.rang - a.rang);
   if (!belles.length) return;
+  // toute une famille, dont au moins trois cartes d'un coup : c'était un paquet divin
+  const a = (l, x) => l.some((k) => k.carte === x), divin = Object.values(c.THEMES).find((t) => t.cartes.every((x) => a(siennes, x)) && t.cartes.filter((x) => a(neuves, x)).length > 2);
   const { qui, x, v } = belles[0], nom = e.membres.find((m) => m.user_id === qui)?.prenom || "L'autre";
-  toast(belles.length > 1 ? `${nom} a trouvé ${belles.length} cartes très rares, dont ${c.nomCarte(x, v)} !` : `${nom} a trouvé une carte ${c.sorteDe(x, v).toLowerCase()} : ${c.nomCarte(x, v)} !`);
+  toast(divin ? `${nom} a ouvert un paquet divin : ${divin.nom} !` : belles.length > 1 ? `${nom} a trouvé ${belles.length} cartes très rares, dont ${c.nomCarte(x, v)} !` : `${nom} a trouvé une carte ${c.sorteDe(x, v).toLowerCase()} : ${c.nomCarte(x, v)} !`);
 }
 
 // ---------- Les grands moments : une page terminée, une centaine de cartes ----------
@@ -295,6 +300,7 @@ function chances() {
     el("p", { textContent: `La dernière carte est au moins rare, ou épique dans un Holo. Un légendaire est sûr en ${c.SUR_LEGENDAIRE} paquets, un chat ou un chien en ${c.SUR_MYTHIQUE}. La chance monte avant : dès ${c.MONTE_LEGENDAIRE} paquets sans légendaire, dès ${c.MONTE_MYTHIQUE} sans mythique.` }),
     el("p", { textContent: "Un animal qui te manque sort plus souvent, surtout s'il est rare, si tu n'as rien eu de nouveau, ou s'il finit une page. Jamais deux fois le même animal dans un paquet." }),
     el("p", { textContent: "La chance s'équilibre entre vous deux : celui qui a eu moins de belles cartes, de paquets dorés ou d'animaux en a un peu plus." }),
+    el("p", { textContent: `Un paquet sur ${1 / (c.DIVIN / 100)} est divin : une famille entière d'un coup, rien que des versions rares ou brillantes.` }),
     el("p", { textContent: `Un paquet sur 100 au moins est doré (2 sur 100 pour les Holo) : trois cartes légendaires ou mythiques. Cette chance monte à chaque paquet. Et les jours où vous faites tous les deux une tâche, vous pouvez en gagner un chacun.` }),
     el("p", { textContent: "De temps en temps, un paquet normal est un booster Holo, et une carte échangée devient brillante." }),
     el("p", { textContent: "Certains animaux sortent un peu plus la nuit, le matin ou en hiver. Les chances de chaque rareté ne changent pas." }),

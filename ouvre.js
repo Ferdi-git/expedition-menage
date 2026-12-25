@@ -1,9 +1,10 @@
 // L'ouverture d'un paquet : on le déchire au doigt, il explose, puis chaque carte se retourne.
-import { LUEURS, etoiles, TOTAL, carte, classiques, face, fichier, garder, lireCarte, muet, niveau, photo, rare, rareDe, sorteDe } from "./cartes.js";
+import { LUEURS, etoiles, TOTAL, carte, classiques, face, faceDivine, fichier, garder, lireCarte, muet, niveau, photo, rare, rareDe, sorteDe, THEMES } from "./cartes.js";
 import { CALME, FX, SON, pencher, vib } from "./fx.js";
 import { crier, taireCri } from "./cris.js";
 import { aScene, nettoie, prepare, scene } from "./scenes.js";
 import { tirer } from "./surprises.js";
+import { divin, orCoule } from "./grands.js";
 const app = document.getElementById("app"),
   $ = (s, r = document) => r.querySelector(s),
   att = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -19,13 +20,16 @@ const RESS = "cubic-bezier(.2,1.6,.35,1)",
 // Rend true si on veut en ouvrir un autre.
 export async function ouvrir(cartes, { avant = 0, reste = 0, n = 0, holo = false } = {}) {
   SON.pret();
-  const L = cartes.map((c) => ({ ...lireCarte(c.carte), id: c.carte, nouv: c.nouv, don: c.don, n: c.n })).map((l) => ({ ...l, r: niveau(l.x, l.v) })).sort((a, b) => a.r - b.r || (a.v > b.v ? 1 : -1)),
+  const L = cartes.map((c) => ({ ...lireCarte(c.carte), id: c.carte, nouv: c.nouv, don: c.don, n: c.n })).map((l) => ({ ...l, r: niveau(l.x, l.v) })),
+    // Un paquet divin garde l'ordre de sa famille ; sinon la plus belle carte vient à la fin.
+    theme = THEMES[cartes[0].theme],
     max = Math.max(...L.map((l) => l.r)),
     av = avant;
+  if (!theme) L.sort((a, b) => a.r - b.r || (a.v > b.v ? 1 : -1));
   const d = document.createElement("div");
   d.id = "ou";
-  // Que des légendaires : le paquet est doré.
-  const sorte = L[0].r >= 4 ? "dore" : holo ? "holo" : "";
+  // Que des légendaires : le paquet est doré. Un paquet divin a l'air ordinaire, jusqu'à ce qu'on le déchire.
+  const sorte = !theme && L[0].r >= 4 ? "dore" : holo ? "holo" : "";
   d.className = sorte;
   d.setAttribute("role", "dialog");
   d.setAttribute("aria-label", "Ouverture du paquet");
@@ -132,7 +136,7 @@ export async function ouvrir(cartes, { avant = 0, reste = 0, n = 0, holo = false
             [0.6, 3],
             [0.82, 4],
           ])
-            if (t > s && cran < r && max >= r) {
+            if (t > s && cran < r && max >= r && !theme) {
               cran = r;
               lum(r);
               $(".ha", d).style.opacity = 0.2 + r * 0.13;
@@ -186,6 +190,9 @@ export async function ouvrir(cartes, { avant = 0, reste = 0, n = 0, holo = false
     an(bdr, [{ transform: bdr.style.transform }, { transform: `translate(${pw * 0.7}px,-70vh) rotate(260deg)`, opacity: 0.9 }], 650, {
       easing: "cubic-bezier(.2,.6,.5,1)",
     });
+    const outils = { d, sc, p, w, q, an, flash, secoue, mid };
+    if (theme && !CALME) await divin({ ...outils, theme, L, face: faceDivine(theme) });
+    else if (sorte === "dore" && !CALME) await orCoule(outils);
     SON.monte(max > 3 ? 0.75 : 0.38);
     FX.aspire(cx, cy - ph * 0.37, max * 14 + 16, COUL(max), max > 3 ? 0.75 : 0.4);
     const tr = max > 3 ? 760 : 380;
@@ -216,12 +223,14 @@ export async function ouvrir(cartes, { avant = 0, reste = 0, n = 0, holo = false
     dk.className = "dk";
     dk.innerHTML = L.map(
       ({ x, v, r }, i) =>
-        `<div class="pi" style="z-index:${3 - i}"><div class="au" style="--h:${LUEURS[r]}"></div><div class="til"><div class="fa"><div class="do">Animaux<br>du monde</div>${carte(x, v, 1)}</div></div></div>`,
+        `<div class="pi" style="z-index:${L.length - i}"><div class="au" style="--h:${LUEURS[r]}"></div><div class="til"><div class="fa"><div class="do">Animaux<br>du monde</div>${carte(x, v, 1)}</div></div></div>`,
     ).join("");
     sc.append(dk);
     sc.insertAdjacentHTML("beforeend", '<div class="inf"></div>');
     const pi = [...dk.children],
-      pose = (i) => `translate(${i * 7}px,${-i * 7}px) rotate(${i * 2.6}deg)`;
+      pas3 = 2 / (L.length - 1),
+      pose = (i) => `translate(${i * 7 * pas3}px,${-i * 7 * pas3}px) rotate(${i * 2.6 * pas3}deg)`,
+      ecart = (i) => i * pas3 - 1;
     an(p, [{ transform: "none" }, { transform: "translateY(-4%) scale(1.06,.96)", offset: 0.25 }, { transform: "translateY(130%) rotate(9deg)", opacity: 0.6 }], 620, {
       easing: "ease-in",
     });
@@ -232,8 +241,8 @@ export async function ouvrir(cartes, { avant = 0, reste = 0, n = 0, holo = false
             e,
             [
               { transform: "translateY(30%) scale(.5)", opacity: 0 },
-              { transform: `translate(${(i - 1) * 62}%,${-34 - (i == 1) * 12}%) rotate(${(i - 1) * 20}deg) scale(.86)`, opacity: 1, offset: 0.45 },
-              { transform: `translate(${(i - 1) * 66}%,${-37 - (i == 1) * 12}%) rotate(${(i - 1) * 23}deg) scale(.86)`, offset: 0.62 },
+              { transform: `translate(${ecart(i) * 62}%,${-46 + Math.abs(ecart(i)) * 12}%) rotate(${ecart(i) * 20}deg) scale(.86)`, opacity: 1, offset: 0.45 },
+              { transform: `translate(${ecart(i) * 66}%,${-49 + Math.abs(ecart(i)) * 12}%) rotate(${ecart(i) * 23}deg) scale(.86)`, offset: 0.62 },
               { transform: pose(i), opacity: 1 },
             ],
             880,
@@ -250,7 +259,7 @@ export async function ouvrir(cartes, { avant = 0, reste = 0, n = 0, holo = false
     $(".ha", d).style.opacity = 0.2;
     await q(Promise.race([Promise.all(im), att(4000)]));
     // 3. chaque carte se retourne, avec plus ou moins de suspense
-    for (let i = 0; i < 3; i++) {
+    for (let i = 0; i < L.length; i++) {
       const { x, v, r, nouv, don, n: total } = L[i],
         C = COUL(r),
         e = pi[i],
@@ -291,8 +300,32 @@ export async function ouvrir(cartes, { avant = 0, reste = 0, n = 0, holo = false
         FX.conf(app.clientWidth, app.clientHeight, 70, [...C, "#fff"], 1500, { a: -2.04, e: 0.35, d: 0.4 });
         if (r >= 5) setTimeout(() => d.isConnected && FX.pluie(110, C), 500);
       };
-      const surprise = tirer(x, v, r);
-      if (surprise || aScene(v, r)) {
+      const surprise = theme ? null : tirer(x, v, r);
+      if (theme) {
+        // la famille défile vite : chaque carte tourne et éclate à ses couleurs, la dernière a le grand bouquet
+        SON.monte(0.35);
+        FX.aspire(cx, cy, 50, theme.couleurs, 0.35);
+        await w(330);
+        SON.vent();
+        f.style.transform = "rotateY(180deg)";
+        an(f, [{ transform: "rotateY(0)" }, { transform: "rotateY(910deg)", offset: 0.8 }, { transform: "rotateY(900deg)" }], 640, { easing: "cubic-bezier(.3,.1,.3,1)" });
+        an(e, [{ transform: "scale(.95)" }, { transform: "translateY(-30px) scale(1.22)", offset: 0.55 }, { transform: "scale(.96)", offset: 0.85 }, { transform: "none" }], 720);
+        await w(470);
+        au.classList.remove("on");
+        if (i === L.length - 1) bouquet();
+        else {
+          SON.boum();
+          SON.gain(Math.min(3, 1 + i));
+          vib([60, 30, 60]);
+          flash(300, 0.6);
+          secoue(12 + i * 2, 380);
+          theme.couleurs.forEach((k, n) => FX.anneau(cx, cy, k, 300 + n * 70, 18, n * 0.07));
+          FX.feu(cx, cy, 80, theme.couleurs, 900);
+          FX.conf(cx, cy, 40, [...theme.couleurs, "#fff"], 900);
+          ry.style.opacity = 0.7;
+        }
+        await w(260);
+      } else if (surprise || aScene(v, r)) {
         // panorama, bébé, alt art, mythique et fantastique ont chacun leur scène ; pour les autres belles cartes, une scène au hasard
         pi.slice(i + 1).forEach((c) => (c.style.visibility = "hidden"));
         au.classList.remove("on");
@@ -471,10 +504,11 @@ export async function ouvrir(cartes, { avant = 0, reste = 0, n = 0, holo = false
   d.style.setProperty("--h", LUEURS[max]);
   $("[data-pa]", d).remove();
   $(".cut", d)?.remove();
+  $(".grand", d)?.remove();
   nettoie(d);
   const nv = L.filter((l) => l.nouv).length,
     nc = classiques(L.filter((l) => l.nouv).map((l) => ({ carte: l.id })));
-  sc.innerHTML = `<div class="fin"><h1>${nv ? s(nv, "nouvelle") + (nv > 1 ? " cartes !" : " carte !") : "Que des doublons"}</h1><div class="gr">${L.map(({ x, v, n }) => carte(x, v, 0, n)).join("")}</div><div class="ba"><i style="width:${(av / TOTAL) * 100}%"></i></div><p class="cpt"><span class="n">${av}</span> cartes sur ${TOTAL}</p>${reste ? `<button class="bt" data-enc>Encore un paquet<small>il t’en reste ${reste}</small></button>` : ""}<button class="bt cl">Ranger dans l’album</button></div>`;
+  sc.innerHTML = `<div class="fin${theme ? " famille" : ""}"><h1>${theme ? theme.nom : nv ? s(nv, "nouvelle") + (nv > 1 ? " cartes !" : " carte !") : "Que des doublons"}</h1><div class="gr">${L.map(({ x, v, n }) => carte(x, v, 0, n)).join("")}</div><div class="ba"><i style="width:${(av / TOTAL) * 100}%"></i></div><p class="cpt"><span class="n">${av}</span> cartes sur ${TOTAL}</p>${reste ? `<button class="bt" data-enc>Encore un paquet<small>il t’en reste ${reste}</small></button>` : ""}<button class="bt cl">Ranger dans l’album</button></div>`;
   [...sc.querySelectorAll(".gr .ct")].forEach((c, i) => {
     c.animate([{ transform: `translateY(70vh) rotate(${(i - 1) * 40}deg) scale(1.3)` }, { transform: "translateY(-7%) scale(1.05)", offset: 0.7 }, { transform: "none" }], {
       duration: CALME ? 1 : 520,

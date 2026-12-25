@@ -24,6 +24,17 @@ export const RARES = {
   t: { nom: "Alt art", chance: 0.65, niveau: 4, don: 30, prix: 300 }, e: { nom: "Bébé", chance: 0.65, niveau: 4, don: 30, prix: 300 },
   p: { nom: "Panorama", chance: 1.2, niveau: 3, don: 10, prix: 120 }, d: { nom: "Dessinée", chance: 1.6, niveau: 3, don: 15, prix: 150 }, r: { nom: "Arc-en-ciel", chance: 0.3, niveau: 5, don: 60 }, o: { nom: "Or", chance: 0.2, niveau: 5, don: 100 },
 };
+// Le paquet divin : une famille entière d'un coup, rien que des versions rares ou brillantes. Les mêmes listes sont dans la base (menage_themes).
+export const DIVIN = 0.1, THEMES = {
+  chats: { nom: "Tous les chats", couleurs: ["#ff9a3d", "#ffd9a0", "#ff5d8f"], cartes: ["europeen-t", "noir-t", "roux-e", "siamois-r", "mainecoon-r", "ragdoll-o"] },
+  chiens: { nom: "Tous les chiens", couleurs: ["#ffc23d", "#fff0b8", "#ff7a2f"], cartes: ["corgi-t", "husky-t", "golden-e", "labrador-r", "shiba-r", "berger-o"] },
+  legendes: { nom: "Les créatures de légende", couleurs: ["#b79bff", "#8ffff2", "#ff8fe0"], cartes: ["licorne-b", "pegase-b", "griffon-b", "phenix-b", "dragon-b"] },
+  fauves: { nom: "Les grands fauves", couleurs: ["#ff5a36", "#ffc23d", "#ffe9a8"], cartes: ["lynx-d", "jaguar-d", "leopard-d", "guepard-r", "tigre-t", "lion-t"] },
+  savane: { nom: "Toute la savane", couleurs: ["#ffb02e", "#ff6a3d", "#fff0b8"], cartes: ["hippopotame-d", "rhinoceros-d", "zebre-d", "lion-d", "girafe-t", "elephant-t"] },
+  froid: { nom: "Le grand froid", couleurs: ["#8fdcff", "#ffffff", "#6f9bff"], cartes: ["renne-d", "phoque-r", "orque-r", "beluga-o", "manchot-t", "ourspolaire-t"] },
+  ocean: { nom: "Le grand bleu", couleurs: ["#28b6ff", "#7dffe4", "#3d6bff"], cartes: ["otarie-d", "pieuvre-o", "requin-r", "tortuemer-t", "baleine-t", "dauphin-t"] },
+  bebes: { nom: "La crèche", couleurs: ["#ffb3d1", "#ffe08a", "#a8f0d0"], cartes: ["canard-e", "renard-e", "koala-e", "ourspolaire-e", "elephant-e", "lion-e"] },
+};
 export const rare = (v) => (v > "0" && v < "4" ? RARES.p : RARES[v]);
 // Celles qui ont leur photo, une par carte : un panorama en fait trois.
 export const RARES_LISTE = VERSIONS.flatMap(([cle, v, nom, auteur]) => (v === "p" ? ["1", "2", "3"] : [v]).map((k) => ({ x: PAR_CLE.get(cle), v: k, nom, auteur }))).map((k, i) => ({ ...k, i }));
@@ -96,6 +107,8 @@ export const manquante = (x, v) => `<span class="ct mq"><span><b>${v === "b" ? "
 
 const TRIOS = [["panda", "roux", "macareux"], ["tigre", "golden", "ara"], ["ara", "lion", "pandaroux"], ["girafe", "loup", "rainette"], ["loup", "corgi", "clown"], ["lion", "rainette", "lapin"]];
 export const face = (n, sorte) => `<span class="pf"><span class="ph">${TRIOS[n % 6].map((k) => `<b><i style="${photo(PAR_CLE.get(k), "a", true)}"></i></b>`).join("")}</span><em><span>Animaux<br>du monde</span><small>${{ holo: "Booster Holo", dore: "Paquet doré" }[sorte] || "3 cartes"}</small></em><span class="vol"></span><span class="lu"></span></span>`;
+// Celui du paquet divin montre toute la famille.
+export const faceDivine = (t) => `<span class="pf"><span class="ph">${t.cartes.slice(-6).map(lireCarte).map(({ x, v }) => `<b><i style="${photo(x, v, true)}"></i></b>`).join("")}</span><em><span>${t.nom}</span><small>Paquet divin</small></em><span class="vol"></span><span class="lu"></span></span>`;
 export const paquet = (n, classe = "", sorte = "") => `<span class="pq ${classe} ${sorte}">${face(n, sorte)}</span>`;
 
 // ---------- Son, réglé sur chaque téléphone ----------
