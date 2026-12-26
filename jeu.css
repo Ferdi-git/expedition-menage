@@ -141,6 +141,9 @@
   flex: 1;
   font-weight: 700;
 }
+.rebours {
+  font-variant-numeric: tabular-nums; white-space: nowrap;
+}
 .li small {
   font-weight: 500;
 }

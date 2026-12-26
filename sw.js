@@ -2,7 +2,7 @@
 // Un fichier changé : monter la version.
 const PHOTOS = "expedition-photos-1";      // les photos et les cris ne changent pas : gardées à part, une fois vues
 const COMPLETEES = ["animaux/g71.webp", "animaux/v7.webp"]; // planches qui ont reçu des animaux en plus : à reprendre sur le site
-const CACHE = "expedition-v19";
+const CACHE = "expedition-v20";
 const FICHIERS = ["./", "index.html", "themes.js", "kiosque.css", "style.css", "jeu.css", "surprises.css", "grands.css", "app.js", "jeu.js", "cartes.js", "animaux.js", "versions.js", "ouvre.js", "scenes.js", "surprises.js", "grands.js", "effets.js", "fiches.js", "fetes.js", "couleurs.js", "gestes.js", "soir.js", "echanges.js", "decor.js", "jouer.js", "bataille.js", "cachettes.js", "fusion.js", "souvenirs.js", "cris.js", "faits.js", "pioche.js", "fx.js", "outils.js", "regles.js", "store.js", "config.js", "supabase.js",
   "polices/fredoka5.woff2", "polices/fredoka7.woff2", "polices/unbounded.woff2",
   "manifest.webmanifest", "icon-180.png", "icon-192.png", "icon-512.png"];

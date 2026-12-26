@@ -249,7 +249,12 @@ function fiche(id, qui = store.etat().moi) {
 // L'heure du prochain booster gratuit, ou null s'il est prêt.
 const DOUZE = 12 * 3600e3;
 function prochainGratuit(e) { const le = joueur(e).cadeau_le, t = le ? Date.parse(le) + DOUZE : 0; return t > Date.now() ? new Date(t) : null; }
-const aQuelleHeure = (d) => `${r.iso(d) === r.iso(new Date()) ? "" : "demain "}à ${d.getHours()} h ${String(d.getMinutes()).padStart(2, "0")}`;
+// Le temps qui reste : « 11 h 05 », puis « 12 min 08 s » dans la dernière heure. Il avance tout seul à l'écran.
+export const tempsRestant = (ms) => { const s = Math.max(1, Math.ceil(ms / 1000)), m = Math.ceil(s / 60), d = (n) => String(n).padStart(2, "0"); return s >= 3600 ? `${Math.floor(m / 60)} h ${d(m % 60)}` : s >= 60 ? `${Math.floor(s / 60)} min ${d(s % 60)} s` : `${s} s`; };
+function rebours(fin) {
+  const b = el("b", { className: "rebours" }), h = setInterval(() => (b.isConnected ? avance() : clearInterval(h)), 1000), avance = () => { const t = tempsRestant(fin - Date.now()); if (b.textContent !== t) b.textContent = t; };
+  avance(); return b;
+}
 let reveil;
 function listeBonus(e) {
   const j = joueur(e), sem = r.lundi(new Date()), v = r.versDate(sem), avant = r.iso(new Date(v.getFullYear(), v.getMonth(), v.getDate() - 7)), miennes = e.taches.filter((x) => x.qui === e.moi);
@@ -278,7 +283,7 @@ async function prendre(b, ev) {
     toast(`${b.image ? `Badge « ${b.nom} » ! ` : b.animaux ? `Collection « ${b.nom} » ! ` : ""}+${b.holo ? pl(n, "booster") + " Holo" : pl(n, "paquet")}`);
   } catch (err) { surErreur(err); redessiner(); }
 }
-const ligne = (b, nom, gain) => el("div", { className: "li" }, el("div", {}, el("span", { textContent: nom }), b.but > 1 ? [jauge(b.fait / b.but), el("small", { textContent: `${b.fait} sur ${b.but}` })] : ""),
+const ligne = (b, nom, gain) => el("div", { className: "li" }, el("div", {}, el("span", {}, ...[nom].flat()), b.but > 1 ? [jauge(b.fait / b.but), el("small", { textContent: `${b.fait} sur ${b.but}` })] : ""),
   el("button", { type: "button", className: "bt", disabled: !pret(b), onclick: (ev) => prendre(b, ev), textContent: b.pris ? "Pris" : gain }));
 const badge = (b) => el("button", { type: "button", className: "badge" + (b.pris ? " gagne" : pret(b) ? " gagne pret" : ""), onclick: (ev) => (pret(b) ? prendre(b, ev) : toast(b.pris ? `Badge « ${b.nom} » gagné.` : `${b.nom} : ${b.fait} sur ${b.but}.`)) },
   el("span", {}, el("i", { style: c.image(b.image) })), b.nom, pret(b) ? el("b", { className: "bt-mini", textContent: "Prendre" }) : b.pris || b.but < 2 ? "" : el("small", { textContent: `${b.fait} sur ${b.but}` }));
@@ -286,7 +291,7 @@ export function ecranBonus(e) {
   const l = listeBonus(e), etat = piocheEtat(e), lui = e.membres.find((m) => m.user_id !== e.moi)?.prenom;
   const pioche = lui ? el("div", { className: "li" }, el("div", {}, el("span", { textContent: "Pioche merci" }), el("br"), el("small", { textContent: { prete: "Une carte cachée à choisir parmi cinq", prise: "Reviens demain", attend: `Dis merci à ${lui} pour une tâche` }[etat] })),
     el("button", { type: "button", className: "bt", disabled: etat !== "prete", onclick: lancerPioche, textContent: etat === "prise" ? "Prise" : "Piocher" })) : null;
-  return [ligne(l.jour, l.jour.pris ? `Booster gratuit : ${aQuelleHeure(prochainGratuit(e))}` : "Booster gratuit", "+1 Holo"), pioche,
+  return [ligne(l.jour, l.jour.pris ? ["Booster gratuit dans ", rebours(prochainGratuit(e))] : "Booster gratuit", "+1 Holo"), pioche,
     el("h2", { className: "rang" }, el("span", { textContent: "Mes badges" }), el("span", { textContent: `${l.badges.filter((b) => b.pris).length} / ${l.badges.length}` })),
     el("p", { className: "sous", textContent: "Chaque badge donne un booster Holo." }), el("div", { className: "badges" }, ...l.badges.map(badge)),
     el("h2", { textContent: "Cette semaine, à deux" }), ...l.semaine.map((b) => ligne(b, b.nom, "+" + pl(b.gain, "paquet"))),

@@ -186,8 +186,9 @@ const ecrire = (s, t, police, couleur = ENCRE, lignes = 1) => { const x = s.addT
 const ligne = (s) => { const l = s.addStack(); l.centerAlignContent(); return l; };
 function barre(w, t) {
   const l = ligne(w); l.backgroundColor = ENCRE; l.cornerRadius = 15; l.setPadding(8, 6, 8, 6);
-  l.addSpacer(null); ecrire(l, t, gras(15), BLANC); l.addSpacer(null);
+  l.addSpacer(null); t instanceof Date ? compte(l, t) : ecrire(l, t, gras(15), BLANC); l.addSpacer(null);
 }
+function compte(l, t) { const x = l.addDate(t); x.applyTimerStyle(); x.font = gras(15); x.textColor = BLANC; x.lineLimit = 1; x.centerAlignText(); }
 function image(s, im, w, h, rayon, cy) { const i = s.addImage(recadrer(im, w, h, cy)); i.imageSize = new Size(w, h); i.cornerRadius = rayon; return i; }
 const centre = (w, faire) => { const l = ligne(w); l.addSpacer(null); faire(l); l.addSpacer(null); };
 function degrade(couleurs) { const g = new LinearGradient(); g.colors = couleurs.map((x) => C(x)); g.locations = couleurs.map((_, i) => i / (couleurs.length - 1)); g.startPoint = new Point(0, 0); g.endPoint = new Point(1, 1); return g; }
@@ -218,7 +219,9 @@ const W9 = {
     w.setPadding(12, 12, 12, 12);
     centre(w, (l) => { const c = Math.min(92, COTE - 66), i = image(l, im, c, c, c / 2, 0.36); i.borderWidth = 3; i.borderColor = ENCRE; });
     w.addSpacer(null);
-    barre(w, pret ? "Holo prêt" : `À ${t.getHours()} h ${String(t.getMinutes()).padStart(2, "0")}`);
+    if (pret) return barre(w, "Holo prêt");
+    barre(w, t);                                             // le téléphone fait avancer le temps qui reste
+    w.refreshAfterDate = new Date(Math.min(+w.refreshAfterDate, +t + 1000));
   },
   async fait(w, e) {
     const d = annulable(), t = ligne(w);

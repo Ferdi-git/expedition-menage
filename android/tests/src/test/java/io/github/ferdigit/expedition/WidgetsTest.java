@@ -91,6 +91,7 @@ public class WidgetsTest {
     assertNull(d.prochainCadeau(pris));
     d.joueur.put("cadeau_le", "2026-12-24T09:40:00+00:00");
     assertEquals(pris.plusSeconds(12 * 3600), d.prochainCadeau(pris.plusSeconds(12 * 3600 - 1))); assertNull(d.prochainCadeau(pris.plusSeconds(12 * 3600)));
+    assertEquals("Dans 12 h", Dessin.reste(719)); assertEquals("Dans 2 h", Dessin.reste(90)); assertEquals("Dans 1 h", Dessin.reste(60)); assertEquals("Dans moins d'1 h", Dessin.reste(59));
     d.joueur.put("cadeau_le", JSONObject.NULL); assertNull(d.prochainCadeau(pris));
     assertEquals("3 tâches chacun est finie, il reste jours (3/5) et mercis (1/3)", "5 jours différents", d.quete(j).nom);
     assertEquals("faire a manger", Donnees.cle("🍳 Faire à manger")); assertEquals("faire la vaisselle", Donnees.cle("🍽️ Faire la vaisselle"));

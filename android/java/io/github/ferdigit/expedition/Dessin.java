@@ -14,11 +14,11 @@ import android.graphics.SweepGradient;
 import android.graphics.Typeface;
 import android.text.TextPaint;
 import org.json.JSONObject;
+import java.time.Duration;
 import java.time.Instant;
 import java.time.LocalDate;
-import java.time.ZoneId;
-import java.time.format.DateTimeFormatter;
 import java.util.List;
+import java.util.Locale;
 
 /** Le dessin des neuf widgets, en dp. Une image par widget : les lanceurs n'acceptent ni nos lettres, ni ces découpes. */
 final class Dessin {
@@ -168,13 +168,15 @@ final class Dessin {
   }
 
   // ---------- 2. Booster gratuit ----------
+  /** Le temps qui reste, arrondi : le widget n'est redessiné que toutes les 30 minutes environ. */
+  static String reste(long minutes) { return minutes < 60 ? "Dans moins d'1 h" : "Dans " + (minutes + 30) / 60 + " h"; }
   private void cadeau() {
     Instant suivant = d.prochainCadeau(Instant.now());
     boolean pret = suivant == null;
-    String heure = pret ? "" : DateTimeFormatter.ofPattern("H' h 'mm").withZone(ZoneId.systemDefault()).format(suivant);
-    texte = pret ? "Booster gratuit prêt" : "Prochain booster gratuit à " + heure;
+    String reste = pret ? "" : reste(Duration.between(Instant.now(), suivant).toMinutes());
+    texte = pret ? "Booster gratuit prêt" : "Prochain booster gratuit " + reste.toLowerCase(Locale.FRENCH);
     if (pret) g.drawPaint(holo()); else g.drawColor(JAUNE);
-    float bas = barre(pret ? "Booster Holo prêt" : "Prêt à " + heure), r = Math.min(w * .4f, (bas - 20) / 2);
+    float bas = barre(pret ? "Booster Holo prêt" : reste), r = Math.min(w * .4f, (bas - 20) / 2);
     g.drawCircle(w / 2, bas / 2 + 1, r + 2.5f, plein(ENCRE));
     poser(photo(pret ? "ara-a" : "koala-a", 2 * r), new RectF(w / 2 - r, bas / 2 + 1 - r, w / 2 + r, bas / 2 + 1 + r), r, .5f, pret ? .36f : .3f, CASE);
   }
