@@ -110,7 +110,7 @@ export function photo(x, v, grande) {
   return `background:url(animaux/v${Math.floor(x.i / 30)}.webp) ${(colonne / 9) * 100}% ${Math.floor(q / 5) * 20}%/1000% 600%`;
 }
 export const carte = (x, v, grande, n = 1) => `<span class="ct ${rare(v) ? `v${rare(v) === RARES.p ? "p" : v}` : `r${x.rang}${v === "b" ? " br" : ""}`}${etoiles(n) === 3 ? " max" : ""}"><span class="im" style="${photo(x, v, grande)}"></span>${rare(v) ? '<span class="ef"></span>' : ""}${grande && v === "t" ? `<span class="gv" style="--g:url(animaux/${x.cle}-g.webp)"></span>` : ""}<span class="no"><span>${nomCarte(x, v)}</span></span>${v === "b" ? '<span class="et">✦</span>' : ""}${n > 1 ? `<span class="ets">${"★".repeat(etoiles(n))}</span>` : ""}</span>`;
-export const manquante = (x, v) => `<span class="ct mq"><span><b>${v === "b" ? "✦" : "?"}</b><br>${nomCarte(x, v)}</span></span>`;
+export const manquante = (x, v) => `<span class="ct mq"><span><b>${x.i + 1}${v === "b" ? " ✦" : ""}</b><br>${nomCarte(x, v)}</span></span>`;
 
 const TRIOS = [["panda", "roux", "macareux"], ["tigre", "golden", "ara"], ["ara", "lion", "pandaroux"], ["girafe", "loup", "rainette"], ["loup", "corgi", "clown"], ["lion", "rainette", "lapin"]];
 export const face = (n, sorte) => `<span class="pf"><span class="ph">${TRIOS[n % 6].map((k) => `<b><i style="${photo(PAR_CLE.get(k), "a", true)}"></i></b>`).join("")}</span><em><span>Animaux<br>du monde</span><small>${{ holo: "Booster Holo", dore: "Paquet doré" }[sorte] || "3 cartes"}</small></em><span class="vol"></span><span class="lu"></span></span>`;

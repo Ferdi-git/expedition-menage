@@ -132,12 +132,14 @@ const lAutre = (e) => e.membres.find((m) => m.user_id !== e.moi), regarde = (e) 
 const collections = (e, qui = e.moi) => { const l = new Set(cartesDe(e, qui).map((x) => x.carte.split("-")[0])), pris = e.joueurs.find((x) => x.user_id === qui)?.pris || []; return c.COLLECTIONS.map((k) => ({ ...k, holo: true, but: k.animaux.length, fait: k.animaux.filter((x) => l.has(x.cle)).length, pris: pris.includes(k.id) })); };
 export const collectionsPretes = (e) => collections(e).filter(pret).length;
 export function ecranAlbum(e) {
-  const deux = (nom, liste, actuel, changer) => el("div", { className: `periode${liste.length === 2 ? " deux" : ""}`, role: "group", ariaLabel: nom, style: `--pos:${liste.findIndex(([k]) => k === actuel)}` }, ...liste.map(([k, texte]) => bouton(texte, () => { changer(k); redessiner(); }, { className: k === actuel ? "on" : "", ariaPressed: String(k === actuel) })));
+  const deux = (nom, liste, actuel, changer, classe = "") => el("div", { className: `periode${liste.length === 2 ? " deux" : ""}${classe}`, role: "group", ariaLabel: nom, style: `--pos:${liste.findIndex(([k]) => k === actuel)}` }, ...liste.map(([k, texte]) => bouton(texte, () => { changer(k); redessiner(); }, { className: k === actuel ? "on" : "", ariaPressed: String(k === actuel) })));
   const autre = lAutre(e), qui = regarde(e), n = c.classiques(cartesDe(e, qui));
   return [autre ? deux("Album", [[e.moi, "Mon album"], [autre.user_id, autre.prenom]], qui, (k) => { album = k; }) : null, el("p", { className: "compte" }, el("span", {}, roule("cartes" + qui, n), ` cartes sur ${c.TOTAL}`), qui === e.moi ? el("span", { className: "sous" }, roule("croquettes", joueur(e).croquettes || 0), " croquettes") : ""), jauge(n / c.TOTAL),
-    deux("Vue", [["cartes", "Cartes"], ["pages", "Collections"], ["rares", "Rares"]], vue, (k) => { vue = k; }), ...{ cartes: toutesLesCartes, pages: pagesCollections, rares: versionsRares }[vue](e, qui)].filter(Boolean);
+    deux("Vue", [["cartes", "Cartes"], ["pages", "Collections"], ["rares", "Rares"]], vue, (k) => { vue = k; }, " sommaire"), ...{ cartes: toutesLesCartes, pages: pagesCollections, rares: versionsRares }[vue](e, qui)].filter(Boolean);
 }
 const DECOR = { ferme: 5, foret: 1, jungle: 5, ocean: 1, papillons: 1, canape: 5, bassecour: 0, montagne: 1 };        // la photo floue derrière la page, choisie pour ses couleurs
+// Une planche de l'album : le nom, la couleur du cadre, le compte, puis les cartes. Celles qui manquent gardent leur case numérotée.
+const planche = (nom, compte, classe, ...contenu) => el("section", { className: "carte planche" }, el("h2", { className: "rang" }, classe && el("i", { className: classe }), el("span", { textContent: nom }), el("span", { textContent: compte })), ...contenu);
 function pagesCollections(e, qui) {
   const moi = qui === e.moi, a = new Map(cartesDe(e, qui).map((x) => [x.carte, x.n])), ordre = (k) => (pret(k) ? 0 : k.pris ? 2 : 1);
   return collections(e, qui).sort((x, y) => ordre(x) - ordre(y)).map((k) => el("section", { className: "carte page" }, el("i", { className: "flou", style: c.photo(k.animaux[DECOR[k.id] || 0], "a", false) }), el("div", { className: "tete-page" }, el("h2", { textContent: k.nom }), moi && pret(k) ? el("button", { type: "button", className: "bt", onclick: (ev) => prendre(k, ev), textContent: `+${k.gain} Holo` }) : el("b", { textContent: k.pris ? "Complète ✓" : `${k.fait} / ${k.but}` })),
@@ -148,11 +150,11 @@ function pagesCollections(e, qui) {
 function versionsRares(e, qui) {
   const a = new Map(cartesDe(e, qui).map((x) => [x.carte, x.n]));
   const case_ = (x, v) => { const id = `${x.cle}-${v}`, n = a.get(id) || 0; return el("button", { type: "button", onclick: () => fiche(id, qui), ariaLabel: `${c.nomCarte(x, v)}, ${c.rare(v).nom}${n ? "" : ", à trouver"}` }, html(n ? c.carte(x, v, false, n) : c.manquante(x, v))); };
-  const titre = (k, compte) => el("h2", { className: "rang" }, el("span", { textContent: k.nom }), el("span", { textContent: compte })), eues = (l) => l.filter(({ x, v }) => a.has(`${x.cle}-${v}`)).length;
+  const page = (v, compte, ...contenu) => planche(c.RARES[v].nom, compte, "v" + v, ...contenu), eues = (l) => l.filter(({ x, v }) => a.has(`${x.cle}-${v}`)).length;
   const liste = (v) => c.RARES_LISTE.filter((k) => c.rare(k.v) === c.RARES[v]), pano = liste("p");
-  return [...["t", "e", "d"].flatMap((v) => { const l = liste(v); return [titre(c.RARES[v], `${eues(l)} / ${l.length}`), el("div", { className: "gr" }, ...l.map((k) => case_(k.x, k.v)))]; }),
-    titre(c.RARES.p, `${eues(pano)} / ${pano.length}`), ...pano.filter((k) => k.v === "1").map((k) => el("div", { className: "pano" }, el("b", { textContent: k.nom }), el("div", { className: "gr" }, ...["1", "2", "3"].map((v) => case_(k.x, v))))),
-    ...["r", "o"].flatMap((v) => { const l = c.ANIMAUX_LISTE.filter((x) => a.has(`${x.cle}-${v}`)); return [titre(c.RARES[v], `${l.length} trouvée${r.s(l.length)}`), l.length ? el("div", { className: "gr" }, ...l.map((x) => case_(x, v))) : el("p", { className: "sous", textContent: "Tous les animaux peuvent sortir dans cette version." })]; })];
+  return [...["t", "e", "d"].flatMap((v) => { const l = liste(v); return page(v, `${eues(l)} / ${l.length}`, el("div", { className: "gr" }, ...l.map((k) => case_(k.x, k.v)))); }),
+    page("p", `${eues(pano)} / ${pano.length}`, ...pano.filter((k) => k.v === "1").map((k) => el("div", { className: "pano" }, el("b", { textContent: k.nom }), el("div", { className: "gr" }, ...["1", "2", "3"].map((v) => case_(k.x, v)))))),
+    ...["r", "o"].flatMap((v) => { const l = c.ANIMAUX_LISTE.filter((x) => a.has(`${x.cle}-${v}`)); return page(v, `${l.length} trouvée${r.s(l.length)}`, l.length ? el("div", { className: "gr" }, ...l.map((x) => case_(x, v))) : el("p", { className: "sous", textContent: "Tous les animaux peuvent sortir dans cette version." })); })];
 }
 // Chercher (le nom, le pays ou la région) et ranger par rareté, nom ou pays.
 const simple = (t) => t.normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/œ/g, "oe").replace(/[’']/g, " ").toLowerCase();
@@ -162,37 +164,33 @@ const groupesDe = (l) => {
   const alpha = (x, y) => x.nom.localeCompare(y.nom, "fr");
   if (tri === "nom") return [["De A à Z", [...l].sort(alpha)]];
   if (tri === "pays") return REGIONS.map((z) => [ZONES[z], l.filter((x) => FICHES[x.cle].zone === z).sort((x, y) => FICHES[x.cle].pays.localeCompare(FICHES[y.cle].pays, "fr") || alpha(x, y))]);
-  return [6, 5, 4, 3, 2, 1].map((rang) => [c.RANGS[rang], l.filter((x) => x.rang === rang)]);
+  return [6, 5, 4, 3, 2, 1].map((rang) => [c.RANGS[rang], l.filter((x) => x.rang === rang), "r" + rang]);
 };
 function toutesLesCartes(e, qui) {
   const a = new Map(cartesDe(e, qui).map((x) => [x.carte, x])), zone = el("div", { className: "resultats" });
   const remplir = () => {
     const mots = simple(champ.value).split(/\s+/).filter(Boolean), cherche = mots.length > 0;
     const l = c.ANIMAUX_LISTE.filter((x) => (cherche ? mots.every((m) => ` ${simple(`${x.nom} ${FICHES[x.cle].pays} ${ZONES[FICHES[x.cle].zone]}`)}`.includes(" " + m)) || simple(x.nom).includes(mots.join(" ")) : filtre === "tous" || x.groupe === filtre));
-    zone.replaceChildren(...groupesDe(l).filter(([, g]) => g.length).flatMap(([nom, g]) => {
+    zone.replaceChildren(...groupesDe(l).filter(([, g]) => g.length).map(([nom, g, classe]) => {
       const cartes = g.flatMap((x) => ["a", "b", ...(cherche ? VUES.slice(2).filter((v) => a.has(`${x.cle}-${v}`)) : [])].map((v) => [x, v]));
-      return [el("h2", { className: "rang" }, el("span", { textContent: nom }), el("span", { textContent: `${cartes.filter(([x, v]) => a.has(`${x.cle}-${v}`)).length} / ${cartes.length}` })),
+      return planche(nom, `${cartes.filter(([x, v]) => a.has(`${x.cle}-${v}`)).length} / ${cartes.length}`, classe,
         el("div", { className: "gr" }, ...cartes.map(([x, v]) => {
           const id = `${x.cle}-${v}`, n = a.get(id)?.n || 0, b = el("button", { type: "button", onclick: () => fiche(id, qui), ariaLabel: `${c.nomCarte(x, v)}${v === "b" ? " brillant" : c.rare(v) ? `, ${c.rare(v).nom}` : ""}${n ? "" : ", à trouver"}` }, html(n ? c.carte(x, v, false, n) : c.manquante(x, v)));
           b.dataset.id = id;
           return b;
-        }))];
+        })));
     }));
     if (!l.length) zone.replaceChildren(el("p", { className: "rien", textContent: "Aucun animal ne porte ce nom." }));
     trier.hidden = cherche;
   };
   const trier = el("div", { className: "fi", role: "group", ariaLabel: "Quels animaux" }, ...c.GROUPES.map(([k, nom]) => bouton(nom, () => { filtre = k; redessiner(); }, { className: k === filtre ? "on" : "", ariaPressed: String(k === filtre) })));
-  const ordres = [["rang", "Rareté"], ["nom", "Nom"], ["pays", "Pays"]], ordre = el("div", { className: "periode", role: "group", ariaLabel: "Ranger par", style: `--pos:${ordres.findIndex(([k]) => k === tri)}` }, ...ordres.map(([k, nom]) => bouton(nom, (ev) => {
-    if (k === tri) return;
-    tri = k; ordre.style.setProperty("--pos", ordres.findIndex(([o]) => o === k));
-    for (const b of ordre.children) { b.className = b === ev.currentTarget ? "on" : ""; b.ariaPressed = String(b === ev.currentTarget); }
-    ranger(zone, remplir);
-  }, { className: k === tri ? "on" : "", ariaPressed: String(k === tri) })));
+  const ordre = el("select", { ariaLabel: "Ranger par", onchange: () => { tri = ordre.value; ranger(zone, remplir); } }, ...[["rang", "Rareté"], ["nom", "Nom"], ["pays", "Pays"]].map(([k, nom]) => el("option", { value: k, textContent: nom, selected: k === tri })));
+  queueMicrotask(() => { const b = trier.querySelector(".on"); if (b) trier.scrollLeft = b.offsetLeft - (trier.clientWidth - b.offsetWidth) / 2; });       // le choix en cours reste visible
   // L'écran est refait quand l'autre note une tâche : on ne perd pas ce qui est en train d'être tapé.
   if (document.activeElement === champ) queueMicrotask(() => champ.isConnected && champ.focus());
   champ.oninput = remplir;
   remplir();
-  return [champ, ordre, trier, zone];
+  return [el("div", { className: "chercher" }, champ, ordre), trier, zone];
 }
 // Les cartes visibles glissent jusqu'à leur nouvelle place.
 function ranger(zone, changer) {
@@ -233,15 +231,15 @@ function fiche(id, qui = store.etat().moi) {
     window.themes.deCarte(id, x.nom, k); b.textContent = "Remettre les couleurs d'avant";
   };
   if (a && v === "t") { dessin.classList.add("penche"); dessin.onpointermove = dessin.onpointerdown = pencher(dessin, dessin); }
-  ouvrirFeuille([dessin, el("h3", { className: "centre", textContent: nom + (v === "b" ? " ✦" : ""), tabIndex: -1, autofocus: true }), tourner, el("p", { className: "sous centre", textContent: sp ? [sp.nom, v !== "e" && v !== "d" && c.rareDe(x, v)?.nom].filter(Boolean).join(" : ") : c.RANGS[x.rang] + (v === "b" ? ", version brillante" : "") }),
-    a ? [el("p", { className: "centre", textContent: x.fait }), quand(x.cle) && el("p", { className: "sous centre", textContent: `Sort un peu plus souvent ${quand(x.cle)}.` }), el("p", { className: "sous centre", textContent: `${pl(a.n, "exemplaire")}${c.etoiles(a.n) < 3 ? `, encore ${c.manque(a.n)} pour ${c.etoiles(a.n) ? "une étoile de plus" : "la première étoile"}` : ", toutes les étoiles !"}` }), el("p", { className: "sous centre", textContent: v === "d" ? "Carte à collectionner Allen & Ginter, vers 1890. The Metropolitan Museum of Art, domaine public." : auteur === "The Met" ? "Tapisserie du Metropolitan Museum of Art, domaine public." : `Photo : ${auteur.replace("*", "")}, ${flickr ? "Flickr, CC BY 2.0" : "Unsplash"}.` })]
+  ouvrirFeuille([dessin, el("h3", { className: "centre", textContent: nom + (v === "b" ? " ✦" : ""), tabIndex: -1, autofocus: true }), el("p", { className: "rarete" }, el("i", { className: sp ? "v" + (sp === c.RARES.p ? "p" : v) : "r" + x.rang }), sp ? [sp.nom, v !== "e" && v !== "d" && c.rareDe(x, v)?.nom].filter(Boolean).join(" : ") : c.RANGS[x.rang] + (v === "b" ? ", version brillante" : "")), tourner,
+    a ? [el("p", { className: "centre", textContent: x.fait }), quand(x.cle) && el("p", { className: "sous centre", textContent: `Sort un peu plus souvent ${quand(x.cle)}.` }), el("p", { className: "sous centre", textContent: `${pl(a.n, "exemplaire")}${c.etoiles(a.n) < 3 ? `, encore ${c.manque(a.n)} pour ${c.etoiles(a.n) ? "une étoile de plus" : "la première étoile"}` : ", toutes les étoiles !"}` })]
       : !moi || !prix ? null : el("button", { type: "button", className: "bt", disabled: sous < prix, onclick: choisir }, "Choisir cette carte", el("small", { textContent: `${prix} croquettes, tu en as ${sous}` })),
     autre && (moi ? aussi : !a || !aussi) ? el("p", { className: "sous centre", textContent: moi ? `${autre.prenom} l'a${a ? " aussi" : ""}.` : a ? "Il manque à ton album." : `${autre.prenom} ne l'a pas encore.` }) : null,
     a && aUnCri(x.cle) && v !== "e" ? bouton("Écouter son cri", () => crier(x.cle)) : null,
     a && autre && (moi ? cartesDe(e, autre.user_id).length : cartesDe(e).length) ? el("button", { type: "button", className: "bt", onclick: () => (moi ? commencer([id], []) : commencer([], [id])), textContent: moi ? "Échanger cette carte" : "Demander cette carte" }) : null,
     a && moi ? bouton(window.themes.carte() === id ? "Remettre les couleurs d'avant" : "L'app prend ses couleurs", habiller) : null,
     connu || !moi || sp ? null : bouton(voeu ? "Retirer mon vœu" : "♥ Faire un vœu", souhaiter), connu || voeu || !moi || sp ? null : el("p", { className: "sous centre", textContent: `Un seul vœu à la fois. Quand une carte ${c.RANGS[x.rang].toLowerCase()} sort, c'est lui ${c.VOEU} fois sur 100 au moins.` }),
-    a || !moi ? null : el("p", { className: "sous centre", textContent: "Les cartes en double donnent des croquettes." }), bouton("Fermer", fermerFeuille)].flat());
+    a || !moi ? null : el("p", { className: "sous centre", textContent: "Les cartes en double donnent des croquettes." }), bouton("Fermer", fermerFeuille), a && el("p", { className: "credit", textContent: v === "d" ? "Carte à collectionner Allen & Ginter, vers 1890. The Metropolitan Museum of Art, domaine public." : auteur === "The Met" ? "Tapisserie du Metropolitan Museum of Art, domaine public." : `Photo : ${auteur.replace("*", "")}, ${flickr ? "Flickr, CC BY 2.0" : "Unsplash"}.` })].flat());
 }
 
 // ---------- Bonus ----------
@@ -283,18 +281,18 @@ async function prendre(b, ev) {
     toast(`${b.image ? `Badge « ${b.nom} » ! ` : b.animaux ? `Collection « ${b.nom} » ! ` : ""}+${b.holo ? pl(n, "booster") + " Holo" : pl(n, "paquet")}`);
   } catch (err) { surErreur(err); redessiner(); }
 }
-const ligne = (b, nom, gain) => el("div", { className: "li" }, el("div", {}, el("span", {}, ...[nom].flat()), b.but > 1 ? [jauge(b.fait / b.but), el("small", { textContent: `${b.fait} sur ${b.but}` })] : ""),
+const mini = (sorte) => { const p = html(c.paquet(1, "mini", sorte)); p.ariaHidden = "true"; return p; };
+const ligne = (b, nom, gain) => el("div", { className: "li" }, mini(b.holo ? "holo" : ""), el("div", {}, el("span", {}, ...[nom].flat()), b.but > 1 ? [jauge(b.fait / b.but), el("small", { textContent: `${b.fait} sur ${b.but}` })] : ""),
   el("button", { type: "button", className: "bt", disabled: !pret(b), onclick: (ev) => prendre(b, ev), textContent: b.pris ? "Pris" : gain }));
 const badge = (b) => el("button", { type: "button", className: "badge" + (b.pris ? " gagne" : pret(b) ? " gagne pret" : ""), onclick: (ev) => (pret(b) ? prendre(b, ev) : toast(b.pris ? `Badge « ${b.nom} » gagné.` : `${b.nom} : ${b.fait} sur ${b.but}.`)) },
-  el("span", {}, el("i", { style: c.image(b.image) })), b.nom, pret(b) ? el("b", { className: "bt-mini", textContent: "Prendre" }) : b.pris || b.but < 2 ? "" : el("small", { textContent: `${b.fait} sur ${b.but}` }));
+  el("span", { style: `--p:${b.pris ? 1 : b.fait / b.but}` }, el("i", { style: c.image(b.image) })), b.nom, pret(b) ? el("b", { className: "bt-mini", textContent: "Prendre" }) : b.pris || b.but < 2 ? "" : el("small", { textContent: `${b.fait} sur ${b.but}` }));
 export function ecranBonus(e) {
   const l = listeBonus(e), etat = piocheEtat(e), lui = e.membres.find((m) => m.user_id !== e.moi)?.prenom;
-  const pioche = lui ? el("div", { className: "li" }, el("div", {}, el("span", { textContent: "Pioche merci" }), el("br"), el("small", { textContent: { prete: "Une carte cachée à choisir parmi cinq", prise: "Reviens demain", attend: `Dis merci à ${lui} pour une tâche` }[etat] })),
+  const pioche = lui ? el("div", { className: "li" }, el("span", { className: "do mini", ariaHidden: "true", textContent: "?" }), el("div", {}, el("span", { textContent: "Pioche merci" }), el("br"), el("small", { textContent: { prete: "Une carte cachée à choisir parmi cinq", prise: "Reviens demain", attend: `Dis merci à ${lui} pour une tâche` }[etat] })),
     el("button", { type: "button", className: "bt", disabled: etat !== "prete", onclick: lancerPioche, textContent: etat === "prise" ? "Prise" : "Piocher" })) : null;
   return [ligne(l.jour, l.jour.pris ? ["Booster gratuit dans ", rebours(prochainGratuit(e))] : "Booster gratuit", "+1 Holo"), pioche,
-    el("h2", { className: "rang" }, el("span", { textContent: "Mes badges" }), el("span", { textContent: `${l.badges.filter((b) => b.pris).length} / ${l.badges.length}` })),
-    el("p", { className: "sous", textContent: "Chaque badge donne un booster Holo." }), el("div", { className: "badges" }, ...l.badges.map(badge)),
     el("h2", { textContent: "Cette semaine, à deux" }), ...l.semaine.map((b) => ligne(b, b.nom, "+" + pl(b.gain, "paquet"))),
+    planche("Mes badges", `${l.badges.filter((b) => b.pris).length} / ${l.badges.length}`, "", el("p", { className: "sous", textContent: "Chaque badge donne un booster Holo." }), el("div", { className: "badges" }, ...[...l.badges].sort((x, y) => pret(y) - pret(x)).map(badge))),
     bouton("Les chances de tirage", chances, { className: "lien" }), bouton("Photos et sons", photographes, { className: "lien" })].filter(Boolean);
 }
 function chances() {

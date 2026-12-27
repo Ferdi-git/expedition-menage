@@ -103,21 +103,17 @@
   aspect-ratio: 1;
   border-radius: 50%;
   padding: 5px;
-  background: var(--slot);
+  background: conic-gradient(var(--bt) calc(var(--p, 0) * 1turn), var(--champ) 0);
 }
 .badge i {
   display: block;
   height: 100%;
   border-radius: 50%;
-  filter: grayscale(1);
-  opacity: 0.45;
-}
-.badge.gagne > span {
-  background: var(--pi);
+  box-shadow: 0 0 0 3px var(--pan);
+  filter: grayscale(1) contrast(0.7) brightness(1.15);
 }
 .badge.gagne i {
   filter: none;
-  opacity: 1;
 }
 .badge.pret > span {
   background: conic-gradient(#ff3d6e, #ff9a3d, #ffe14d, #3ddc84, #3da5ff, #b44dff, #ff3d6e);
@@ -184,23 +180,24 @@
   width: 100%;
   min-height: 58px;
   border-radius: var(--ra);
-  background: var(--bt);
-  color: var(--bti);
+  background: var(--ac);
+  color: var(--aci);
+  box-shadow: var(--relief);
   font-weight: 700;
   font-size: 20px;
   line-height: 1.15;
   padding: 6px 16px;
-  transition: transform 0.12s;
-}
-.bt:active {
-  transform: scale(0.95);
+  transition: transform 0.1s, box-shadow 0.1s;
 }
 .bt.cl {
   background: var(--b2);
   color: var(--b2i);
 }
 .bt:disabled {
-  opacity: 0.4;
+  opacity: 1;
+  background: var(--champ);
+  color: var(--doux);
+  box-shadow: none;
 }
 .bt small {
   display: block;
@@ -218,18 +215,27 @@
 .ba i {
   display: block;
   height: 100%;
-  background: var(--ac);
+  background: var(--bt);
   border-radius: 7px;
   transition: width 0.7s cubic-bezier(0.2, 1, 0.3, 1);
 }
 .fi {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  position: relative;
+  display: flex;
   gap: 7px;
+  min-height: 44px;
+  margin: 0 -14px;
+  padding: 0 14px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.fi::-webkit-scrollbar {
+  display: none;
 }
 .fi button {
+  flex: none;
   height: 44px;
-  border-radius: calc(var(--ra) * 0.7);
+  border-radius: 99px;
   background: var(--pu);
   font-weight: 700;
   font-size: 15px;
@@ -322,6 +328,96 @@
 }
 .jeu5 .ratee {
   opacity: 0.4;
+}
+/* Une planche de l'album : le papier, et des cases numérotées pour ce qui manque */
+.planche {
+  display: grid;
+  gap: 12px;
+  padding: 0 12px 14px;
+}
+.planche > .rang {
+  position: sticky;
+  top: -7px;
+  z-index: 4;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  margin: 0 -12px -4px;
+  padding: 13px 14px 9px;
+  border-radius: var(--ra) var(--ra) 0 0;
+  background: var(--pan);
+}
+.planche > .rang > span:last-child {
+  margin-left: auto;
+  color: var(--gr);
+  font-size: 17px;
+}
+.rang > i,
+.rarete > i {
+  position: relative;
+  flex: none;
+  width: 17px;
+  height: 22px;
+  border-radius: 5px;
+  overflow: hidden;
+  background: var(--c, var(--k, #a9a196));
+  box-shadow: inset 0 0 0 1px #0002;
+}
+.rang > i:is(.vt, .vp, .vr, .ve),
+.rarete > i:is(.vt, .vp, .vr, .ve) {
+  background: linear-gradient(135deg, #ff6fc4, #ffd84a, #5dffc9, #55a8ff);
+}
+.planche .ct.mq,
+.feuille .ct.mq {
+  background: color-mix(in srgb, var(--teinte) 20%, var(--pan)) !important;
+  border: 2px dashed color-mix(in srgb, var(--pi) 24%, var(--pan));
+  color: var(--gr);
+}
+.planche .ct.mq b,
+.feuille .ct.mq b {
+  color: color-mix(in srgb, var(--pi) 62%, var(--pan));
+}
+.carte.page .ct.mq {
+  background: #ffffff24 !important;
+  border: 2px dashed #ffffff5c;
+  color: #fff;
+}
+.chercher {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 8px;
+}
+.chercher > * {
+  background: var(--pan);
+  color: var(--pi);
+  --doux: var(--gr);
+}
+.chercher select {
+  min-height: 48px;
+  padding: 0 34px 0 16px;
+  border: 0;
+  border-radius: 16px;
+  font: 700 16px var(--fb);
+  -webkit-appearance: none;
+  appearance: none;
+  background: linear-gradient(45deg, #0000 50%, var(--pi) 50%) calc(100% - 20px) 55%/6px 6px no-repeat, linear-gradient(-45deg, #0000 50%, var(--pi) 50%) calc(100% - 14px) 55%/6px 6px no-repeat, var(--pan);
+}
+/* Le petit paquet ou la carte cachée, à gauche d'un bonus : ce qu'on va recevoir */
+.mini {
+  flex: none;
+  height: 66px !important;
+  max-width: none;
+  rotate: -4deg;
+}
+.pq.mini em,
+.pq.mini .lu {
+  display: none;
+}
+.do.mini {
+  width: 46px;
+  height: 62px !important;
+  box-shadow: inset 0 0 0 4px var(--pk2), 0 0 0 1px #0002;
+  font-size: 24px;
 }
 /* ---------- ouverture */
 #fx {

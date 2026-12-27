@@ -77,8 +77,6 @@
 .fin .roule i.va > span > span, .tf .roule i.va > span > span { color: inherit; }
 /* ---------- l'album */
 .resultats { display: grid; gap: 12px; }
-.resultats .rang { display: flex; justify-content: space-between; margin: 12px 2px 0; }
-#ecran > input[type="search"] { background: var(--pan); color: var(--pi); font-weight: 700; --doux: var(--gr); }
 .fi[hidden] { display: none; }
 .carte.page { overflow: clip; color: #fff; --doux: #fff; background: #333; isolation: isolate; }
 .carte.page > .flou { position: absolute; z-index: -1; left: -10%; top: 50%; width: 120%; aspect-ratio: 3/4; translate: 0 -50%; filter: blur(7px) brightness(.62) saturate(1.25); }

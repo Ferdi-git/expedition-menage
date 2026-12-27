@@ -6,6 +6,7 @@ import * as jouer from "./jouer.js";
 import { maintenir } from "./gestes.js";
 import { lancement } from "./fetes.js";
 import * as soir from "./soir.js";
+import { icone } from "./icones.js";
 import { $, el, bouton, toast, demander, ouvrirFeuille, fermerFeuille, confettis, photoCarree } from "./outils.js";
 
 let e = null;                   // l'état affiché (voir store.js) : { moi, email, membres, taches, cartes, joueurs, code, attente }
@@ -60,7 +61,7 @@ function afficher(anime) {
   $("#btn-profil").replaceChildren(avatar(e.moi, "moyen"));
   $("nav").replaceChildren(...ONGLETS.map(([o, nom]) => {
     const n = { paquets: p, menage: neuves, album: pages, jouer: jouer.aRepondre(e), bonus: b }[o];
-    return el("button", { type: "button", className: o === onglet ? "on" : "", onclick: () => aller(o), ariaLabel: n ? `${nom}, ${n}` : nom, ariaCurrent: o === onglet ? "page" : null }, nom, n ? el("i", { textContent: n > 99 ? "99+" : n }) : "");
+    return el("button", { type: "button", className: o === onglet ? "on" : "", onclick: () => aller(o), ariaLabel: n ? `${nom}, ${n}` : nom, ariaCurrent: o === onglet ? "page" : null }, el("span", { className: "ico" }, icone(o)), nom, n ? el("i", { textContent: n > 99 ? "99+" : n }) : "");
   }));
 }
 jeu.brancher(() => afficher(), aller);
@@ -79,11 +80,10 @@ function carteScores(sc, total) {
   return el("section", { className: "carte bilan" },
     el("div", { className: "scores" + (sc.length < 2 ? " seul" : "") }, ...sc.map((x) => {
       const m = membre(x.uid);
-      return el("div", { className: "score" + (x.tete ? " tete" : "") }, x.tete && el("span", { className: "couronne", role: "img", ariaLabel: "En tête", textContent: "👑" }),
-        avatar(x.uid, "grand"), el("b", { className: "nombre", textContent: x.n }), el("b", { textContent: m.prenom }),
-        el("small", { textContent: total ? `${x.pct} %` : "tâche" }));
+      return el("div", { className: "score" + (x.tete ? " tete" : "") }, el("span", { className: "portrait" }, avatar(x.uid, "grand"), x.tete && el("span", { className: "couronne", role: "img", ariaLabel: "En tête" }, icone("couronne"))),
+        el("b", { className: "nombre", textContent: x.n }), el("b", { className: "prenom", textContent: m.prenom }));
     })),
-    total && sc.length > 1 ? el("div", { className: "partage" }, ...sc.map((x) => el("i", { style: `width:${(x.n / total) * 100}%;background:${jeu.couleur(membre(x.uid))}` }))) : "",
+    total && sc.length > 1 ? el("div", { className: "partage" }, ...sc.filter((x) => x.n).map((x) => el("i", { style: `flex:${x.n};background:${jeu.couleur(membre(x.uid))}`, textContent: x.pct < 12 ? "" : `${x.pct} %` }))) : "",
     el("p", { className: "verdict", textContent: r.verdict(sc, e.moi, prenom) }));
 }
 
@@ -106,20 +106,24 @@ function choisirMot() {
 }
 const choixMot = (actuel, choisir) => el("div", { className: "puces trois" }, ...r.MOTS.map((m) => bouton(m, () => choisir(m), { className: m === actuel ? "on" : "", ariaPressed: String(m === actuel) })));
 
-const carteQuiFaitQuoi = (faites) => el("section", { className: "carte qui" }, ...r.quiFaitQuoi(faites, uids()).map((l) => el("div", { className: "ligne-tache" }, el("span", { textContent: l.tache }),
-  ...l.fois.map((x) => el("span", { className: "fois" + (x.n ? "" : " zero"), role: "img", ariaLabel: `${prenom(x.uid)} : ${x.n} fois` }, avatar(x.uid), String(x.n))))));
+// Chacun de son côté, comme les scores : son nombre, et sa part de la barre.
+const carteQuiFaitQuoi = (faites) => el("section", { className: "carte qui" + (uids().length < 2 ? " seul" : "") }, ...r.quiFaitQuoi(faites, uids()).map((l) => el("div", { className: "ligne-tache" },
+  el("div", {}, el("span", { textContent: l.tache }), el("div", { className: "partage fine" }, ...l.fois.filter((x) => x.n).map((x) => el("i", { style: `flex:${x.n};background:${jeu.couleur(membre(x.uid))}` })))),
+  ...l.fois.map((x) => el("span", { className: "fois" + (x.n ? "" : " zero"), role: "img", ariaLabel: `${prenom(x.uid)} : ${x.n} fois`, style: `--c:${jeu.couleur(membre(x.uid))}`, textContent: x.n })))));
 
 function lignesHistorique(faites) {
-  const lignes = faites.slice(0, combien).map((x) => {
+  const jours = new Map();        // rangées par jour
+  for (const x of faites.slice(0, combien)) {
     const nouveau = estNouveau(x);
-    const l = el("div", { className: "carte ligne" + (nouveau ? " nouvelle" : "") },
-      el("button", { type: "button", className: "ouvrir", onclick: () => ouvrirTache(x) }, avatar(x.qui, "moyen"), el("span", {}, el("b", { textContent: x.tache }), el("small", { textContent: `${prenom(x.qui)} · ${dateCourte(x.jour)}` }))));
+    const l = el("div", { className: "ligne" + (nouveau ? " nouvelle" : "") },
+      el("button", { type: "button", className: "ouvrir", onclick: () => ouvrirTache(x) }, avatar(x.qui, "moyen"), el("span", {}, el("b", { textContent: x.tache }), el("small", {}, prenom(x.qui), nouveau && el("span", { className: "nouveau", textContent: "nouveau" })))));
     // Le cœur : un bouton sur les tâches de l'autre, un simple signe sur les miennes quand j'ai été remercié.
     if (x.qui !== e.moi) l.append(bouton(x.merci ? "♥" : "♡", (ev) => direMerci(x, ev.currentTarget), { className: "merci" + (x.merci ? " on" : ""), ariaPressed: String(!!x.merci), ariaLabel: `Dire merci à ${prenom(x.qui)} pour ${x.tache}` }));
     else if (x.merci) l.append(el("span", { className: "merci-recu", textContent: "merci ♥" }));
-    if (nouveau) l.append(el("span", { className: "nouveau", textContent: "nouveau" }));
-    return l;
-  });
+    if (!jours.has(x.jour)) jours.set(x.jour, []);
+    jours.get(x.jour).push(l);
+  }
+  const lignes = [el("div", { className: "carte historique" }, ...[...jours].map(([jour, l]) => el("section", { className: "jour" }, el("h3", { textContent: r.majuscule(dateCourte(jour)) }), ...l)))];
   if (faites.length > combien) lignes.push(bouton("Voir plus", () => { combien += 50; afficher(); }));
   return lignes;
 }
@@ -147,20 +151,27 @@ function ouvrirTache(faite) {
   let tache = faite?.tache || "", qui = faite?.qui || e.moi;
   const proposees = r.propositions(e.taches), aujourdhui = r.iso(new Date());
   const autre = el("input", { placeholder: "Autre tâche (ex. 🪟 Vitres)", maxLength: 40, autocomplete: "off", enterKeyHint: "done", ariaLabel: "Autre tâche" });
-  const puces = el("div", { className: "choix" }), detail = el("p", { className: "sous detail" }), quiEst = el("div", { className: "puces deux" });
+  const puces = el("div", { className: "choix tuiles" }), detail = el("p", { className: "sous detail" }), quiEst = el("div", { className: "puces deux" }), quand = el("div", { className: "puces trois" });
   const dessiner = () => {
     detail.textContent = r.detail(tache);
-    puces.replaceChildren(...proposees.map((t) => { const on = !!tache && r.cle(t) === r.cle(tache); return bouton(t, () => { tache = on ? "" : t; autre.value = ""; dessiner(); }, { className: on ? "on" : "", ariaPressed: String(on) }); }));
+    puces.replaceChildren(...proposees.map((t) => { const on = !!tache && r.cle(t) === r.cle(tache); const [, dessus, nom] = t.match(/^(\P{L}+) (.+)$/u) || [null, "✨", t]; return el("button", { type: "button", className: on ? "on" : "", ariaPressed: String(on), onclick: () => { tache = on ? "" : t; autre.value = ""; dessiner(); } }, el("span", { className: "emoji", ariaHidden: "true", textContent: dessus }), nom); }));
     quiEst.replaceChildren(...[e.moi, ...uids().filter((u) => u !== e.moi)].map((u) => bouton(u === e.moi ? "Moi" : prenom(u), () => { qui = u; dessiner(); }, { className: qui === u ? "on" : "", ariaPressed: String(qui === u) })));
   };
   // Une tâche tapée qui existe déjà reprend le nom de la liste, pour être comptée avec les autres.
   autre.oninput = () => { const t = autre.value.trim(); tache = t && (proposees.find((p) => r.cle(p) === r.cle(t)) || r.majuscule(t)); dessiner(); };
   autre.onkeydown = (ev) => { if (ev.key === "Enter") { ev.preventDefault(); autre.blur(); } };
   dessiner();
-  const date = el("input", { type: "date", value: faite?.jour || aujourdhui, max: aujourdhui, required: true });
+  // Presque toujours aujourd'hui ou hier : un seul toucher. Sinon, la date.
+  const hier = new Date(), date = el("input", { type: "date", value: faite?.jour || aujourdhui, max: aujourdhui, required: true, ariaLabel: "Un autre jour" });
+  hier.setDate(hier.getDate() - 1);
+  const jours = [["Aujourd'hui", aujourdhui], ["Hier", r.iso(hier)]].map(([nom, j]) => [j, bouton(nom, () => { date.value = j; marquer(); })]);
+  const marquer = () => { for (const [j, b] of jours) { const on = date.value === j; b.className = on ? "on" : ""; b.ariaPressed = String(on); } date.className = jours.some(([j]) => j === date.value) ? "" : "on"; };
+  date.oninput = marquer;
+  quand.append(...jours.map(([, b]) => b), date);
+  marquer();
   ouvrirFeuille([el("h3", { textContent: faite ? "Tâche faite" : "On vient de faire…", tabIndex: -1, autofocus: true }), puces, detail, autre,
-    uids().length > 1 && el("div", { className: "groupe" }, "Par qui", quiEst), el("label", {}, "Quand", date),
-    el("div", { className: "actions" }, bouton("Annuler", fermerFeuille), faite ? el("button", { className: "principal", textContent: "Enregistrer" }) : maintenir("C'est fait !", () => { if (!tache) toast("Choisis une tâche."); return !!tache; })),
+    uids().length > 1 && el("div", { className: "groupe" }, "Par qui", quiEst), el("div", { className: "groupe" }, "Quand", quand),
+    el("div", { className: "actions colle" }, bouton("Annuler", fermerFeuille), faite ? el("button", { className: "principal", textContent: "Enregistrer" }) : maintenir("C'est fait !", () => { if (!tache) toast("Choisis une tâche."); return !!tache; })),
     faite && bouton("Supprimer", async () => {
       if (!await demander({ titre: "Supprimer cette tâche ?", texte: "Elle ne comptera plus, chez l'autre non plus.", oui: "Supprimer", non: "Garder" })) return;
       store.supprimerTache(faite.id); fermerFeuille();
