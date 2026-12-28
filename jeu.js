@@ -127,7 +127,7 @@ export async function lancerPioche() {
 
 // ---------- Album ----------
 const VUES = [..."abte123dro"];                          // la version montrée sur une page : la première qu'on a
-let filtre = "tous", tri = "rang", vue = "cartes", album = null;      // album : de qui on regarde l'album (null = le mien)
+let filtre = "tous", tri = "rang", vue = "cartes", album = null, rangeeA = 0;      // rangeeA : où on en était dans la rangée des familles ; album : de qui on regarde l'album (null = le mien)
 const lAutre = (e) => e.membres.find((m) => m.user_id !== e.moi), regarde = (e) => (album && lAutre(e)?.user_id === album ? album : e.moi);
 const collections = (e, qui = e.moi) => { const l = new Set(cartesDe(e, qui).map((x) => x.carte.split("-")[0])), pris = e.joueurs.find((x) => x.user_id === qui)?.pris || []; return c.COLLECTIONS.map((k) => ({ ...k, holo: true, but: k.animaux.length, fait: k.animaux.filter((x) => l.has(x.cle)).length, pris: pris.includes(k.id) })); };
 export const collectionsPretes = (e) => collections(e).filter(pret).length;
@@ -190,7 +190,8 @@ function toutesLesCartes(e, qui) {
   };
   const trier = el("div", { className: "fi", role: "group", ariaLabel: "Quels animaux" }, ...c.GROUPES.map(([k, nom]) => bouton(nom, () => { filtre = k; redessiner(); }, { className: k === filtre ? "on" : "", ariaPressed: String(k === filtre) })));
   const ordre = el("select", { ariaLabel: "Ranger par", onchange: () => { tri = ordre.value; ranger(zone, remplir); } }, ...[["rang", "Rareté"], ["nom", "Nom"], ["pays", "Pays"]].map(([k, nom]) => el("option", { value: k, textContent: nom, selected: k === tri })));
-  queueMicrotask(() => { const b = trier.querySelector(".on"); if (b) trier.scrollLeft = b.offsetLeft - (trier.clientWidth - b.offsetWidth) / 2; });       // le choix en cours reste visible
+  const doux = !matchMedia("(prefers-reduced-motion: reduce)").matches;
+  queueMicrotask(() => { const b = trier.querySelector(".on"); trier.scrollLeft = rangeeA; trier.onscroll = () => { rangeeA = trier.scrollLeft; }; if (b) trier.scrollTo({ left: b.offsetLeft - (trier.clientWidth - b.offsetWidth) / 2, behavior: doux ? "smooth" : "auto" }); });       // le choix en cours reste visible
   // L'écran est refait quand l'autre note une tâche : on ne perd pas ce qui est en train d'être tapé.
   if (document.activeElement === champ) queueMicrotask(() => champ.isConnected && champ.focus());
   champ.oninput = remplir;

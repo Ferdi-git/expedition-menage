@@ -12,7 +12,7 @@ HTML/CSS/JS sans compilation, Supabase pour les comptes et les données, GitHub 
 - `soir.js`, la fin de `sw.js` et `supabase/functions/menage-soir` : le message du soir.
 - `pioche.js` : la pioche merci (une carte cachée par jour, après avoir dit merci).
 - `store.js` : tout ce qui parle à Supabase, le mode hors ligne, la connexion.
-- `app.js`, `outils.js` : l'écran Ménage, le profil, la connexion.
+- `app.js`, `outils.js` : l'écran Ménage, le profil, la connexion. `outils.js` porte aussi la feuille du bas (elle suit le doigt), les messages et la pastille des choix ; `app.js`, la place gardée dans chaque onglet et le bouton retour du téléphone.
 - `taches.js` : changer la liste des tâches (ajouter, renommer, ranger, enlever). Elle est rangée dans `menage_membres.liste` ; `listeDe`, dans `regles.js`, dit comment elle se lit.
 - `icones.js` : les icônes des onglets (Phosphor Icons, licence MIT). Le rouge (`--ac`) veut dire « touche ici », le noir (`--bt`) « choisi ».
 - `kiosque.css` : couleurs, cartes et paquets. `style.css` : l'app. `jeu.css` : les écrans du jeu.

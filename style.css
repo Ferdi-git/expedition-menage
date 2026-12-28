@@ -1,10 +1,11 @@
 /* L'app autour du jeu : base, ménage, fenêtres. Les couleurs viennent du style choisi (kiosque.css). */
-html { background: var(--nuit); -webkit-text-size-adjust: 100%; height: 100%; }
+/* Les deux courbes de l'app : --sortie pour ce qui arrive ou répond, --feuille pour ce qui monte du bas. */
+html { --sortie: cubic-bezier(.23, 1, .32, 1); --feuille: cubic-bezier(.32, .72, 0, 1); overscroll-behavior: none; background: var(--nuit); -webkit-text-size-adjust: 100%; height: 100%; }
 body {
   --relief: inset 0 -4px 0 #00000030;
   --texte: var(--ink); --doux: color-mix(in srgb, var(--ink) 80%, var(--bg)); --carte: var(--pan); --champ: var(--pu); --bord: color-mix(in srgb, var(--pi) 16%, var(--pan));
   --accent: var(--ac); --lien: var(--ink); --rouge: var(--ink); --badge: color-mix(in srgb, var(--teinte) 30%, var(--pan)); --ombre: 0 2px 0 color-mix(in srgb, var(--ink) 12%, #0000);
-  height: 100%; overflow: hidden; background: var(--bg); color: var(--ink); font: 500 17px/1.35 var(--fb), system-ui, sans-serif; overflow-wrap: break-word;
+  height: 100%; overflow: hidden; overscroll-behavior: none; background: var(--bg); color: var(--ink); font: 500 17px/1.35 var(--fb), system-ui, sans-serif; overflow-wrap: break-word;
 }
 /* Sur un panneau, le texte prend la couleur du panneau. */
 .carte, .li, .periode, .feuille > form, .alerte > form { --texte: var(--pi); --doux: color-mix(in srgb, var(--gr) 75%, var(--pi)); --champ: color-mix(in srgb, var(--teinte) 26%, var(--pan)); --lien: var(--pi); --rouge: color-mix(in srgb, #d3202f 75%, var(--pi)); color: var(--pi); }
@@ -17,8 +18,10 @@ h1 { font-size: var(--tz); } h2 { font-size: calc(var(--tz) * .74); } h3 { font-
 h3:focus { outline: none; }
 small { font-size: 13px; } small:not(.pq small, .bt small) { color: var(--doux); }
 button, input { font: inherit; color: inherit; }
-:where(button) { cursor: pointer; min-height: 44px; background: var(--champ); border: 0; border-radius: calc(var(--ra) * .8); padding: 10px 16px; font-weight: 700; touch-action: manipulation; transition: transform .12s; }
-:where(button):active { transform: scale(.96); }
+:where(button) { cursor: pointer; min-height: 44px; background: var(--champ); border: 0; border-radius: calc(var(--ra) * .8); padding: 10px 16px; font-weight: 700; touch-action: manipulation; transition: transform .16s var(--sortie); }
+/* Un doigt qui reste appuyé sur un bouton ne sélectionne pas son texte. Le reste se copie toujours. */
+button, header, .poignee { user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+:where(button):active { transform: scale(.97); }
 :where(button):disabled { opacity: .55; }
 .principal:active:not(:disabled), .bt:active:not(:disabled) { transform: translateY(3px); box-shadow: inset 0 -1px 0 #00000030; }
 :focus-visible { outline: 3px solid var(--lien); outline-offset: 2px; }
@@ -51,7 +54,8 @@ label input, .groupe button { color: var(--texte); }
 /* Les quatre écrans : titre en haut, contenu qui défile, onglets en bas */
 #app { position: relative; height: 100dvh; max-width: 480px; margin: auto; display: flex; flex-direction: column; overflow: hidden; background: var(--bg); }
 #accueil input { --champ: var(--pan); color: var(--pi); } #accueil input::placeholder { color: var(--gr); }
-header { position: relative; z-index: 2; display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: calc(12px + env(safe-area-inset-top)) 16px 6px; }
+header { position: relative; z-index: 2; display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: calc(12px + env(safe-area-inset-top)) 16px 6px; box-shadow: 0 0 0 #0000; transition: box-shadow .2s; }
+.defile > header { box-shadow: 0 1px 0 color-mix(in srgb, var(--ink) 16%, var(--bg)), 0 6px 12px -6px color-mix(in srgb, var(--ink) 30%, #0000); }
 #jeton { margin-left: auto; font-size: 15px; font-weight: 500; } #jeton b { font-size: 17px; }
 #btn-profil .avatar { box-shadow: 0 0 0 3px var(--pan); }
 #btn-profil { background: none; padding: 2px; min-width: 44px; display: grid; place-items: center; }
@@ -61,7 +65,7 @@ header { position: relative; z-index: 2; display: flex; justify-content: space-b
 nav { position: relative; z-index: 3; display: flex; background: var(--pan); padding: 6px 6px max(8px, env(safe-area-inset-bottom)); }
 nav button { flex: 1; height: 58px; padding: 0; background: none; font-size: 14px; font-weight: 500; line-height: 1; color: var(--gr); position: relative; display: grid; justify-items: center; align-content: center; gap: 4px; }
 .icone { display: block; width: 25px; height: 25px; fill: currentColor; }
-.ico { display: grid; place-items: center; width: 56px; height: 32px; border-radius: 16px; } nav .on { color: var(--pi); font-weight: 700; } nav .on .ico { background: var(--bt); color: var(--bti); }
+.ico { display: grid; place-items: center; width: 56px; height: 32px; border-radius: 16px; transition: background-color .15s, color .15s; } nav .on { color: var(--pi); font-weight: 700; } nav .on .ico { background: var(--bt); color: var(--bti); }
 nav i { position: absolute; top: 0; left: calc(50% + 8px); background: var(--ac); color: var(--aci); font-style: normal; font-size: 13px; min-width: 21px; line-height: 21px; border-radius: 11px; padding: 0 5px; box-shadow: 0 0 0 2px var(--pan); }
 .carte { position: relative; background: var(--carte); border-radius: var(--ra); padding: 16px; box-shadow: var(--ombre); }
 .rien { text-align: center; color: var(--doux); padding: 28px 16px; }
@@ -133,17 +137,22 @@ html[data-theme="nuit"] .albums .on .ba i { background: currentColor; }
 
 /* Fenêtres */
 dialog { font: inherit; border: 0; padding: 0; background: none; color: var(--texte); max-width: none; max-height: none; overflow: visible; }
-dialog::backdrop { background: #1a0d12a6; }
+dialog::backdrop { background: #1a0d12a6; opacity: 0; transition: opacity .26s, display .26s allow-discrete, overlay .26s allow-discrete; }
+dialog[open]::backdrop { opacity: 1; }
+@starting-style { dialog[open]::backdrop { opacity: 0; } }
+/* Une fenêtre qui se ferme reste à l'écran le temps de partir, sans gêner les doigts. */
+dialog:not([open]), dialog:not([open])::backdrop { pointer-events: none; }
 html:has(dialog[open]) { overflow: hidden; }
-.feuille { margin: auto auto 0; width: 100%; max-width: 480px; }
-.feuille[open] > form { animation: glisse .32s cubic-bezier(.2, .8, .3, 1); }
-@keyframes glisse { from { transform: translateY(100%); } }
-.feuille > form { background: var(--carte); border-radius: calc(var(--ra) * 1.4) calc(var(--ra) * 1.4) 0 0; padding: 10px 20px calc(18px + env(safe-area-inset-bottom)); display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; max-height: 92dvh; overflow-y: auto; overscroll-behavior: contain; transition: transform .2s; }
+.feuille { position: fixed; z-index: 40; inset: auto 0 0; margin: 0 auto; width: 100%; max-width: 480px; transition: display .26s allow-discrete, overlay .26s allow-discrete; }
+.feuille > form { transform: translateY(100%); transition: transform .26s var(--feuille); }
+.feuille[open] > form { transform: none; transition-duration: .4s; }
+@starting-style { .feuille[open] > form { transform: translateY(100%); } }
+.feuille > form { background: var(--carte); border-radius: calc(var(--ra) * 1.4) calc(var(--ra) * 1.4) 0 0; padding: 10px 20px calc(18px + env(safe-area-inset-bottom)); display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; max-height: 92dvh; overflow-y: auto; overscroll-behavior: contain; box-shadow: 0 40px 0 var(--carte); }
 /* La liste des tâches */
 .tete-feuille { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
 .modifier { flex: none; display: flex; align-items: center; gap: 6px; border-radius: 99px; padding: 6px 14px 6px 10px; font-size: 15px; } .modifier .icone { width: 19px; height: 19px; }
 .rangees { display: grid; gap: 6px; }
-.rangee { display: flex; align-items: center; border-radius: 16px; background: color-mix(in srgb, var(--pi) 7%, var(--pan)); }
+.rangee { display: flex; align-items: center; border-radius: 16px; background: color-mix(in srgb, var(--pi) 7%, var(--pan)); transition: background-color .16s, box-shadow .16s; }
 .rangee > :first-child { flex: 1; display: flex; align-items: center; gap: 12px; padding: 6px 4px 6px 14px; background: none; text-align: left; font-weight: 500; line-height: 1.2; }
 .saisir { flex: none; width: 50px; padding: 0; display: grid; place-items: center; background: none; color: var(--gr); touch-action: none; cursor: grab; }
 .rangee.tenue { position: relative; z-index: 2; background: var(--bt); color: var(--bti); box-shadow: 0 8px 20px #0004; } .rangee.tenue .saisir { color: inherit; }
@@ -163,10 +172,14 @@ html:has(dialog[open]) { overflow: hidden; }
 .puces { display: grid; gap: 8px; } .deux { grid-template-columns: 1fr 1fr; } .trois { grid-template-columns: repeat(3, 1fr); }
 .tete-profil { display: flex; align-items: center; gap: 16px; padding-top: 4px; } .photo { display: flex; flex-wrap: wrap; gap: 8px; } .photo button { font-size: 14px; }
 .feuille ol { padding-left: 22px; display: grid; gap: 10px; }
-.alerte { margin: auto; width: calc(100% - 40px); max-width: 340px; }
+.alerte { position: fixed; z-index: 41; inset: 0; margin: auto; height: fit-content; width: calc(100% - 40px); max-width: 340px; opacity: 0; transform: scale(.95); transition: opacity .16s, transform .16s var(--sortie), display .16s allow-discrete, overlay .16s allow-discrete; }
+.alerte[open] { opacity: 1; transform: none; transition-duration: .22s; }
+@starting-style { .alerte[open] { opacity: 0; transform: scale(.95); } }
 .alerte > form { background: var(--carte); border-radius: 28px; padding: 24px 20px 18px; text-align: center; display: grid; gap: 10px; } .alerte .actions { grid-template-columns: 1fr 1fr; margin-top: 6px; }
-#toast { position: fixed; inset: calc(12px + env(safe-area-inset-top)) 16px auto; margin: 0 auto; width: fit-content; max-width: min(480px, calc(100% - 32px)); border: 0; background: var(--nuit); color: #fff; border-radius: 18px; padding: 12px 18px; font-weight: 700; text-align: center; box-shadow: 0 8px 24px #0004; }
-#toast:popover-open { animation: tombe .25s; } @keyframes tombe { from { opacity: 0; transform: translateY(-16px); } }
+#toast { position: fixed; inset: calc(12px + env(safe-area-inset-top)) 16px auto; margin: 0 auto; width: fit-content; max-width: min(480px, calc(100% - 32px)); border: 0; background: var(--nuit); color: #fff; border-radius: 18px; padding: 12px 18px; font-weight: 700; text-align: center; box-shadow: 0 8px 24px #0004; touch-action: none; user-select: none; -webkit-user-select: none;
+  opacity: 0; transform: translateY(-150%); transition: transform .3s var(--sortie), opacity .3s, display .3s allow-discrete, overlay .3s allow-discrete; }
+#toast:popover-open { opacity: 1; transform: none; }
+@starting-style { #toast:popover-open { opacity: 0; transform: translateY(-150%); } }
 
 .confetti { position: fixed; z-index: 25; width: 8px; height: 12px; border-radius: 2px; background: var(--c); pointer-events: none; animation: confetti 1.3s cubic-bezier(.15, .7, .4, 1) forwards; }
 .confetti.en-forme { width: auto; height: auto; background: none; color: var(--c); font-style: normal; font-size: 19px; line-height: 1; }
@@ -177,5 +190,7 @@ html:has(dialog[open]) { overflow: hidden; }
 .themes button { display: flex; align-items: center; gap: 8px; padding: 8px 10px; font-size: 15px; font-weight: 500; }
 .themes i { flex: none; width: 24px; height: 24px; border-radius: 50%; box-shadow: inset 0 0 0 1px #0003; }
 .themes .on { box-shadow: 0 0 0 3px var(--lien); font-weight: 700; }
+/* Clavier ouvert dans l'album : la place va aux cartes, pas aux onglets. */
+@media (max-height: 480px) and (pointer: coarse) { #app:has(#ecran input:focus) nav { display: none; } }
 /* Petits téléphones : aucun mot coupé */
 @media (max-width: 350px) { .periode.sommaire button { font-size: 16px; } .offres .li { gap: 10px 8px; font-size: 15px; } .offres .mini { height: 52px !important; } .offres .do.mini { width: 38px; } }

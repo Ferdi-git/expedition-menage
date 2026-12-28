@@ -8,7 +8,9 @@ import { ouvrirListe } from "./taches.js";
 import { lancement } from "./fetes.js";
 import * as soir from "./soir.js";
 import { icone } from "./icones.js";
-import { $, el, bouton, toast, demander, ouvrirFeuille, fermerFeuille, confettis, photoCarree } from "./outils.js";
+import { $, el, bouton, toast, demander, ouvrirFeuille, fermerFeuille, confettis, calme, photoCarree, glisserChoix } from "./outils.js";
+import { occupe as enScene } from "./decor.js";
+import { vib } from "./fx.js";
 
 let e = null;                   // l'état affiché (voir store.js) : { moi, email, membres, taches, cartes, joueurs, code, attente }
 let onglet = "paquets";
@@ -45,7 +47,46 @@ function noterVisite() {
 
 // ---------- Les cinq écrans ----------
 const ONGLETS = [["paquets", "Paquets"], ["menage", "Ménage"], ["album", "Album"], ["jouer", "Jouer"], ["bonus", "Bonus"]];
-function aller(o) { onglet = o; combien = 20; afficher(true); $("#ecran").scrollTop = 0; }
+const hauteurs = {};             // où on en était dans chaque onglet
+function aller(o) { hauteurs[onglet] = $("#ecran").scrollTop; onglet = o; combien = 20; afficher(true); $("#ecran").scrollTop = 0; retenir(); }
+// Les onglets du bas : on retrouve l'écran où on l'avait laissé. Toucher l'onglet déjà ouvert remonte en haut.
+function toucherOnglet(o) {
+  const ecran = $("#ecran");
+  if (o === onglet) return ecran.scrollTo({ top: 0, behavior: calme() ? "auto" : "smooth" });
+  hauteurs[onglet] = ecran.scrollTop; onglet = o;
+  afficher(true); ecran.scrollTop = hauteurs[o] || 0; retenir();
+}
+// Le bouton retour du téléphone ramène à Paquets, puis quitte l'app. Une seule étape dans l'historique, quel que soit l'onglet.
+let enRetour = false;
+function retenir() {
+  if (enRetour) return;
+  const la = !!history.state?.onglet;
+  if (onglet !== "paquets" && !la) history.pushState({ onglet: true }, "");
+  else if (onglet === "paquets" && la) { enRetour = true; history.back(); }
+}
+addEventListener("popstate", () => {
+  if (enRetour) { enRetour = false; return retenir(); }
+  if (!e || $("#app").hidden || onglet === "paquets") return;
+  const fenetre = [...document.querySelectorAll("dialog[open]")].at(-1);
+  if (fenetre || enScene()) { fenetre?.close(); return retenir(); }           // d'abord ce qui est par-dessus
+  toucherOnglet("paquets");
+});
+$("#ecran").addEventListener("scroll", () => $("#app").classList.toggle("defile", $("#ecran").scrollTop > 4), { passive: true });
+// Les cinq boutons restent les mêmes : seuls le choix et le nombre changent.
+const BOUTONS = ONGLETS.map(([o, nom]) => el("button", { type: "button", onclick: () => toucherOnglet(o) }, el("span", { className: "ico" }, icone(o)), nom));
+$("nav").append(...BOUTONS);
+function marquerOnglets(nombres) {
+  ONGLETS.forEach(([o, nom], i) => {
+    const b = BOUTONS[i], n = nombres[o], avant = Number(b.dataset.n || 0);
+    b.className = o === onglet ? "on" : ""; b.ariaCurrent = o === onglet ? "page" : null; b.ariaLabel = n ? `${nom}, ${n}` : nom;
+    if (n === avant) return;
+    b.dataset.n = n; b.querySelector("i")?.remove();
+    if (!n) return;
+    const rond = el("i", { textContent: n > 99 ? "99+" : n });
+    b.append(rond);
+    if (n > avant && !calme()) rond.animate([{ transform: "scale(.7)" }, { transform: "scale(1.15)", offset: 0.5 }, { transform: "none" }], { duration: 260, easing: "cubic-bezier(.23, 1, .32, 1)" });
+  });
+}
 let signature = "";
 function afficher(anime) {
   noterVisite();
@@ -54,17 +95,14 @@ function afficher(anime) {
   $("#titre").textContent = onglet === "paquets" ? (p ? `${p} paquet${r.s(p)} à ouvrir` : "Plus de paquet") : { menage: "Ménage", album: "Album", jouer: "Jouer", bonus: "Bonus" }[onglet];
   // Paquets : on ne refait l'écran que s'il change, pour ne pas couper une animation.
   const horsLigne = !navigator.onLine, sig = onglet === "paquets" ? `${jeu.signaturePaquets(e)} ${horsLigne && e.attente}` : "";
-  if (!sig || sig !== signature || anime) ecran.replaceChildren(...[
+  if (!sig || sig !== signature || anime) glisserChoix(ecran, () => ecran.replaceChildren(...[
     e.attente && (horsLigne || !sig) ? el("p", { className: "attente", textContent: !horsLigne ? "Envoi en cours…" : `Hors ligne : ${e.attente} changement${r.s(e.attente)} partir${e.attente > 1 ? "ont" : "a"} au retour du réseau.` }) : null,
     ...{ paquets: () => jeu.ecranPaquets(e, () => ouvrirTache()), menage: ecranMenage, album: () => jeu.ecranAlbum(e), jouer: () => jouer.ecran(e), bonus: () => jeu.ecranBonus(e) }[onglet](),
-  ].filter(Boolean));
+  ].filter(Boolean)));
   signature = sig;
   $("#jeton").replaceChildren(...(onglet === "album" ? jeu.croquettes(e) : []));
   $("#btn-profil").replaceChildren(avatar(e.moi, "moyen"));
-  $("nav").replaceChildren(...ONGLETS.map(([o, nom]) => {
-    const n = { paquets: p, menage: neuves, album: pages, jouer: jouer.aRepondre(e), bonus: b }[o];
-    return el("button", { type: "button", className: o === onglet ? "on" : "", onclick: () => aller(o), ariaLabel: n ? `${nom}, ${n}` : nom, ariaCurrent: o === onglet ? "page" : null }, el("span", { className: "ico" }, icone(o)), nom, n ? el("i", { textContent: n > 99 ? "99+" : n }) : "");
-  }));
+  marquerOnglets({ paquets: p, menage: neuves, album: pages, jouer: jouer.aRepondre(e), bonus: b });
 }
 jeu.brancher(() => afficher(), aller);
 
@@ -146,7 +184,7 @@ function lignesHistorique(faites) {
 // ---------- Les mercis ----------
 function direMerci(x, b) {
   if (x.merci) return store.modifierTache(x.id, { merci: null });
-  confettis(b);
+  confettis(b); vib(12);
   toast(`Merci envoyé à ${prenom(x.qui)} ♥`);
   store.modifierTache(x.id, { merci: new Date().toISOString() });
   if (navigator.onLine && jeu.piocheEtat(store.etat()) === "prete") jeu.lancerPioche();
@@ -338,7 +376,7 @@ let dernierMoi = null;
 store.demarrer({
   surEtat(u, etat) {
     e = etat;
-    if (u?.uid !== dernierMoi) { dernierMoi = u?.uid; visite = null; onglet = "paquets"; for (const d of document.querySelectorAll("dialog[open]")) d.close(); }
+    if (u?.uid !== dernierMoi) { dernierMoi = u?.uid; visite = null; onglet = "paquets"; for (const o in hauteurs) delete hauteurs[o]; for (const d of document.querySelectorAll("dialog[open]")) d.close(); }
     if (!u) return ecranConnexion();
     if (!e) return montrer("chargement");
     if (!membre(e.moi)) return ecranCouple();
@@ -348,6 +386,7 @@ store.demarrer({
     if (["menage", "album", "bonus"].includes(but)) onglet = but;
     montrer("app");
     afficher(premier);
+    if (premier) retenir();
     if (but === "tache") ouvrirTache();         // on vient pour ça : pas d'animation avant
     else if (premier) lancement(r.iso(new Date())).finally(() => jouer.annoncer(e));
     feterMercis();
