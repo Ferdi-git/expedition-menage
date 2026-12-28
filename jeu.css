@@ -103,17 +103,21 @@
   aspect-ratio: 1;
   border-radius: 50%;
   padding: 5px;
-  background: conic-gradient(var(--bt) calc(var(--p, 0) * 1turn), var(--champ) 0);
+  background: var(--slot);
 }
 .badge i {
   display: block;
   height: 100%;
   border-radius: 50%;
-  box-shadow: 0 0 0 3px var(--pan);
-  filter: grayscale(1) contrast(0.7) brightness(1.15);
+  filter: grayscale(1);
+  opacity: 0.45;
+}
+.badge.gagne > span {
+  background: var(--pi);
 }
 .badge.gagne i {
   filter: none;
+  opacity: 1;
 }
 .badge.pret > span {
   background: conic-gradient(#ff3d6e, #ff9a3d, #ffe14d, #3ddc84, #3da5ff, #b44dff, #ff3d6e);

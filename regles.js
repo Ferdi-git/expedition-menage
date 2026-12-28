@@ -2,7 +2,7 @@
 // Tout se calcule à partir des tâches : corriger ou supprimer une tâche met donc tout à jour.
 // Une tâche : { id, tache, qui, jour: "AAAA-MM-JJ", auteur, cree, merci }.
 
-// Pour changer les tâches proposées : modifier cette liste. Celles tapées à la main s'y ajoutent toutes seules.
+// Les tâches de départ. Chaque couple change ensuite sa liste dans l'app (taches.js) ; celles tapées à la main s'y ajoutent toutes seules.
 export const TACHES = [
   { nom: "🍳 Faire à manger", titre: "des fourneaux" },
   { nom: "🍽️ Faire la vaisselle", titre: "de la vaisselle" },
@@ -26,14 +26,35 @@ export const s = (n) => (n > 1 ? "s" : "");
 export const majuscule = (t) => t.charAt(0).toUpperCase() + t.slice(1);
 // « passer le balai » = « 🧹 Passer le balai » : sans l'emoji du début, les accents ni les majuscules.
 export const cle = (t) => t.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase().replace(/^[^\p{L}\p{N}]+/u, "").replace(/\s+/g, " ").trim() || t.trim();
-export const emojiDe = (t) => t.split(" ")[0];
+// « 🪟 Laver les vitres » : l'emoji, puis le nom. Sans emoji au début : ✨.
+export const decouper = (t) => { const m = t.match(/^([^\p{L}\p{N}]+) (.+)$/u); return m ? [m[1].trim(), m[2]] : ["✨", t]; };
+export const emojiDe = (t) => (/^[\p{L}\p{N}]/u.test(t) ? "✨" : t.split(" ")[0]);
 
-// Les tâches proposées : la liste ci-dessus, puis celles que vous avez ajoutées.
-export function propositions(taches) {
-  const vues = new Map(TACHES.map((t) => [cle(t.nom), t.nom]));
-  for (const t of taches.map((x) => x.tache).sort((a, b) => a.localeCompare(b, "fr"))) if (!vues.has(cle(t))) vues.set(cle(t), t);
+// ---------- La liste des tâches ----------
+// Une entrée : { base, nom, enlevee, tapee }. « base » est ce qui est écrit dans la base et ne change jamais ; « nom » est ce qu'on lit.
+// Renommer une tâche ne touche donc à aucune tâche déjà faite, et les cartes cachées dedans se trouvent toujours.
+// La liste enregistrée le plus récemment par l'un des deux, puis les tâches de départ qui n'y sont pas, puis celles tapées à la main (tapee).
+export function listeDe(membres, taches) {
+  const reglee = membres.map((m) => m.liste).filter((l) => Array.isArray(l?.taches)).sort((a, b) => (b.le || 0) - (a.le || 0))[0], vues = new Map();
+  const mettre = (x) => { if (!vues.has(cle(x.base))) vues.set(cle(x.base), x); };
+  for (const x of reglee?.taches || []) if (typeof x?.base === "string" && typeof x.nom === "string") mettre({ base: x.base, nom: x.nom, enlevee: !!x.enlevee });
+  for (const t of TACHES) mettre({ base: t.nom, nom: t.nom, enlevee: false });
+  for (const t of taches.map((x) => x.tache).sort((a, b) => a.localeCompare(b, "fr"))) mettre({ base: t, nom: t, enlevee: false, tapee: true });
   return [...vues.values()];
 }
+export const propositions = (liste) => liste.filter((x) => !x.enlevee).map((x) => x.nom);
+// Du nom écrit dans la base au nom affiché, et l'inverse.
+export const nomDe = (liste) => { const m = new Map(liste.map((x) => [cle(x.base), x.nom])); return (tache) => m.get(cle(tache)) || tache; };
+export const baseDe = (liste, nom) => liste.find((x) => cle(x.nom) === cle(nom))?.base || nom;
+// Ajouter : une tâche enlevée revient ; sinon une nouvelle entrée, dont la base n'est prise par aucune autre.
+export function ajouter(liste, nom) {
+  const la = liste.find((x) => cle(x.nom) === cle(nom));
+  if (la) return liste.map((x) => (x === la ? { ...x, nom, enlevee: false } : x));
+  let base = nom;
+  for (let n = 2; liste.some((x) => cle(x.base) === cle(base)); n++) base = `${nom} ${n}`;
+  return [...liste, { base, nom, enlevee: false }];
+}
+const depart = (x) => TACHES.find((t) => cle(t.nom) === cle(x.base) && cle(t.nom) === cle(x.nom));
 export const detail = (tache) => TACHES.find((t) => cle(t.nom) === cle(tache))?.detail || "";
 
 // ---------- Période et scores ----------
@@ -62,21 +83,21 @@ export function verdict(l, moi, prenom) {
 export function quiFaitQuoi(taches, uids) {
   const m = new Map();
   for (const x of taches) { const k = cle(x.tache); if (!m.has(k)) m.set(k, []); m.get(k).push(x); }
-  const officiel = (k, l) => TACHES.find((t) => cle(t.nom) === k)?.nom || l[0].tache;
-  return [...m].map(([k, l]) => ({ tache: officiel(k, l), n: l.length, fois: uids.map((uid) => ({ uid, n: compte(l, uid) })) }))
+  return [...m].map(([, l]) => ({ tache: l[0].tache, n: l.length, fois: uids.map((uid) => ({ uid, n: compte(l, uid) })) }))
     .sort((a, b) => b.n - a.n || a.tache.localeCompare(b.tache, "fr"));
 }
 export const historique = (taches) => [...taches].sort((a, b) => b.jour.localeCompare(a.jour) || Date.parse(b.cree) - Date.parse(a.cree));
 
 // ---------- Titres du mois ----------
 // Le titre va à qui a fait la tâche le plus souvent dans le mois, au moins 2 fois. À égalité, personne ne l'a.
-export function titresDu(mois, taches, uids) {
+// Une tâche enlevée de la liste ne se gagne plus, mais un titre déjà gagné reste.
+export function titresDu(mois, taches, uids, liste) {
   const duMois = taches.filter((x) => x.jour.startsWith(mois));
-  return TACHES.map((t) => {
+  return liste.filter((t) => !t.tapee).map((t) => {
     const l = duMois.filter((x) => cle(x.tache) === cle(t.nom)), sc = uids.map((uid) => ({ uid, n: compte(l, uid) }));
     const n = Math.max(0, ...sc.map((x) => x.n)), premiers = n >= MINIMUM ? sc.filter((x) => x.n === n).map((x) => x.uid) : [];
-    return { tache: t.nom, suite: t.titre, n, premiers, porteur: premiers.length === 1 ? premiers[0] : null };
-  });
+    return { tache: t.nom, suite: depart(t)?.titre || `de « ${decouper(t.nom)[1]} »`, n, premiers, porteur: premiers.length === 1 ? premiers[0] : null, enlevee: t.enlevee };
+  }).filter((t) => !t.enlevee || t.premiers.length);
 }
 export const mot = (membre) => (MOTS.includes(membre?.titre) ? membre.titre : "As");
 

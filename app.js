@@ -4,6 +4,7 @@ import * as r from "./regles.js";
 import * as jeu from "./jeu.js";
 import * as jouer from "./jouer.js";
 import { maintenir } from "./gestes.js";
+import { ouvrirListe } from "./taches.js";
 import { lancement } from "./fetes.js";
 import * as soir from "./soir.js";
 import { icone } from "./icones.js";
@@ -89,8 +90,8 @@ function carteScores(sc, total) {
 
 function carteTitres() {
   const d = new Date(), avant = new Date(d.getFullYear(), d.getMonth() - 1, 1), nomMois = (x) => x.toLocaleDateString("fr-FR", { month: "long" });
-  const titres = r.titresDu(r.iso(d).slice(0, 7), e.taches, uids()), gagnes = titres.filter((t) => t.premiers.length).sort((a, b) => !!b.porteur - !!a.porteur || b.n - a.n);
-  const libres = titres.filter((t) => !t.premiers.length), passes = r.titresDu(r.iso(avant).slice(0, 7), e.taches, uids()).filter((t) => t.porteur), moi = membre(e.moi);
+  const titres = r.titresDu(r.iso(d).slice(0, 7), e.taches, uids(), e.liste), gagnes = titres.filter((t) => t.premiers.length).sort((a, b) => !!b.porteur - !!a.porteur || b.n - a.n);
+  const libres = titres.filter((t) => !t.premiers.length), passes = r.titresDu(r.iso(avant).slice(0, 7), e.taches, uids(), e.liste).filter((t) => t.porteur), moi = membre(e.moi);
   return [el("div", { className: "entete" }, el("h2", { textContent: `Titres ${/^[ao]/.test(nomMois(d)) ? "d'" : "de "}${nomMois(d)}` }), bouton(moi.titre ? `Je suis ${moi.titre} ›` : "Roi, Reine ou As ? ›", choisirMot, { className: "lien" })),
     el("section", { className: "carte titres" },
       gagnes.length ? el("div", { className: "medailles" }, ...gagnes.map((t) => el("div", { className: "medaille" + (t.porteur ? "" : " egalite") }, el("span", { className: "emoji", textContent: r.emojiDe(t.tache), ariaHidden: "true" }),
@@ -149,12 +150,12 @@ function feterMercis() {
 // ---------- Noter ou corriger une tâche ----------
 function ouvrirTache(faite) {
   let tache = faite?.tache || "", qui = faite?.qui || e.moi;
-  const proposees = r.propositions(e.taches), aujourdhui = r.iso(new Date());
+  const proposees = r.propositions(e.liste), aujourdhui = r.iso(new Date());
   const autre = el("input", { placeholder: "Autre tâche (ex. 🪟 Vitres)", maxLength: 40, autocomplete: "off", enterKeyHint: "done", ariaLabel: "Autre tâche" });
   const puces = el("div", { className: "choix tuiles" }), detail = el("p", { className: "sous detail" }), quiEst = el("div", { className: "puces deux" }), quand = el("div", { className: "puces trois" });
   const dessiner = () => {
     detail.textContent = r.detail(tache);
-    puces.replaceChildren(...proposees.map((t) => { const on = !!tache && r.cle(t) === r.cle(tache); const [, dessus, nom] = t.match(/^(\P{L}+) (.+)$/u) || [null, "✨", t]; return el("button", { type: "button", className: on ? "on" : "", ariaPressed: String(on), onclick: () => { tache = on ? "" : t; autre.value = ""; dessiner(); } }, el("span", { className: "emoji", ariaHidden: "true", textContent: dessus }), nom); }));
+    puces.replaceChildren(...proposees.map((t) => { const on = !!tache && r.cle(t) === r.cle(tache); const [dessus, nom] = r.decouper(t); return el("button", { type: "button", className: on ? "on" : "", ariaPressed: String(on), onclick: () => { tache = on ? "" : t; autre.value = ""; dessiner(); } }, el("span", { className: "emoji", ariaHidden: "true", textContent: dessus }), nom); }));
     quiEst.replaceChildren(...[e.moi, ...uids().filter((u) => u !== e.moi)].map((u) => bouton(u === e.moi ? "Moi" : prenom(u), () => { qui = u; dessiner(); }, { className: qui === u ? "on" : "", ariaPressed: String(qui === u) })));
   };
   // Une tâche tapée qui existe déjà reprend le nom de la liste, pour être comptée avec les autres.
@@ -169,7 +170,7 @@ function ouvrirTache(faite) {
   date.oninput = marquer;
   quand.append(...jours.map(([, b]) => b), date);
   marquer();
-  ouvrirFeuille([el("h3", { textContent: faite ? "Tâche faite" : "On vient de faire…", tabIndex: -1, autofocus: true }), puces, detail, autre,
+  ouvrirFeuille([el("div", { className: "tete-feuille" }, el("h3", { textContent: faite ? "Tâche faite" : "On vient de faire…", tabIndex: -1, autofocus: true }), faite ? "" : el("button", { type: "button", className: "modifier", onclick: () => ouvrirListe(() => ouvrirTache()) }, icone("crayon"), "Modifier")), puces, detail, autre,
     uids().length > 1 && el("div", { className: "groupe" }, "Par qui", quiEst), el("div", { className: "groupe" }, "Quand", quand),
     el("div", { className: "actions colle" }, bouton("Annuler", fermerFeuille), faite ? el("button", { className: "principal", textContent: "Enregistrer" }) : maintenir("C'est fait !", () => { if (!tache) toast("Choisis une tâche."); return !!tache; })),
     faite && bouton("Supprimer", async () => {
@@ -186,9 +187,9 @@ function ouvrirTache(faite) {
       if (Object.keys(changes).length) { store.modifierTache(faite.id, changes); toast("C'est corrigé."); }
       return;
     }
-    const mois = r.iso(new Date()).slice(0, 7), t1 = r.titresDu(mois, e.taches, uids()), pourMoi = qui === e.moi;
+    const mois = r.iso(new Date()).slice(0, 7), t1 = r.titresDu(mois, e.taches, uids(), e.liste), pourMoi = qui === e.moi;
     store.creerTache(v);
-    const gagne = r.titresDu(mois, store.etat().taches, uids()).find((t, i) => t.porteur === qui && t1[i].porteur !== qui);
+    const gagne = r.titresDu(mois, store.etat().taches, uids(), store.etat().liste).find((t) => t.porteur === qui && t1.find((x) => x.tache === t.tache)?.porteur !== qui);
     if (gagne) toast(`${pourMoi ? "Te voilà" : prenom(qui) + " devient"} ${r.mot(membre(qui))} ${gagne.suite} !`);
     toast(pourMoi ? "Merci ! Tu gagnes un paquet." : `Noté. ${prenom(qui)} gagne un paquet.`);
     if (pourMoi) { aller("paquets"); jeu.paquetGagne(); }
@@ -219,7 +220,7 @@ function ouvrirProfil() {
     try { photo = await photoCarree(f); dessiner(); } catch { toast("Impossible de lire cette photo. Essaie avec une autre."); }
   };
   dessiner();
-  ouvrirFeuille([el("h3", { textContent: "Mon profil", tabIndex: -1, autofocus: true }), tete, fichier, el("label", {}, "Mon prénom", nom), el("div", { className: "groupe" }, "Quand je gagne un titre, je suis…", mots), choixTheme(), soir.reglage(e.moi),
+  ouvrirFeuille([el("h3", { textContent: "Mon profil", tabIndex: -1, autofocus: true }), tete, fichier, el("label", {}, "Mon prénom", nom), el("div", { className: "groupe" }, "Quand je gagne un titre, je suis…", mots), choixTheme(), bouton("Changer nos tâches", () => ouvrirListe()), soir.reglage(e.moi),
     el("div", { className: "actions" }, bouton("Annuler", fermerFeuille), el("button", { className: "principal", textContent: "Enregistrer" })),
     installee() ? null : bouton("📲 Installer l'app sur ce téléphone", installer),
     el("p", { className: "sous centre", textContent: e.email || "" }),

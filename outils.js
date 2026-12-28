@@ -49,7 +49,7 @@ for (const d of document.querySelectorAll("dialog.feuille")) d.addEventListener(
     if (actif && y > 110) { form.style.transform = "translateY(110%)"; setTimeout(fermerFeuille, 180); } else form.style.transform = "";
     actif = false;
   };
-  form.addEventListener("touchstart", (e) => { if (form.scrollTop <= 0 && !e.target.closest("input")) { depart = e.touches[0].clientY; y = 0; actif = false; } }, { passive: true });
+  form.addEventListener("touchstart", (e) => { if (form.scrollTop <= 0 && !e.target.closest("input, .saisir")) { depart = e.touches[0].clientY; y = 0; actif = false; } }, { passive: true });
   form.addEventListener("touchmove", (e) => {
     if (depart === null) return;
     const dy = e.touches[0].clientY - depart;

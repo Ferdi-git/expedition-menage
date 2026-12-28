@@ -4,6 +4,7 @@
 // - une copie de vos données est gardée sur le téléphone, et s'affiche dès l'ouverture ;
 // - chaque écriture s'affiche tout de suite, attend dans une file, et part dès que le réseau est là.
 import { URL_SUPABASE, CLE_SUPABASE } from "./config.js";
+import { baseDe, listeDe, nomDe } from "./regles.js";
 
 const CLE_SESSION = "em-auth", CLE_MOI = "em-moi", CLE_COPIE = "em-copie", CLE_FILE = "em-file";
 // « supabase » vient de supabase.js, chargé par index.html.
@@ -41,6 +42,10 @@ function rafraichir() {
     vue = { ...copie, moi: moi.uid, email: moi.email, attente: file.length };
     for (const op of file) appliquer(vue, op);
     vue.membres = [...vue.membres].sort((a, b) => a.rang - b.rang);
+    // Tout l'écran lit les noms de votre liste ; la base garde ceux du début.
+    vue.liste = listeDe(vue.membres, vue.taches);
+    const nom = nomDe(vue.liste), nommer = (x) => ({ ...x, tache: nom(x.tache) });
+    vue.taches = vue.taches.map(nommer); vue.cachettes = (vue.cachettes || []).map(nommer);
   } else vue = null;
   dire(moi, vue);
 }
@@ -63,10 +68,12 @@ function ecrire(op) {
   rafraichir();
   vider();
 }
-export const creerTache = (champs) => ecrire({ table: "taches", mode: "creer", id: uuid(), champs });
-export const modifierTache = (id, champs) => ecrire({ table: "taches", mode: "modifier", id, champs });
+const enBase = (champs) => (champs.tache ? { ...champs, tache: baseDe(vue.liste, champs.tache) } : champs);
+export const creerTache = (champs) => ecrire({ table: "taches", mode: "creer", id: uuid(), champs: enBase(champs) });
+export const modifierTache = (id, champs) => ecrire({ table: "taches", mode: "modifier", id, champs: enBase(champs) });
 export const supprimerTache = (id) => ecrire({ table: "taches", mode: "supprimer", id });
 export const modifierMoi = (champs) => ecrire({ table: "membres", mode: "modifier", id: moi.uid, champs });
+export const reglerListe = (liste) => modifierMoi({ liste: { le: Date.now(), taches: liste.map(({ base, nom, enlevee }) => ({ base, nom, ...(enlevee ? { enlevee } : {}) })) } });
 
 function envoyer(op) {
   const t = sb.from("menage_" + op.table);
@@ -202,7 +209,7 @@ export const proposerEchange = (donne, veut) => appeler("menage_proposer", { p_d
 export const repondreEchange = (id, oui) => appeler("menage_repondre", { p_id: id, p_oui: oui });
 
 export const fusionner = (cartes) => appeler("menage_fusion", { p_cartes: cartes });
-export const cacherCarte = (carte, tache, mot) => appeler("menage_cacher", { p_carte: carte, p_tache: tache, p_mot: mot });
+export const cacherCarte = (carte, tache, mot) => appeler("menage_cacher", { p_carte: carte, p_tache: baseDe(vue.liste, tache), p_mot: mot });
 export const reprendreCarte = (id) => appeler("menage_decacher", { p_id: id });
 export const duel = () => appeler("menage_duel");
 export const reglerSoir = (x) => appeler("menage_soir_regler", x);

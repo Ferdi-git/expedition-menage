@@ -11,7 +11,7 @@ test("les noms sans emoji, accents ni majuscules", () => {
   assert.equal(r.cle("Passer la serpilliere"), r.cle("🪣 Passer la serpillière"));
   assert.equal(r.cle("🍽️ Faire la vaisselle"), "faire la vaisselle");
   assert.equal(r.cle("🪟"), "🪟");
-  assert.equal(r.propositions([t("vitres", A), t("🪟 Vitres", B), t("faire a manger", A)]).length, 10);
+  assert.equal(r.propositions(r.listeDe([], [t("vitres", A), t("🪟 Vitres", B), t("faire a manger", A)])).length, 10);
 });
 test("les périodes : lundi et le 1er", () => {
   assert.equal(r.debut("semaine", D), "2026-12-21");
@@ -33,12 +33,27 @@ test("scores, couronne et phrase", () => {
   assert.equal(r.verdict(sc(0, 0), A, prenom), "");
 });
 test("un titre demande 2 fois dans le mois, et disparaît à égalité", () => {
-  const balai = (l) => r.titresDu("2026-12", l, [A, B]).find((x) => x.suite === "du balai");
+  const balai = (l) => r.titresDu("2026-12", l, [A, B], r.listeDe([], l)).find((x) => x.suite === "du balai");
   const b = "🧹 Passer le balai";
   assert.equal(balai([t(b, A)]).porteur, null);
   assert.equal(balai([t(b, A), t("passer le balai", A)]).porteur, A);
-  assert.deepEqual(balai([t(b, A), t(b, A), t(b, B), t(b, B)]), { tache: b, suite: "du balai", n: 2, premiers: [A, B], porteur: null });
+  assert.deepEqual(balai([t(b, A), t(b, A), t(b, B), t(b, B)]), { tache: b, suite: "du balai", n: 2, premiers: [A, B], porteur: null, enlevee: false });
   assert.equal(balai([t(b, A, "2026-11-30"), t(b, A)]).porteur, null);
+});
+test("la liste des tâches : renommer, enlever, ajouter", () => {
+  const b = "🧹 Passer le balai", l = [t(b, A), t(b, A), t("Vitres", B)], depart = r.listeDe([{ liste: null }, {}], l);
+  assert.equal(depart.length, 10); assert.ok(depart.at(-1).tapee);
+  // La liste la plus récente gagne ; une liste abîmée ne casse rien.
+  const membres = [{ liste: { le: 1, taches: [] } }, { liste: { le: 2, taches: [null, { base: b, nom: "🧹 Passer l'aspirateur" }, { base: "🛒 Faire les courses", nom: "🛒 Faire les courses", enlevee: true }] } }], liste = r.listeDe(membres, l);
+  assert.equal(liste[0].nom, "🧹 Passer l'aspirateur"); assert.equal(liste.length, 10); assert.ok(!r.propositions(liste).includes("🛒 Faire les courses"));
+  // Ce qui était fait suit le nouveau nom, et ce qu'on note garde l'ancien dans la base.
+  assert.equal(r.nomDe(liste)(b), "🧹 Passer l'aspirateur"); assert.equal(r.baseDe(liste, "passer l'aspirateur"), b); assert.equal(r.baseDe(liste, "Inconnue"), "Inconnue");
+  const vues = l.map((x) => ({ ...x, tache: r.nomDe(liste)(x.tache) })), titre = r.titresDu("2026-12", vues, [A, B], liste).find((x) => x.porteur);
+  assert.equal(titre.suite, "de « Passer l'aspirateur »");
+  // Un balai tout neuf à côté de l'ancien, renommé : pas mélangés.
+  const deux = r.ajouter(liste, b); assert.equal(deux.at(-1).nom, b); assert.notEqual(r.cle(r.baseDe(deux, b)), r.cle(b));
+  // Une tâche enlevée revient au lieu d'être en double.
+  const revient = r.ajouter(liste, "🛍️ Faire les courses"); assert.equal(revient.length, liste.length); assert.ok(r.propositions(revient).includes("🛍️ Faire les courses"));
 });
 test("les quêtes", () => {
   const l = [1, 2, 3, 4, 5, 6, 0].flatMap((i) => [t("x", A, `2026-12-${21 + i}`, { merci: "2026-12-28T00:00:00Z" }), t("y", B, `2026-12-${21 + i}`)]);

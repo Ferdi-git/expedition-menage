@@ -123,10 +123,20 @@ html:has(dialog[open]) { overflow: hidden; }
 .feuille[open] > form { animation: glisse .32s cubic-bezier(.2, .8, .3, 1); }
 @keyframes glisse { from { transform: translateY(100%); } }
 .feuille > form { background: var(--carte); border-radius: calc(var(--ra) * 1.4) calc(var(--ra) * 1.4) 0 0; padding: 10px 20px calc(18px + env(safe-area-inset-bottom)); display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; max-height: 92dvh; overflow-y: auto; overscroll-behavior: contain; transition: transform .2s; }
+/* La liste des tâches */
+.tete-feuille { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.modifier { flex: none; display: flex; align-items: center; gap: 6px; border-radius: 99px; padding: 6px 14px 6px 10px; font-size: 15px; } .modifier .icone { width: 19px; height: 19px; }
+.rangees { display: grid; gap: 6px; }
+.rangee { display: flex; align-items: center; border-radius: 16px; background: color-mix(in srgb, var(--pi) 7%, var(--pan)); }
+.rangee > :first-child { flex: 1; display: flex; align-items: center; gap: 12px; padding: 6px 4px 6px 14px; background: none; text-align: left; font-weight: 500; line-height: 1.2; }
+.saisir { flex: none; width: 50px; padding: 0; display: grid; place-items: center; background: none; color: var(--gr); touch-action: none; cursor: grab; }
+.rangee.tenue { position: relative; z-index: 2; background: var(--bt); color: var(--bti); box-shadow: 0 8px 20px #0004; } .rangee.tenue .saisir { color: inherit; }
+.emojis { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px; } .emojis button { padding: 0; font-size: 24px; font-weight: 400; } .emojis .on { background: var(--bt); }
+.nom-tache { display: grid; grid-template-columns: 56px 1fr; gap: 8px; } .nom-tache > span { display: grid; place-items: center; border-radius: 16px; background: var(--champ); font-size: 28px; }
 /* Noter une tâche : une tuile par tâche, et le bouton toujours sous le pouce */
 .choix.tuiles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); } .choix.tuiles button { display: grid; justify-items: center; align-content: center; gap: 4px; min-height: 82px; padding: 8px 6px; border-radius: 18px; font-size: 14px; font-weight: 500; line-height: 1.15; }
 .choix.tuiles .on { font-weight: 700; } .puces input[type="date"] { min-height: 44px; padding: 8px; font-size: 14px; text-align: center; } .puces input.on::-webkit-calendar-picker-indicator { filter: invert(1); }
-.colle { position: sticky; bottom: calc(-18px - env(safe-area-inset-bottom)); z-index: 2; margin: 0 -20px calc(-18px - env(safe-area-inset-bottom)); padding: 10px 20px calc(18px + env(safe-area-inset-bottom)); background: var(--carte); }
+.large { width: 100%; } .colle { position: sticky; bottom: calc(-18px - env(safe-area-inset-bottom)); z-index: 2; margin: 0 -20px calc(-18px - env(safe-area-inset-bottom)); padding: 10px 20px calc(18px + env(safe-area-inset-bottom)); background: var(--carte); }
 .credit { color: var(--doux); font-size: 13px; text-align: center; }
 .rarete { justify-self: center; display: flex; align-items: center; gap: 8px; padding: 5px 14px 5px 8px; border-radius: 99px; background: var(--champ); font-size: 15px; font-weight: 700; }
 .zone-poignee { padding: 6px 0; margin: -4px 0 -6px; } .poignee { width: 42px; height: 5px; border-radius: 9px; background: var(--bord); margin: auto; }

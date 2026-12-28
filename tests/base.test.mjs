@@ -519,4 +519,15 @@ test("la base", { skip: !racine && "PGLITE non défini" }, async (t) => {
     const g = ecart ? [ecart > 0 ? 8 : 15, ecart > 0 ? 15 : 8] : [10, 10];
     assert.deepEqual([ca, cs], [15 + 2 * g[0], 8 + 2 * g[1]]);
   });
+
+  await t.test("la liste des tâches : chacun écrit la sienne, le couple lit les deux", async () => {
+    const l = (n) => JSON.stringify({ le: 1, taches: [{ base: "🧹 Passer le balai", nom: n }] });
+    await comme(ana, "update menage_membres set liste = $1 where user_id = $2", [l("🧹 Passer l'aspirateur"), ana]);
+    assert.equal((await comme(sam, "select liste from menage_membres where user_id = $1", [ana]))[0].liste.taches[0].nom, "🧹 Passer l'aspirateur");
+    await comme(sam, "update menage_membres set liste = $1 where user_id = $2", [l("x"), ana]);
+    assert.equal((await db.query("select liste from menage_membres where user_id = $1", [ana])).rows[0].liste.taches[0].nom, "🧹 Passer l'aspirateur");
+    assert.equal((await comme(zoe, "select liste from menage_membres where user_id = $1", [ana])).length, 0);
+    await refuse(comme(ana, "update menage_membres set liste = '[]' where user_id = $1", [ana]), /check/);
+    await refuse(comme(ana, "update menage_membres set liste = $1 where user_id = $2", [l("x".repeat(20000)), ana]), /check/);
+  });
 });

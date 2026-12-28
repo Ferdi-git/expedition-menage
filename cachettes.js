@@ -37,7 +37,7 @@ function ou(carte) {
     cacher.disabled = true;
     try { await store.cacherCarte(carte, tache, mot.value.trim()); fermerFeuille(); SON.pret(); SON.vent(); toast("C'est caché. Chut !"); } catch (err) { cacher.disabled = false; surErreur(err); }
   } });
-  const liste = () => { puces.replaceChildren(...r.propositions(e.taches).map((t) => bouton(t, () => { tache = t; cacher.disabled = false; liste(); }, { className: t === tache ? "on" : "", ariaPressed: String(t === tache) }))); };
+  const liste = () => { puces.replaceChildren(...r.propositions(e.liste).map((t) => bouton(t, () => { tache = t; cacher.disabled = false; liste(); }, { className: t === tache ? "on" : "", ariaPressed: String(t === tache) }))); };
   liste();
   ouvrirFeuille([el("h3", { className: "centre", textContent: "Dans quelle tâche ?", tabIndex: -1, autofocus: true }), el("div", { className: "vue petite" }, dessin(carte)), puces, mot,
     el("p", { className: "sous centre", textContent: `${autre.prenom} saura qu'une carte est cachée, mais pas où.${nombre(e, e.moi, carte) === 1 ? " C'est ton seul exemplaire." : ""}` }), cacher, bouton("Retour", choisir)]);
