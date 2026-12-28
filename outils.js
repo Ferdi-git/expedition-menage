@@ -20,45 +20,112 @@ export function toast(message) {
 function suivant() {
   const t = $("#toast"), message = attente.shift();
   montre = !!message;
-  if (t.matches(":popover-open")) t.hidePopover();
+  const deja = t.matches(":popover-open");
+  if (deja) t.hidePopover();
   if (!message) return;
+  t.style.transform = "";
   t.textContent = message;
   t.showPopover();              // au-dessus de tout, même d'une feuille ouverte
+  if (deja && !calme()) t.animate([{ opacity: 0.4 }, { opacity: 1 }], 180);
   setTimeout(suivant, attente.length ? 2200 : 3500);
 }
 export const taire = () => { attente.length = 0; if ($("#toast").matches(":popover-open")) $("#toast").hidePopover(); };   // rien par-dessus une ouverture
-$("#toast").onclick = () => $("#toast").hidePopover();
+// Un toucher le ferme, ou un doigt qui le renvoie vers le haut, d'où il vient.
+{
+  const t = $("#toast"), fermer = () => { t.style.transition = t.style.transform = ""; if (t.matches(":popover-open")) t.hidePopover(); };
+  let y0 = null, y = 0, v = 0, quand = 0;
+  t.onpointerdown = (ev) => { if (y0 !== null || ev.button) return; try { t.setPointerCapture(ev.pointerId); } catch { /* doigt déjà levé */ } y0 = ev.clientY; y = v = 0; };
+  t.onpointermove = (ev) => {
+    if (y0 === null) return;
+    const d = ev.clientY - y0, n = d > 0 ? d * 0.2 : d;
+    v = (n - y) / Math.max(ev.timeStamp - quand, 1); quand = ev.timeStamp; y = n;
+    t.style.transition = "none"; t.style.transform = `translateY(${y}px)`;
+  };
+  t.onpointerup = (ev) => {
+    if (y0 === null) return;
+    y0 = null;
+    if (ev.timeStamp - quand > 50) v = 0;
+    if (Math.abs(y) < 4 || (v <= 0.1 && (y < -24 || v < -0.11))) fermer(); else t.style.transition = t.style.transform = "";
+  };
+  t.onpointercancel = () => { y0 = null; t.style.transition = t.style.transform = ""; };
+}
 
 // ---------- Feuille qui monte du bas ----------
 const fiche = $("#fiche"), form = fiche.querySelector("form");
 export const fermerFeuille = () => fiche.close();
 export function ouvrirFeuille(contenu, valider) {
-  form.replaceChildren(el("div", { className: "zone-poignee" }, el("div", { className: "poignee" })), ...contenu.flat().filter(Boolean));
+  glisserChoix(form, () => form.replaceChildren(el("div", { className: "zone-poignee" }, el("div", { className: "poignee" })), ...contenu.flat().filter(Boolean)));
   form.onsubmit = (e) => { e.preventDefault(); valider?.(); };
-  form.style.transform = "";
-  if (!fiche.open) fiche.showModal();
+  if (!fiche.open) { form.style.transition = form.style.transform = form.style.transitionDuration = ""; fiche.showModal(); }
   form.scrollTop = 0;
 }
 for (const d of document.querySelectorAll("dialog.feuille")) d.addEventListener("click", (e) => { if (e.target === d) d.close(); });   // toucher le fond grisé ferme
-// Glisser vers le bas pour fermer.
+// Glisser vers le bas pour fermer. Tant que le doigt est posé, la feuille est le doigt ; quand il se lève, elle finit à la vitesse du geste.
 {
-  let depart = null, y = 0, actif = false;
-  const lacher = () => {
-    if (depart === null) return;
-    depart = null; form.style.transition = "";
-    if (actif && y > 110) { form.style.transform = "translateY(110%)"; setTimeout(fermerFeuille, 180); } else form.style.transform = "";
-    actif = false;
+  let doigt = null, y0 = 0, base = 0, y = 0, v = 0, quand = 0, haut = 1, actif = false, fond = null;
+  const trouver = (l) => [...l].find((t) => t.identifier === doigt);
+  const prendre = () => {
+    actif = true; haut = form.offsetHeight; form.style.transition = "none"; form.style.transitionDuration = "";
+    // Le gris derrière s'éclaircit avec la feuille.
+    fond?.cancel(); fond = null;
+    try { fond = fiche.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 1000, fill: "both", pseudoElement: "::backdrop" }); fond.pause(); } catch { /* vieux téléphone : le gris reste */ }
   };
-  form.addEventListener("touchstart", (e) => { if (form.scrollTop <= 0 && !e.target.closest("input, .saisir")) { depart = e.touches[0].clientY; y = 0; actif = false; } }, { passive: true });
+  const poser = (n) => { y = n > 0 ? n : Math.max(n * 0.2, -24); form.style.transform = `translateY(${y}px)`; if (fond) fond.currentTime = Math.min(1, Math.max(0, y / haut)) * 999; };
+  // Le gris finit en même temps que la feuille, puis rend la main au CSS.
+  const finirFond = (ferme, ms) => {
+    const f = fond, k = Math.min(1, Math.max(0, y / haut));
+    fond = null;
+    if (!f) return;
+    if (calme() || (!ferme && !k)) return f.cancel();
+    f.updatePlaybackRate(ferme ? ((1 - k) * 1000) / ms : (-k * 1000) / ms); f.play();
+    f.finished.then(() => setTimeout(() => f.cancel(), ferme ? 300 : 0), () => {});
+  };
+  form.addEventListener("touchstart", (e) => {
+    if (doigt !== null || !fiche.open || form.scrollTop > 0 || e.target.closest("input, .saisir, .maintenir, .penche")) return;
+    const t = e.changedTouches[0];
+    doigt = t.identifier; y0 = t.clientY; v = 0; quand = e.timeStamp; actif = false;
+    base = new DOMMatrixReadOnly(getComputedStyle(form).transform).m42;       // rattrapée en plein mouvement : on part de là où elle est
+    if (base > 1) { prendre(); poser(base); }
+  }, { passive: true });
   form.addEventListener("touchmove", (e) => {
-    if (depart === null) return;
-    const dy = e.touches[0].clientY - depart;
-    if (!actif) { if (dy < -4) { depart = null; return; } if (dy < 8) return; actif = true; form.style.transition = "none"; }
-    e.preventDefault();
-    form.style.transform = `translateY(${(y = Math.max(0, dy))}px)`;
+    const t = doigt !== null && trouver(e.changedTouches);
+    if (!t) return;
+    const d = t.clientY - y0;
+    if (!actif) { if (d < -4) { doigt = null; return; } if (d < 6) return; y0 += 6; base = y = 0; prendre(); }
+    if (e.cancelable) e.preventDefault();
+    const avant = y;
+    poser(base + t.clientY - y0);
+    v = (y - avant) / Math.max(e.timeStamp - quand, 1); quand = e.timeStamp;
   }, { passive: false });
+  const lacher = (e) => {
+    if (doigt === null || !trouver(e.changedTouches)) return;
+    doigt = null;
+    if (!actif) return;
+    actif = false;
+    if (e.type === "touchcancel" || e.timeStamp - quand > 50) v = 0;          // doigt arrêté avant de se lever
+    const ferme = e.type !== "touchcancel" && v > -0.2 && (v > 0.4 || y > Math.min(haut * 0.4, 180)), ms = ferme ? Math.round(Math.min(260, Math.max(120, (haut - y) / Math.max(v, 1)))) : 260;
+    form.style.transition = ""; form.style.transitionDuration = ms + "ms"; form.style.transform = "";
+    finirFond(ferme, ms);
+    if (ferme) fermerFeuille();
+  };
   form.addEventListener("touchend", lacher);
   form.addEventListener("touchcancel", lacher);
+}
+// Sur iPhone, un bouton ne montre qu'il est enfoncé que si la page écoute les doigts.
+document.addEventListener("touchstart", () => {}, { passive: true });
+
+// Un choix à plusieurs cases est refait à chaque toucher : la pastille part de son ancienne place.
+export function glisserChoix(racine, refaire) {
+  const lire = () => [...racine.querySelectorAll(".periode[style]")], pos = (n) => Number(n.style.getPropertyValue("--pos")), avant = new Map(lire().map((n) => [n.ariaLabel, pos(n)]));
+  refaire();
+  if (calme()) return;
+  for (const n of lire()) {
+    const de = avant.get(n.ariaLabel), la = pos(n), autre = n.querySelector("button:not(.on)");
+    if (de === undefined || de === la) continue;
+    const o = { duration: 220, easing: "cubic-bezier(.23, 1, .32, 1)" };
+    n.animate([{ transform: `translateX(${de * 100}%)` }, { transform: `translateX(${la * 100}%)` }], { ...o, pseudoElement: "::before" });
+    if (autre) n.querySelector(".on")?.animate([{ color: getComputedStyle(autre).color }, {}], o);
+  }
 }
 
 // Petite fenêtre au centre. Renvoie une promesse : true si on confirme.

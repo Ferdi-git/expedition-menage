@@ -2,7 +2,8 @@
 import * as store from "./store.js";
 import * as r from "./regles.js";
 import { icone } from "./icones.js";
-import { el, bouton, toast, ouvrirFeuille, fermerFeuille } from "./outils.js";
+import { el, bouton, toast, calme, ouvrirFeuille, fermerFeuille } from "./outils.js";
+import { vib } from "./fx.js";
 
 const EMOJIS = ["🧹", "🧽", "🧺", "🧼", "🪣", "🚿", "🚽", "🍳", "🍽️", "🗄️", "🛒", "🗑️", "♻️", "🛏️", "👕", "🪟", "🛋️", "🌱", "🐈", "🐕", "🚗", "🔧", "📦", "✉️", "🧸", "🔥", "❄️", "✨"];
 const TAILLE = 40;              // la base n'accepte pas un nom plus long, emoji compris
@@ -59,6 +60,7 @@ function ouvrirUne(x, retour) {
 function glisser(n, poignee, fin) {
   let y0 = null, avant = "";
   const feuille = () => n.closest("form"), ordre = () => [...n.parentNode.children].map((k) => k.entree.base).join("\n");
+  const filer = (k, de) => { if (!calme()) k.animate([{ transform: de }, { transform: "none" }], { duration: 200, easing: "cubic-bezier(.23, 1, .32, 1)" }); };
   const suivre = (y) => {
     const f = feuille(), cadre = f.getBoundingClientRect(), pas = y > cadre.bottom - 110 ? 8 : y < cadre.top + 60 ? -8 : 0;
     if (pas) { const s = f.scrollTop; f.scrollTop += pas; y0 -= f.scrollTop - s; }
@@ -67,11 +69,12 @@ function glisser(n, poignee, fin) {
       if (!voisine) { n.style.transform = `translateY(${d}px)`; return; }
       const saut = voisine.offsetHeight + 6;
       if (d > 0) { n.before(voisine); y0 += saut; } else { n.after(voisine); y0 -= saut; }
+      filer(voisine, `translateY(${d > 0 ? n.offsetHeight + 6 : -n.offsetHeight - 6}px)`); vib(8);
     }
   };
   poignee.onpointerdown = (ev) => { if (ev.button) return; poignee.setPointerCapture(ev.pointerId); y0 = ev.clientY; avant = ordre(); n.classList.add("tenue"); };
   poignee.onpointermove = (ev) => { if (y0 !== null) suivre(ev.clientY); };
-  poignee.onpointerup = poignee.onpointercancel = () => { if (y0 === null) return; y0 = null; n.classList.remove("tenue"); n.style.transform = ""; if (ordre() !== avant) fin(); };
+  poignee.onpointerup = poignee.onpointercancel = () => { if (y0 === null) return; y0 = null; n.classList.remove("tenue"); filer(n, n.style.transform || "none"); n.style.transform = ""; if (ordre() !== avant) fin(); };
   poignee.onkeydown = (ev) => {
     const v = ev.key === "ArrowDown" ? n.nextElementSibling : ev.key === "ArrowUp" ? n.previousElementSibling : null;
     if (!v) return;
