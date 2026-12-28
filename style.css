@@ -7,11 +7,11 @@ body {
   height: 100%; overflow: hidden; background: var(--bg); color: var(--ink); font: 500 17px/1.35 var(--fb), system-ui, sans-serif; overflow-wrap: break-word;
 }
 /* Sur un panneau, le texte prend la couleur du panneau. */
-.carte, .li, .periode, .feuille > form, .alerte > form { --texte: var(--pi); --doux: var(--gr); --champ: color-mix(in srgb, var(--pi) 9%, var(--pan)); --lien: var(--pi); --rouge: color-mix(in srgb, #d3202f 75%, var(--pi)); color: var(--pi); }
+.carte, .li, .periode, .feuille > form, .alerte > form { --texte: var(--pi); --doux: color-mix(in srgb, var(--gr) 75%, var(--pi)); --champ: color-mix(in srgb, var(--teinte) 26%, var(--pan)); --lien: var(--pi); --rouge: color-mix(in srgb, #d3202f 75%, var(--pi)); color: var(--pi); }
 
 * { box-sizing: border-box; margin: 0; min-width: 0; -webkit-tap-highlight-color: transparent; }
 [hidden] { display: none !important; }
-b { font-weight: 700; }
+b { font-weight: 700; } p { text-wrap: pretty; }
 h1, h2, h3 { font-family: var(--ft), sans-serif; font-weight: var(--fw); line-height: 1.12; }
 h1 { font-size: var(--tz); } h2 { font-size: calc(var(--tz) * .74); } h3 { font-size: calc(var(--tz) * .85); }
 h3:focus { outline: none; }
@@ -52,6 +52,7 @@ label input, .groupe button { color: var(--texte); }
 #app { position: relative; height: 100dvh; max-width: 480px; margin: auto; display: flex; flex-direction: column; overflow: hidden; background: var(--bg); }
 #accueil input { --champ: var(--pan); color: var(--pi); } #accueil input::placeholder { color: var(--gr); }
 header { position: relative; z-index: 2; display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: calc(12px + env(safe-area-inset-top)) 16px 6px; }
+#jeton { margin-left: auto; font-size: 15px; font-weight: 500; } #jeton b { font-size: 17px; }
 #btn-profil .avatar { box-shadow: 0 0 0 3px var(--pan); }
 #btn-profil { background: none; padding: 2px; min-width: 44px; display: grid; place-items: center; }
 #ecran { flex: 1; min-height: 0; overflow: hidden auto; overscroll-behavior: contain; padding: 6px 14px 26px; display: grid; align-content: start; gap: 12px; grid-template-columns: minmax(0, 1fr); }
@@ -72,6 +73,11 @@ nav i { position: absolute; top: 0; left: calc(50% + 8px); background: var(--ac)
 .periode.deux { grid-template-columns: 1fr 1fr; } .periode.deux::before { width: calc((100% - 8px) / 2); }
 .periode button { position: relative; background: none; padding: 8px 4px; color: var(--doux); font-size: 15px; }
 .periode button.on { color: var(--bti); }
+/* Les deux albums : chacun son compte et sa jauge, côte à côte */
+.albums button { display: grid; gap: 2px; padding: 9px 14px 11px; text-align: left; font-size: 17px; color: var(--pi); } .periode.albums button small { font-size: 14px; font-weight: 500; color: inherit; }
+.albums .compte { display: block; } .compte > .roule { gap: 0; } .albums .roule { font-size: 1em; } .albums .roule i.va > span > span { color: var(--pi); } .albums .on .roule i.va > span > span { color: var(--bti); } #ecran > .compte { justify-content: start; gap: .3em; font-size: 17px; }
+.albums .ba { height: 6px; margin-top: 4px; background: color-mix(in srgb, currentColor 20%, #0000); } .albums .ba i { background: currentColor; } .albums .on .ba i { background: var(--vif); }
+html[data-theme="nuit"] .albums .on .ba i { background: currentColor; }
 /* Le sommaire de l'album : des onglets de page, sans boîte */
 .periode.sommaire { background: none; box-shadow: none; padding: 0; --doux: color-mix(in srgb, var(--ink) 78%, var(--bg)); }
 .periode.sommaire::before { inset: auto auto 0 0; width: calc(100% / 3); height: 5px; border-radius: 3px; background: linear-gradient(var(--ink) 0 0) 50% / 44px 100% no-repeat; }
@@ -95,9 +101,19 @@ nav i { position: absolute; top: 0; left: calc(50% + 8px); background: var(--ac)
 .medaille b { font-size: 13px; line-height: 1.25; color: var(--pi); }
 .medaille small { display: flex; align-items: center; gap: 4px; margin-top: auto; }
 .medaille.egalite { background: var(--champ); } .medaille.egalite b { color: var(--doux); } .medaille.egalite .emoji { filter: grayscale(1); }
-.a-prendre { font-weight: 700; line-height: 1.6; }
+.a-prendre { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; } .a-prendre b { width: 100%; font-size: 15px; }
 .passes { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; padding-top: 12px; border-top: 1px solid var(--bord); font-size: 14px; }
 .passes span[role] { display: flex; align-items: center; gap: 4px; }
+/* La pastille : l'emoji d'une tâche, cerclé de la couleur de qui l'a faite. La même dans la semaine et l'historique. En pointillés : à prendre. */
+.pastille { flex: none; display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; font-size: 20px; line-height: 1; font-weight: 400; font-style: normal; background: color-mix(in srgb, var(--c) 16%, var(--pan)); box-shadow: inset 0 0 0 3px var(--c); }
+.pastille.libre { background: none; border: 2px dashed color-mix(in srgb, var(--pi) 30%, var(--pan)); box-shadow: none; }
+/* Les sept derniers jours : une colonne par jour, une pastille par tâche */
+.jours { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); padding: 14px 8px 10px; }
+.colonne { display: grid; align-content: end; justify-items: center; gap: 4px; font-size: 14px; color: var(--doux); }
+.colonne .pastille { width: 36px; height: 36px; font-size: 18px; }
+.colonne > small { font-weight: 700; } .colonne .vide { width: 8px; height: 8px; margin: 14px; border-radius: 50%; background: var(--bord); }
+.colonne > b { margin-top: 4px; padding: 4px 0; width: 100%; max-width: 44px; text-align: center; font-weight: 500; line-height: 1.2; border-radius: 99px; } .colonne.auj > b { background: var(--bt); color: var(--bti); font-weight: 700; }
+.entete > b { flex: none; font-size: 15px; }
 
 .qui { display: grid; gap: 14px; }
 .ligne-tache { display: grid; grid-template-columns: 34px 1fr 34px; align-items: center; gap: 10px; } .seul .ligne-tache { grid-template-columns: 34px 1fr; }
@@ -106,7 +122,7 @@ nav i { position: absolute; top: 0; left: calc(50% + 8px); background: var(--ac)
 /* L'historique : une seule carte, un titre par jour */
 .historique { padding: 6px 8px; } .jour > h3 { font-size: 15px; font-weight: 500; color: var(--gr); padding: 10px 8px 0; } .jour + .jour { border-top: 1px solid var(--bord); }
 .ligne { display: flex; align-items: center; gap: 4px; }
-.ouvrir { flex: 1; min-width: 0; display: flex; align-items: center; gap: 12px; padding: 8px; background: none; text-align: left; }
+.ouvrir { flex: 1; min-width: 0; display: flex; align-items: center; gap: 12px; padding: 5px 8px; background: none; text-align: left; line-height: 1.25; }
 .ouvrir > span:last-child { min-width: 0; } .ouvrir b, .ouvrir small { display: block; } .ouvrir small { font-weight: 600; }
 .merci { flex: none; width: 48px; height: 48px; padding: 0; background: none; font-size: 28px; line-height: 1; color: var(--doux); } .merci.on { color: #e8384f; }
 .merci:active { transform: scale(1.3); }
@@ -140,7 +156,7 @@ html:has(dialog[open]) { overflow: hidden; }
 .credit { color: var(--doux); font-size: 13px; text-align: center; }
 .rarete { justify-self: center; display: flex; align-items: center; gap: 8px; padding: 5px 14px 5px 8px; border-radius: 99px; background: var(--champ); font-size: 15px; font-weight: 700; }
 .zone-poignee { padding: 6px 0; margin: -4px 0 -6px; } .poignee { width: 42px; height: 5px; border-radius: 9px; background: var(--bord); margin: auto; }
-.actions { display: grid; grid-template-columns: 1fr 2fr; gap: 10px; }
+.actions { display: grid; grid-template-columns: 1fr 2fr; gap: 10px; } .duo { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 10px; } .duo button { font-size: 15px; line-height: 1.2; padding: 8px 10px; min-height: 52px; }
 .choix { display: flex; flex-wrap: wrap; gap: 8px; } .choix button { padding: 8px 14px; border-radius: 99px; font-size: 15px; }
 .choix .on, .puces .on { background: var(--bt); color: var(--bti); }
 .detail:empty { display: none; }
@@ -161,3 +177,5 @@ html:has(dialog[open]) { overflow: hidden; }
 .themes button { display: flex; align-items: center; gap: 8px; padding: 8px 10px; font-size: 15px; font-weight: 500; }
 .themes i { flex: none; width: 24px; height: 24px; border-radius: 50%; box-shadow: inset 0 0 0 1px #0003; }
 .themes .on { box-shadow: 0 0 0 3px var(--lien); font-weight: 700; }
+/* Petits téléphones : aucun mot coupé */
+@media (max-width: 350px) { .periode.sommaire button { font-size: 16px; } .offres .li { gap: 10px 8px; font-size: 15px; } .offres .mini { height: 52px !important; } .offres .do.mini { width: 38px; } }

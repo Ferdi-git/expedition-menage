@@ -133,10 +133,15 @@ const collections = (e, qui = e.moi) => { const l = new Set(cartesDe(e, qui).map
 export const collectionsPretes = (e) => collections(e).filter(pret).length;
 export function ecranAlbum(e) {
   const deux = (nom, liste, actuel, changer, classe = "") => el("div", { className: `periode${liste.length === 2 ? " deux" : ""}${classe}`, role: "group", ariaLabel: nom, style: `--pos:${liste.findIndex(([k]) => k === actuel)}` }, ...liste.map(([k, texte]) => bouton(texte, () => { changer(k); redessiner(); }, { className: k === actuel ? "on" : "", ariaPressed: String(k === actuel) })));
-  const autre = lAutre(e), qui = regarde(e), n = c.classiques(cartesDe(e, qui));
-  return [autre ? deux("Album", [[e.moi, "Mon album"], [autre.user_id, autre.prenom]], qui, (k) => { album = k; }) : null, el("p", { className: "compte" }, el("span", {}, roule("cartes" + qui, n), ` cartes sur ${c.TOTAL}`), qui === e.moi ? el("span", { className: "sous" }, roule("croquettes", joueur(e).croquettes || 0), " croquettes") : ""), jauge(n / c.TOTAL),
+  const autre = lAutre(e), qui = regarde(e);
+  // Chaque album porte son compte et sa jauge ; seul, il n'y a rien à choisir.
+  const compte = (uid) => { const n = c.classiques(cartesDe(e, uid)); return [el("small", { className: uid === qui ? "compte" : "" }, roule("cartes" + uid, n), ` cartes sur ${c.TOTAL}`), jauge(n / c.TOTAL)]; };
+  const albums = autre ? deux("Album", [[e.moi, "Mon album"], [autre.user_id, autre.prenom]], qui, (k) => { album = k; }, " albums") : null;
+  albums?.querySelectorAll("button").forEach((b, i) => b.append(...compte([e.moi, autre.user_id][i])));
+  return [...(albums ? [albums] : compte(e.moi)),
     deux("Vue", [["cartes", "Cartes"], ["pages", "Collections"], ["rares", "Rares"]], vue, (k) => { vue = k; }, " sommaire"), ...{ cartes: toutesLesCartes, pages: pagesCollections, rares: versionsRares }[vue](e, qui)].filter(Boolean);
 }
+export const croquettes = (e) => regarde(e) !== e.moi ? [] : [roule("croquettes", joueur(e).croquettes || 0), " croquettes"].map((x, i) => (i ? x : el("b", {}, x)));
 const DECOR = { ferme: 5, foret: 1, jungle: 5, ocean: 1, papillons: 1, canape: 5, bassecour: 0, montagne: 1 };        // la photo floue derrière la page, choisie pour ses couleurs
 // Une planche de l'album : le nom, la couleur du cadre, le compte, puis les cartes. Celles qui manquent gardent leur case numérotée.
 const planche = (nom, compte, classe, ...contenu) => el("section", { className: "carte planche" }, el("h2", { className: "rang" }, classe && el("i", { className: classe }), el("span", { textContent: nom }), el("span", { textContent: compte })), ...contenu);
@@ -235,9 +240,8 @@ function fiche(id, qui = store.etat().moi) {
     a ? [el("p", { className: "centre", textContent: x.fait }), quand(x.cle) && el("p", { className: "sous centre", textContent: `Sort un peu plus souvent ${quand(x.cle)}.` }), el("p", { className: "sous centre", textContent: `${pl(a.n, "exemplaire")}${c.etoiles(a.n) < 3 ? `, encore ${c.manque(a.n)} pour ${c.etoiles(a.n) ? "une étoile de plus" : "la première étoile"}` : ", toutes les étoiles !"}` })]
       : !moi || !prix ? null : el("button", { type: "button", className: "bt", disabled: sous < prix, onclick: choisir }, "Choisir cette carte", el("small", { textContent: `${prix} croquettes, tu en as ${sous}` })),
     autre && (moi ? aussi : !a || !aussi) ? el("p", { className: "sous centre", textContent: moi ? `${autre.prenom} l'a${a ? " aussi" : ""}.` : a ? "Il manque à ton album." : `${autre.prenom} ne l'a pas encore.` }) : null,
-    a && aUnCri(x.cle) && v !== "e" ? bouton("Écouter son cri", () => crier(x.cle)) : null,
     a && autre && (moi ? cartesDe(e, autre.user_id).length : cartesDe(e).length) ? el("button", { type: "button", className: "bt", onclick: () => (moi ? commencer([id], []) : commencer([], [id])), textContent: moi ? "Échanger cette carte" : "Demander cette carte" }) : null,
-    a && moi ? bouton(window.themes.carte() === id ? "Remettre les couleurs d'avant" : "L'app prend ses couleurs", habiller) : null,
+    a ? el("div", { className: "duo" }, aUnCri(x.cle) && v !== "e" ? bouton("Écouter son cri", () => crier(x.cle)) : null, moi ? bouton(window.themes.carte() === id ? "Remettre les couleurs d'avant" : "L'app prend ses couleurs", habiller) : null) : null,
     connu || !moi || sp ? null : bouton(voeu ? "Retirer mon vœu" : "♥ Faire un vœu", souhaiter), connu || voeu || !moi || sp ? null : el("p", { className: "sous centre", textContent: `Un seul vœu à la fois. Quand une carte ${c.RANGS[x.rang].toLowerCase()} sort, c'est lui ${c.VOEU} fois sur 100 au moins.` }),
     a || !moi ? null : el("p", { className: "sous centre", textContent: "Les cartes en double donnent des croquettes." }), bouton("Fermer", fermerFeuille), a && el("p", { className: "credit", textContent: v === "d" ? "Carte à collectionner Allen & Ginter, vers 1890. The Metropolitan Museum of Art, domaine public." : auteur === "The Met" ? "Tapisserie du Metropolitan Museum of Art, domaine public." : `Photo : ${auteur.replace("*", "")}, ${flickr ? "Flickr, CC BY 2.0" : "Unsplash"}.` })].flat());
 }
@@ -282,18 +286,21 @@ async function prendre(b, ev) {
   } catch (err) { surErreur(err); redessiner(); }
 }
 const mini = (sorte) => { const p = html(c.paquet(1, "mini", sorte)); p.ariaHidden = "true"; return p; };
-const ligne = (b, nom, gain) => el("div", { className: "li" }, mini(b.holo ? "holo" : ""), el("div", {}, el("span", {}, ...[nom].flat()), b.but > 1 ? [jauge(b.fait / b.but), el("small", { textContent: `${b.fait} sur ${b.but}` })] : ""),
+const ligne = (b, nom, gain) => el("div", { className: "li" }, mini(b.holo ? "holo" : ""), el("div", {}, el("span", {}, ...[nom].flat())),
   el("button", { type: "button", className: "bt", disabled: !pret(b), onclick: (ev) => prendre(b, ev), textContent: b.pris ? "Pris" : gain }));
+// Une quête de la semaine : son avancée, et le bouton seulement quand il y a quelque chose à prendre.
+const quete = (b) => el("div", { className: "li" + (b.pris ? " pris" : "") }, el("div", {}, el("span", { textContent: b.nom }), el("small", { textContent: b.pris ? "Pris ✓" : `${b.fait} sur ${b.but}` }), jauge(b.fait / b.but)),
+  pret(b) ? el("button", { type: "button", className: "bt", onclick: (ev) => prendre(b, ev), textContent: "+" + pl(b.gain, "paquet") }) : null);
 const badge = (b) => el("button", { type: "button", className: "badge" + (b.pris ? " gagne" : pret(b) ? " gagne pret" : ""), onclick: (ev) => (pret(b) ? prendre(b, ev) : toast(b.pris ? `Badge « ${b.nom} » gagné.` : `${b.nom} : ${b.fait} sur ${b.but}.`)) },
   el("span", {}, el("i", { style: c.image(b.image) })), b.nom, pret(b) ? el("b", { className: "bt-mini", textContent: "Prendre" }) : b.pris || b.but < 2 ? "" : el("small", { textContent: `${b.fait} sur ${b.but}` }));
 export function ecranBonus(e) {
   const l = listeBonus(e), etat = piocheEtat(e), lui = e.membres.find((m) => m.user_id !== e.moi)?.prenom;
-  const pioche = lui ? el("div", { className: "li" }, el("span", { className: "do mini", ariaHidden: "true", textContent: "?" }), el("div", {}, el("span", { textContent: "Pioche merci" }), el("br"), el("small", { textContent: { prete: "Une carte cachée à choisir parmi cinq", prise: "Reviens demain", attend: `Dis merci à ${lui} pour une tâche` }[etat] })),
+  const pioche = lui ? el("div", { className: "li" }, el("span", { className: "do mini", ariaHidden: "true", textContent: "?" }), el("div", {}, el("span", { textContent: "Pioche merci" }), el("small", { textContent: { prete: "Une carte cachée à choisir parmi cinq", prise: "Reviens demain", attend: `Dis merci à ${lui} pour une tâche` }[etat] })),
     el("button", { type: "button", className: "bt", disabled: etat !== "prete", onclick: lancerPioche, textContent: etat === "prise" ? "Prise" : "Piocher" })) : null;
-  return [ligne(l.jour, l.jour.pris ? ["Booster gratuit dans ", rebours(prochainGratuit(e))] : "Booster gratuit", "+1 Holo"), pioche,
+  return [el("div", { className: "offres" }, ligne(l.jour, l.jour.pris ? ["Booster gratuit dans ", rebours(prochainGratuit(e))] : "Booster gratuit", "+1 Holo"), pioche),
     el("h2", { className: "rang" }, el("span", { textContent: "Mes badges" }), el("span", { textContent: `${l.badges.filter((b) => b.pris).length} / ${l.badges.length}` })),
     el("p", { className: "sous", textContent: "Chaque badge donne un booster Holo." }), el("div", { className: "badges" }, ...l.badges.map(badge)),
-    el("h2", { textContent: "Cette semaine, à deux" }), ...l.semaine.map((b) => ligne(b, b.nom, "+" + pl(b.gain, "paquet"))),
+    el("h2", { textContent: "Cette semaine, à deux" }), el("p", { className: "sous", textContent: "Chaque quête finie donne 2 paquets à chacun." }), el("section", { className: "carte semaine" }, ...l.semaine.map(quete)),
     bouton("Les chances de tirage", chances, { className: "lien" }), bouton("Photos et sons", photographes, { className: "lien" })].filter(Boolean);
 }
 function chances() {

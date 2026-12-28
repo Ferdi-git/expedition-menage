@@ -59,6 +59,7 @@ function afficher(anime) {
     ...{ paquets: () => jeu.ecranPaquets(e, () => ouvrirTache()), menage: ecranMenage, album: () => jeu.ecranAlbum(e), jouer: () => jouer.ecran(e), bonus: () => jeu.ecranBonus(e) }[onglet](),
   ].filter(Boolean));
   signature = sig;
+  $("#jeton").replaceChildren(...(onglet === "album" ? jeu.croquettes(e) : []));
   $("#btn-profil").replaceChildren(avatar(e.moi, "moyen"));
   $("nav").replaceChildren(...ONGLETS.map(([o, nom]) => {
     const n = { paquets: p, menage: neuves, album: pages, jouer: jouer.aRepondre(e), bonus: b }[o];
@@ -72,7 +73,7 @@ function ecranMenage() {
   const choix = el("div", { className: "periode", role: "group", ariaLabel: "Période", style: `--pos:${PERIODES.findIndex(([p]) => p === periode)}` },
     ...PERIODES.map(([p, nom]) => bouton(nom, () => { periode = p; combien = 20; afficher(); }, { className: p === periode ? "on" : "", ariaPressed: String(p === periode) })));
   return [bouton("J'ai fait une tâche", () => ouvrirTache(), { className: "principal gros" }), jouer.indice(e) ? el("p", { className: "indice", textContent: jouer.indice(e) }) : null, lautre() ? null : carteInvitation(), choix, carteScores(sc, total),
-    serie > 1 ? el("p", { className: "attente", textContent: `${serie} jours d'affilée avec au moins une tâche.` }) : null, ...carteTitres(),
+    ...(e.taches.length ? carteJours(serie) : []), ...carteTitres(),
     ...(total ? [el("h2", { textContent: "Qui fait quoi" }), carteQuiFaitQuoi(faites), el("h2", { textContent: "Historique" }), ...lignesHistorique(faites)]
       : [el("p", { className: "rien", textContent: VIDES[periode] })])];
 }
@@ -88,6 +89,19 @@ function carteScores(sc, total) {
     el("p", { className: "verdict", textContent: r.verdict(sc, e.moi, prenom) }));
 }
 
+// L'emoji d'une tâche, dans la couleur de qui l'a faite.
+const pastille = (x) => el("i", { className: "pastille", style: `--c:${jeu.couleur(membre(x.qui))}`, ariaHidden: "true", textContent: r.emojiDe(x.tache) });
+// Les sept derniers jours, le plus récent à droite. Quatre pastilles par jour, puis « +2 ».
+function carteJours(serie) {
+  const t = new Date(), jours = Array.from({ length: 7 }, (_, i) => new Date(t.getFullYear(), t.getMonth(), t.getDate() - 6 + i));
+  const colonnes = jours.map((d, i) => {
+    const l = r.historique(e.taches.filter((x) => x.jour === r.iso(d))).reverse(), trop = l.length > 4 ? l.length - 3 : 0, nom = i === 6 ? "auj." : d.toLocaleDateString("fr-FR", { weekday: "short" });
+    return el("div", { className: "colonne" + (i === 6 ? " auj" : ""), role: "img", ariaLabel: `${i === 6 ? "Aujourd'hui" : d.toLocaleDateString("fr-FR", { weekday: "long" })} : ${l.map((x) => `${x.tache}, ${prenom(x.qui)}`).join(" ; ") || "rien"}` },
+      trop ? el("small", { textContent: `+${trop}` }) : "", l.length ? l.slice(0, trop ? 3 : 4).map(pastille) : el("i", { className: "vide" }), el("b", { textContent: nom }));
+  });
+  return [el("div", { className: "entete" }, el("h2", { textContent: "Vos 7 derniers jours" }), serie > 1 ? el("b", { textContent: `${serie} jours d'affilée` }) : ""), el("section", { className: "carte jours" }, ...colonnes)];
+}
+
 function carteTitres() {
   const d = new Date(), avant = new Date(d.getFullYear(), d.getMonth() - 1, 1), nomMois = (x) => x.toLocaleDateString("fr-FR", { month: "long" });
   const titres = r.titresDu(r.iso(d).slice(0, 7), e.taches, uids(), e.liste), gagnes = titres.filter((t) => t.premiers.length).sort((a, b) => !!b.porteur - !!a.porteur || b.n - a.n);
@@ -96,8 +110,8 @@ function carteTitres() {
     el("section", { className: "carte titres" },
       gagnes.length ? el("div", { className: "medailles" }, ...gagnes.map((t) => el("div", { className: "medaille" + (t.porteur ? "" : " egalite") }, el("span", { className: "emoji", textContent: r.emojiDe(t.tache), ariaHidden: "true" }),
         el("b", { textContent: `${t.porteur ? r.mot(membre(t.porteur)) : "Titre"} ${t.suite}` }), el("small", {}, ...t.premiers.map((u) => avatar(u)), t.porteur ? `${t.n} fois` : "égalité")))) : "",
-      libres.length ? el("p", { className: "a-prendre", textContent: `À prendre : ${libres.map((t) => r.emojiDe(t.tache)).join(" ")}` }) : "",
-      el("p", { className: "sous", textContent: `Le titre va à qui fait la tâche le plus souvent dans le mois (au moins ${r.MINIMUM} fois). Tout repart à zéro le 1er.` }),
+      libres.length ? el("div", { className: "a-prendre" }, el("b", { textContent: "Encore à prendre" }), ...libres.map((t) => el("i", { className: "pastille libre", role: "img", ariaLabel: r.decouper(t.tache)[1], title: r.decouper(t.tache)[1], textContent: r.emojiDe(t.tache) }))) : "",
+      el("p", { className: "sous", textContent: `Fais une tâche plus souvent que l'autre ce mois-ci, au moins ${r.MINIMUM} fois, et son titre est à toi. Tout repart à zéro le 1er.` }),
       passes.length ? el("div", { className: "passes" }, el("small", { textContent: `En ${nomMois(avant)}` }), ...passes.map((t) => el("span", { role: "img", ariaLabel: `${r.mot(membre(t.porteur))} ${t.suite} : ${prenom(t.porteur)}` }, r.emojiDe(t.tache), avatar(t.porteur)))) : "")];
 }
 function choisirMot() {
@@ -117,7 +131,7 @@ function lignesHistorique(faites) {
   for (const x of faites.slice(0, combien)) {
     const nouveau = estNouveau(x);
     const l = el("div", { className: "ligne" + (nouveau ? " nouvelle" : "") },
-      el("button", { type: "button", className: "ouvrir", onclick: () => ouvrirTache(x) }, avatar(x.qui, "moyen"), el("span", {}, el("b", { textContent: x.tache }), el("small", {}, prenom(x.qui), nouveau && el("span", { className: "nouveau", textContent: "nouveau" })))));
+      el("button", { type: "button", className: "ouvrir", onclick: () => ouvrirTache(x) }, pastille(x), el("span", {}, el("b", { textContent: r.decouper(x.tache)[1] }), el("small", {}, prenom(x.qui), nouveau && el("span", { className: "nouveau", textContent: "nouveau" })))));
     // Le cœur : un bouton sur les tâches de l'autre, un simple signe sur les miennes quand j'ai été remercié.
     if (x.qui !== e.moi) l.append(bouton(x.merci ? "♥" : "♡", (ev) => direMerci(x, ev.currentTarget), { className: "merci" + (x.merci ? " on" : ""), ariaPressed: String(!!x.merci), ariaLabel: `Dire merci à ${prenom(x.qui)} pour ${x.tache}` }));
     else if (x.merci) l.append(el("span", { className: "merci-recu", textContent: "merci ♥" }));
@@ -221,13 +235,12 @@ function ouvrirProfil() {
   };
   dessiner();
   ouvrirFeuille([el("h3", { textContent: "Mon profil", tabIndex: -1, autofocus: true }), tete, fichier, el("label", {}, "Mon prénom", nom), el("div", { className: "groupe" }, "Quand je gagne un titre, je suis…", mots), choixTheme(), bouton("Changer nos tâches", () => ouvrirListe()), soir.reglage(e.moi),
-    el("div", { className: "actions" }, bouton("Annuler", fermerFeuille), el("button", { className: "principal", textContent: "Enregistrer" })),
     installee() ? null : bouton("📲 Installer l'app sur ce téléphone", installer),
     el("p", { className: "sous centre", textContent: e.email || "" }),
     bouton("Se déconnecter", async () => {
       const texte = e.attente ? "Des changements ne sont pas encore partis. Ils attendront que tu te reconnectes sur ce téléphone." : "Il faudra remettre ton e-mail et ton mot de passe.";
       if (await demander({ titre: "Se déconnecter ?", texte, oui: "Déconnexion" })) { fermerFeuille(); store.deconnecter(); }
-    }, { className: "supprimer" })], () => {
+    }, { className: "supprimer" }), el("div", { className: "actions colle" }, bouton("Annuler", fermerFeuille), el("button", { className: "principal", textContent: "Enregistrer" }))], () => {
     const c = {}, n = nom.value.trim();
     if (!n) return toast("Il faut un prénom.");
     if (n !== moi.prenom) c.prenom = n;

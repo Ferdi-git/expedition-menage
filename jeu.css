@@ -353,7 +353,7 @@
 }
 .planche > .rang > span:last-child {
   margin-left: auto;
-  color: var(--gr);
+  color: var(--doux);
   font-size: 17px;
 }
 .rang > i,
@@ -375,7 +375,7 @@
 .feuille .ct.mq {
   background: color-mix(in srgb, var(--teinte) 20%, var(--pan)) !important;
   border: 2px dashed color-mix(in srgb, var(--pi) 24%, var(--pan));
-  color: var(--gr);
+  color: var(--doux);
 }
 .planche .ct.mq b,
 .feuille .ct.mq b {
@@ -406,6 +406,14 @@
   appearance: none;
   background: linear-gradient(45deg, #0000 50%, var(--pi) 50%) calc(100% - 20px) 55%/6px 6px no-repeat, linear-gradient(-45deg, #0000 50%, var(--pi) 50%) calc(100% - 14px) 55%/6px 6px no-repeat, var(--pan);
 }
+/* Bonus : ce qui se prend aujourd'hui en deux cases, puis la semaine dans une seule carte */
+.offres { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 10px; }
+.offres .li { flex-wrap: wrap; align-content: space-between; padding: 14px 12px 12px; } .offres .li > div { line-height: 1.2; } .offres .li small { display: block; margin-top: 3px; line-height: 1.25; }
+.offres .bt { width: 100%; }
+.semaine { padding: 4px 16px; }
+.semaine .li { padding: 11px 0; border-radius: 0; background: none; } .semaine .li + .li { border-top: 1px solid var(--bord); }
+.semaine .li > div { display: grid; grid-template-columns: 1fr auto; align-items: baseline; gap: 6px 12px; line-height: 1.2; } .semaine .ba { grid-column: 1/-1; height: 10px; margin: 0; } .semaine .li small { font-size: 15px; font-variant-numeric: tabular-nums; }
+.semaine .pris .ba i { background: #2f9e6b; }
 /* Le petit paquet ou la carte cachée, à gauche d'un bonus : ce qu'on va recevoir */
 .mini {
   flex: none;
@@ -1123,10 +1131,12 @@
 }
 /* ---------- onglet Jouer */
 .portes { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-.porte { position: relative; padding: 0; aspect-ratio: 1/1.02; border-radius: var(--ra); overflow: hidden; background: #231a10; color: #fff; text-align: left; }
-.porte > i { position: absolute; left: 0; top: -9%; width: 100%; aspect-ratio: 3/4; }
-.porte.large { grid-column: 1/-1; aspect-ratio: 2/1; }
-.porte.large > i { top: 0; width: 52%; }
+.porte { position: relative; padding: 0; min-height: 150px; border-radius: var(--ra); overflow: hidden; background: #231a10; color: #fff; text-align: left; container-type: size; }
+/* Les portes se partagent la hauteur de l'écran ; la photo couvre toujours la sienne. */
+#ecran.jouer { align-content: stretch; padding-bottom: 14px; } .jouer .portes { grid-template-rows: repeat(3, minmax(150px, 1fr)); max-height: 780px; }
+.porte > i { --h: max(100cqh, 133.4cqw); position: absolute; left: 50%; top: calc((100cqh - var(--h)) * .3); height: var(--h); aspect-ratio: 3/4; translate: -50%; }
+.porte.large { grid-column: 1/-1; }
+.porte.large > i { --h: max(100cqh, 70cqw); left: 0; translate: none; }
 .porte.large > i:nth-of-type(2) { left: auto; right: 0; clip-path: polygon(14% 0, 100% 0, 100% 100%, 0 100%); }
 .porte > span { position: absolute; inset: auto 0 0; padding: 44px 14px 12px; display: grid; background: linear-gradient(#0000, #000c 62%); }
 .porte b { font-size: 21px; line-height: 1.15; } .porte.large b { font-size: 27px; }
