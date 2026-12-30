@@ -86,7 +86,7 @@ public class WidgetsTest {
   @Test public void calculs() throws Exception {
     LocalDate j = LocalDate.of(2026, 12, 23);
     Donnees d = new Donnees(demo(j), new JSONArray());
-    assertEquals(3, d.paquets()); assertEquals(12, d.semaine(j).size()); assertEquals(175, d.album());
+    assertEquals(3, d.paquets()); assertEquals(3, d.holo()); d.joueur.put("normaux", 2); assertEquals(5, d.paquets()); assertEquals(3, d.holo()); d.joueur.put("normaux", 0); assertEquals(12, d.semaine(j).size()); assertEquals(175, d.album());
     java.time.Instant pris = java.time.Instant.parse("2026-12-24T09:40:00Z");
     assertNull(d.prochainCadeau(pris));
     d.joueur.put("cadeau_le", "2026-12-24T09:40:00+00:00");
