@@ -160,11 +160,13 @@ final class Donnees {
   static String sansEmoji(String t) { String s = t.replaceFirst("^[^\\p{L}\\p{N}]+", "").trim(); return s.isEmpty() ? t : s; }
 
   int compte(String uid) { int n = 0; for (Tache t : taches) if (t.qui.equals(uid)) n++; return n; }
-  int holo() { return joueur == null ? 0 : joueur.optInt("holo"); }
-  int paquets() {
+  /** Tout ce que le ménage rapporte est Holo : tâches, quêtes, badges. */
+  int holo() {
     int bonus = joueur == null ? 3 : joueur.optInt("bonus"), ouverts = joueur == null ? 0 : joueur.optInt("ouverts");
-    return Math.max(0, compte(moi) + bonus - ouverts) + holo();
+    return Math.max(0, compte(moi) + bonus - ouverts) + (joueur == null ? 0 : joueur.optInt("holo"));
   }
+  /** Avec les boosters gratuits, qui sont des paquets normaux. */
+  int paquets() { return holo() + (joueur == null ? 0 : joueur.optInt("normaux")); }
   /** L'heure du prochain booster gratuit (12 heures après le dernier), ou null s'il est prêt. */
   Instant prochainCadeau(Instant maintenant) {
     if (joueur == null || joueur.isNull("cadeau_le")) return null;

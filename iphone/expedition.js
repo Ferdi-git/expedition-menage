@@ -139,8 +139,9 @@ function recadrer(im, w, h, cy = 0.38, ombre = false) {
 }
 
 // ---------- Les calculs ----------
-const holo = (e) => e.joueur.holo || 0;
-const paquets = (e) => Math.max(0, r.compte(e.taches, e.moi) + e.joueur.bonus - e.joueur.ouverts) + holo(e);
+// Tout ce que le ménage rapporte est Holo ; les boosters gratuits sont des paquets normaux.
+const holo = (e) => Math.max(0, r.compte(e.taches, e.moi) + e.joueur.bonus - e.joueur.ouverts) + (e.joueur.holo || 0);
+const paquets = (e) => holo(e) + (e.joueur.normaux || 0);
 const autre = (e) => e.membres.find((m) => m.user_id !== e.moi);
 const nu = (t) => t.replace(/^[^\p{L}\p{N}]+/u, "") || t, emoji = (t) => (/^[\p{L}\p{N}]/u.test(t) ? "✨" : t.split(" ")[0]);
 const COURTS = { "faire a manger": "À manger", "faire la vaisselle": "Vaisselle", "passer le balai": "Balai", "faire la lessive": "Lessive", "ranger la vaisselle": "Ranger", "nettoyer la cuisine": "Cuisine", "nettoyer la salle de bain": "S. de bain", "passer la serpilliere": "Serpillière", "faire les courses": "Courses" };
@@ -192,7 +193,6 @@ function compte(l, t) { const x = l.addDate(t); x.applyTimerStyle(); x.font = gr
 function image(s, im, w, h, rayon, cy) { const i = s.addImage(recadrer(im, w, h, cy)); i.imageSize = new Size(w, h); i.cornerRadius = rayon; return i; }
 const centre = (w, faire) => { const l = ligne(w); l.addSpacer(null); faire(l); l.addSpacer(null); };
 function degrade(couleurs) { const g = new LinearGradient(); g.colors = couleurs.map((x) => C(x)); g.locations = couleurs.map((_, i) => i / (couleurs.length - 1)); g.startPoint = new Point(0, 0); g.endPoint = new Point(1, 1); return g; }
-const HOLO = ["#fff2c4", "#ffd0e4", "#e8c5ff", "#bfd4ff", "#c9ffe6"];
 
 async function dessinPaquet(e) {
   const d = new DrawContext(), W = 84, H = 98;
@@ -215,11 +215,11 @@ const W9 = {
   },
   async cadeau(w, e) {
     const le = e.joueur.cadeau_le, t = new Date(le ? Date.parse(le) + 12 * 3600e3 : 0), pret = t <= new Date(), im = await photo(pret ? "ara-a" : "koala-a");
-    if (pret) w.backgroundGradient = degrade(HOLO);
+    if (pret) w.backgroundColor = ROUGE;
     w.setPadding(12, 12, 12, 12);
     centre(w, (l) => { const c = Math.min(92, COTE - 66), i = image(l, im, c, c, c / 2, 0.36); i.borderWidth = 3; i.borderColor = ENCRE; });
     w.addSpacer(null);
-    if (pret) return barre(w, "Holo prêt");
+    if (pret) return barre(w, "Booster prêt");
     barre(w, t);                                             // le téléphone fait avancer le temps qui reste
     w.refreshAfterDate = new Date(Math.min(+w.refreshAfterDate, +t + 1000));
   },

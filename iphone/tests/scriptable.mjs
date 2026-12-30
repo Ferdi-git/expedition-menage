@@ -53,7 +53,7 @@ await voir("sans compte", { p: "fait" }); assert.match(texte(pose), /connecter/)
 reponses = [["ana@x.fr", "faux"], ["ana@x.fr", "motdepasse"]]; await lancer(); assert.match(alertes[1], /incorrect/); assert.match(alertes.at(-1), /Parameter/);
 for (const f of ["medium", "small"]) for (const p of ["fait", "paquets", "cadeau", "animal", "carte", "album", "semaine", "merci", "quete"]) { await voir(`${p} ${f}`, { p, famille: f }); if (p !== "x") assert.doesNotMatch(texte(pose), /Pas de réseau/, p); }
 await comme(a, "select menage_bonus('jour')"); await voir("cadeau pris", { p: "cadeau", famille: "small" }); assert.match(texte(pose), /"minuteur":\d{13}/);
-await admin("update menage_joueurs set cadeau_le = now() - interval '12 hours' where user_id=$1", [a]); await voir("cadeau revenu", { p: "cadeau", famille: "small" }); assert.match(texte(pose), /Holo prêt/);
+await admin("update menage_joueurs set cadeau_le = now() - interval '12 hours' where user_id=$1", [a]); await voir("cadeau revenu", { p: "cadeau", famille: "small" }); assert.match(texte(pose), /Booster prêt/);
 await voir("carte renard", { p: "Carte Renard", famille: "small" }); assert.match(texte(pose), /Renard roux/);
 const t0 = await n(); await lancer({ widget: true, p: "fait" }); const act = ACTIONS[1]; assert.equal(ACTIONS.length, 4);
 await voir("après un toucher", { p: "fait", action: act }); assert.equal(await n(), t0 + 1); assert.ok(ACTIONS.includes("annuler")); assert.match(texte(pose), /noté/);

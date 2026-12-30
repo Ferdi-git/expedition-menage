@@ -175,8 +175,8 @@ final class Dessin {
     boolean pret = suivant == null;
     String reste = pret ? "" : reste(Duration.between(Instant.now(), suivant).toMinutes());
     texte = pret ? "Booster gratuit prêt" : "Prochain booster gratuit " + reste.toLowerCase(Locale.FRENCH);
-    if (pret) g.drawPaint(holo()); else g.drawColor(JAUNE);
-    float bas = barre(pret ? "Booster Holo prêt" : reste), r = Math.min(w * .4f, (bas - 20) / 2);
+    g.drawColor(pret ? ROUGE : JAUNE);
+    float bas = barre(pret ? "Booster prêt" : reste), r = Math.min(w * .4f, (bas - 20) / 2);
     g.drawCircle(w / 2, bas / 2 + 1, r + 2.5f, plein(ENCRE));
     poser(photo(pret ? "ara-a" : "koala-a", 2 * r), new RectF(w / 2 - r, bas / 2 + 1 - r, w / 2 + r, bas / 2 + 1 + r), r, .5f, pret ? .36f : .3f, CASE);
   }
