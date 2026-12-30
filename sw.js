@@ -1,8 +1,10 @@
 // Garde l'app disponible hors ligne. Réseau d'abord, pour recevoir les mises à jour.
 // Un fichier changé : monter la version.
-const PHOTOS = "expedition-photos-1";      // les photos et les cris ne changent pas : gardées à part, une fois vues
-const COMPLETEES = ["animaux/g71.webp", "animaux/v7.webp"]; // planches qui ont reçu des animaux en plus : à reprendre sur le site
-const CACHE = "expedition-v25";
+const PHOTOS = "expedition-photos-1";      // les photos et les cris changent rarement : gardés à part, une fois vues
+// Photos recadrées le 30/12/2026 : un téléphone qui a gardé les anciennes les reprend sur le site, une seule fois (LOT le retient). Pour un autre lot : changer LOT et la liste.
+const LOT = "lot-2026-12-30";
+const CHANGEES = [..."4 5 6 7 8 9 10 11 12 14 15 17 18 19 20 21 22 23 24 25 26 27 28 29 30 32 33 34 35 36 37 38 39 40 41 42 43 44 46 47 50 51 53 55 56 57 58 61 63 64 65 66 67 69 71 75 76 77 79 80 81 83 85 86 87 88 89 90 91 92 93 94 95 96 97 98 99".split(" ").map((n) => `g${n}`), ..."0123456789".split("").map((n) => `v${n}`), "w0", "cheval-p", "renne-p"].map((n) => `animaux/${n}.webp`);
+const CACHE = "expedition-v26";
 const FICHIERS = ["./", "index.html", "themes.js", "kiosque.css", "style.css", "jeu.css", "surprises.css", "grands.css", "app.js", "jeu.js", "cartes.js", "animaux.js", "versions.js", "ouvre.js", "scenes.js", "surprises.js", "grands.js", "effets.js", "fiches.js", "fetes.js", "couleurs.js", "gestes.js", "icones.js", "taches.js", "soir.js", "echanges.js", "decor.js", "jouer.js", "bataille.js", "cachettes.js", "fusion.js", "souvenirs.js", "cris.js", "faits.js", "pioche.js", "fx.js", "outils.js", "regles.js", "store.js", "config.js", "supabase.js",
   "polices/fredoka5.woff2", "polices/fredoka7.woff2", "polices/unbounded.woff2",
   "manifest.webmanifest", "icon-180.png", "icon-192.png", "icon-512.png"];
@@ -11,7 +13,7 @@ self.addEventListener("install", (e) => e.waitUntil(caches.open(CACHE).then((c) 
 // Le site partage son adresse avec d'autres apps : on ne supprime que NOS anciennes versions.
 self.addEventListener("activate", (e) => e.waitUntil(caches.keys()
   .then((l) => Promise.all(l.filter((c) => c.startsWith("expedition-") && c !== CACHE && c !== PHOTOS).map((c) => caches.delete(c))))
-  .then(() => caches.open(PHOTOS)).then((c) => Promise.all(COMPLETEES.map((f) => c.delete(f)))).then(() => self.clients.claim())));
+  .then(() => caches.open(PHOTOS)).then(async (c) => { if (await c.match(LOT)) return; await Promise.all(CHANGEES.map((f) => c.delete(f))); await c.put(LOT, new Response("ok")); }).then(() => self.clients.claim())));
 self.addEventListener("fetch", (e) => {
   const url = new URL(e.request.url);
   if (e.request.method !== "GET" || url.origin !== location.origin || url.pathname.endsWith(".apk")) return;
