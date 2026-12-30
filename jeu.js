@@ -27,29 +27,28 @@ const pl = (n, mot) => `${n} ${mot}${r.s(n)}`;
 const html = (texte) => { const t = document.createElement("template"); t.innerHTML = texte; return t.content.firstElementChild; };   // seulement pour les dessins de cartes.js
 const joueur = (e) => e.joueurs.find((j) => j.user_id === e.moi) || { ouverts: 0, bonus: 3, holo: 0, croquettes: 0, cadeau: null, pris: [] };
 export const cartesDe = (e, qui = e.moi) => e.cartes.filter((x) => x.qui === qui);      // chacun son album
-const holos = (e) => joueur(e).holo || 0;
-export const paquets = (e) => { const j = joueur(e); return Math.max(0, r.compte(e.taches, e.moi) + j.bonus - j.ouverts) + holos(e); };
+// Tout ce que le ménage rapporte est Holo : une tâche, une quête, un badge. Seuls les boosters gratuits (normaux) ne le sont pas.
+const holos = (e) => { const j = joueur(e); return Math.max(0, r.compte(e.taches, e.moi) + j.bonus - j.ouverts) + (j.holo || 0); };
+export const paquets = (e) => holos(e) + (joueur(e).normaux || 0);
 const uids = (e) => e.membres.map((m) => m.user_id);
 const ERREURS = { reseau: "Il faut du réseau pour ça. Réessaie dans un instant.", "pas-assez": "Pas encore possible." };
 const surErreur = (err) => toast(ERREURS[err.code] || "Ça n'a pas marché. Réessaie.");
 
 // ---------- Paquets ----------
 let occupe = false;
-// Le prochain paquet : doré un jour de chance ; Holo s'il y en a en réserve, ou quand la base a décidé que ce paquet normal en serait un.
+// Le prochain paquet : doré un jour de chance ; sinon les Holo d'abord, puis les normaux.
 const dores = (e) => joueur(e).surs || 0;
-const surprise = (e) => !holos(e) && paquets(e) > 0 && joueur(e).ouverts >= (joueur(e).surprise ?? Infinity);
-const prochainHolo = (e) => holos(e) > 0 || surprise(e);
-export const signaturePaquets = (e) => `${paquets(e)}/${holos(e)}/${joueur(e).ouverts}/${joueur(e).voeu}/${joueur(e).sans}/${dores(e)}/${surprise(e)}`;     // l'écran n'est refait que si ceci change
+export const signaturePaquets = (e) => `${paquets(e)}/${holos(e)}/${joueur(e).ouverts}/${joueur(e).voeu}/${joueur(e).sans}/${dores(e)}`;     // l'écran n'est refait que si ceci change
 export function ecranPaquets(e, noter) {
   const p = paquets(e), h = holos(e), n = joueur(e).ouverts, pile = el("button", { type: "button", className: "pile", ariaLabel: "Ouvrir un paquet", disabled: !p, onclick: () => lancer(e.moi) });
-  pile.innerHTML = (p > 2 ? c.paquet(n + 2, "so so2", h > 2 ? "holo" : "") : "") + (p > 1 ? c.paquet(n + 1, "so so1", h > 1 ? "holo" : "") : "") + c.paquet(n, p ? "fl" : "vide", dores(e) ? "dore" : prochainHolo(e) ? "holo" : "");   // les Holo d'abord
+  pile.innerHTML = (p > 2 ? c.paquet(n + 2, "so so2", h > 2 ? "holo" : "") : "") + (p > 1 ? c.paquet(n + 1, "so so1", h > 1 ? "holo" : "") : "") + c.paquet(n, p ? "fl" : "vide", dores(e) ? "dore" : h || !p ? "holo" : "");
   if (p) pencher(pile, pile);          // le paquet penche avec le téléphone
   const { voeu, sans } = joueur(e), reste = c.SUR_LEGENDAIRE - (sans || 0);
-  const attente = dores(e) ? `Jour de chance à deux : ${p ? "ce paquet est doré !" : "ton prochain paquet sera doré !"}` : !p ? "Une tâche faite, un paquet gagné." : surprise(e) ? "Surprise : ce paquet est un booster Holo !" : reste < 2 ? "Légendaire sûr, là, maintenant !" : (sans || 0) >= c.MONTE_LEGENDAIRE ? `Ta chance monte : légendaire sûr d'ici ${reste} paquets` : `Légendaire sûr d'ici ${reste} paquets`;
+  const attente = dores(e) ? `Jour de chance à deux : ${p ? "ce paquet est doré !" : "ton prochain paquet sera doré !"}` : !p ? "Une tâche faite, un booster Holo gagné." : reste < 2 ? "Légendaire sûr, là, maintenant !" : (sans || 0) >= c.MONTE_LEGENDAIRE ? `Ta chance monte : légendaire sûr d'ici ${reste} paquets` : `Légendaire sûr d'ici ${reste} paquets`;
   const souhait = el("button", { type: "button", className: "voeu", onclick: () => (voeu ? fiche(voeu + "-a") : (vue = "cartes", album = null, aller("album"), toast("Touche une carte qui manque, puis « Faire un vœu ».")))}, voeu ? el("i", { style: c.image(voeu) }) : "", el("span", {}, el("small", { textContent: voeu ? "Mon vœu" : "" }), voeu ? c.nomDe(voeu) : "Faire un vœu"));
   return [el("div", { className: "sous-titre" }, el("p", { textContent: attente }), souhait), pile,
-    p ? el("button", { type: "button", className: "bt", onclick: () => lancer(e.moi), textContent: dores(e) ? "Ouvrir le paquet doré" : prochainHolo(e) ? "Ouvrir le booster Holo" : "Ouvrir un paquet" }) : null,
-    el("button", { type: "button", className: "bt" + (p ? " cl" : ""), onclick: noter }, "J'ai fait une tâche de ménage", el("small", { textContent: "+1 paquet" }))];
+    p ? el("button", { type: "button", className: "bt", onclick: () => lancer(e.moi), textContent: dores(e) ? "Ouvrir le paquet doré" : h ? "Ouvrir le booster Holo" : "Ouvrir un paquet" }) : null,
+    el("button", { type: "button", className: "bt" + (p ? " cl" : ""), onclick: noter }, "J'ai fait une tâche de ménage", el("small", { textContent: "+1 booster Holo" }))];
 }
 export const paquetGagne = gagne;
 async function lancer(moi) {
@@ -57,7 +56,7 @@ async function lancer(moi) {
   occupe = true;
   try {
     for (let encore = true; encore;) {
-      const e = store.etat(), n = joueur(e).ouverts, su = dores(e) > 0, enReserve = holos(e) > 0, holo = prochainHolo(e), reste = paquets(e) - 1, avant = c.classiques(cartesDe(e)), dessus = $(".pile .pq:last-child");
+      const e = store.etat(), n = joueur(e).ouverts, su = dores(e) > 0, enReserve = joueur(e).holo > 0, holo = holos(e) > 0, reste = paquets(e) - 1, avant = c.classiques(cartesDe(e)), dessus = $(".pile .pq:last-child");
       const tremble = dessus?.animate([{ transform: "rotate(-2.5deg)" }, { transform: "rotate(2.5deg)" }], { duration: 90, direction: "alternate", iterations: Infinity });
       let cartes;
       try { cartes = await store.ouvrirPaquet(enReserve); } finally { tremble?.cancel(); }
@@ -248,7 +247,7 @@ function fiche(id, qui = store.etat().moi) {
 }
 
 // ---------- Bonus ----------
-// Le booster gratuit (toutes les 12 heures) et les badges donnent un booster Holo ; les quêtes de la semaine, des paquets normaux.
+// Le booster gratuit (toutes les 12 heures) est un paquet normal ; les quêtes de la semaine et les badges donnent des boosters Holo.
 // L'heure du prochain booster gratuit, ou null s'il est prêt.
 const DOUZE = 12 * 3600e3;
 function prochainGratuit(e) { const le = joueur(e).cadeau_le, t = le ? Date.parse(le) + DOUZE : 0; return t > Date.now() ? new Date(t) : null; }
@@ -261,11 +260,11 @@ function rebours(fin) {
 let reveil;
 function listeBonus(e) {
   const j = joueur(e), sem = r.lundi(new Date()), v = r.versDate(sem), avant = r.iso(new Date(v.getFullYear(), v.getMonth(), v.getDate() - 7)), miennes = e.taches.filter((x) => x.qui === e.moi);
-  const semaine = (s, titre) => r.quetes(e.taches, uids(e), s).map((q) => ({ id: `s:${s}:${q.id}`, nom: q.nom + titre, fait: q.fait, but: q.but, gain: 2, pris: j.pris.includes(`s:${s}:${q.id}`) }));
+  const semaine = (s, titre) => r.quetes(e.taches, uids(e), s).map((q) => ({ id: `s:${s}:${q.id}`, nom: q.nom + titre, fait: q.fait, but: q.but, gain: 2, holo: true, pris: j.pris.includes(`s:${s}:${q.id}`) }));
   const menage = { "m:touche": () => new Set(miennes.map((x) => r.cle(x.tache))).size, "m:serie": () => r.recordSerie(e.taches), "m:mercis": () => miennes.filter((x) => x.merci).length };
   const fait = (b) => (b.id.startsWith("a:") ? c.trouves(cartesDe(e), b.espece) : (menage[b.id] || (() => miennes.length))());
   return {
-    jour: { id: "jour", pris: !!prochainGratuit(e), gain: 1, fait: 1, but: 1, holo: true },
+    jour: { id: "jour", pris: !!prochainGratuit(e), gain: 1, fait: 1, but: 1 },
     semaine: [...semaine(avant, ", semaine passée").filter((q) => q.fait >= q.but && !q.pris), ...semaine(sem, "")],
     badges: c.BADGES.map((b) => ({ ...b, holo: true, fait: Math.min(b.but, fait(b)), pris: j.pris.includes(b.id) })),
   };
@@ -283,7 +282,7 @@ async function prendre(b, ev) {
     const n = await store.prendreBonus(b.id);
     await store.synchroniser();
     aller("paquets"); gagne();          // le paquet tombe sur la pile
-    toast(`${b.image ? `Badge « ${b.nom} » ! ` : b.animaux ? `Collection « ${b.nom} » ! ` : ""}+${b.holo ? pl(n, "booster") + " Holo" : pl(n, "paquet")}`);
+    toast(`${b.image ? `Badge « ${b.nom} » ! ` : b.animaux ? `Collection « ${b.nom} » ! ` : ""}+${b.holo ? pl(n, "booster") + " Holo" : pl(n, "paquet") + " normal"}`);
   } catch (err) { surErreur(err); redessiner(); }
 }
 const mini = (sorte) => { const p = html(c.paquet(1, "mini", sorte)); p.ariaHidden = "true"; return p; };
@@ -291,22 +290,22 @@ const ligne = (b, nom, gain) => el("div", { className: "li" }, mini(b.holo ? "ho
   el("button", { type: "button", className: "bt", disabled: !pret(b), onclick: (ev) => prendre(b, ev), textContent: b.pris ? "Pris" : gain }));
 // Une quête de la semaine : son avancée, et le bouton seulement quand il y a quelque chose à prendre.
 const quete = (b) => el("div", { className: "li" + (b.pris ? " pris" : "") }, el("div", {}, el("span", { textContent: b.nom }), el("small", { textContent: b.pris ? "Pris ✓" : `${b.fait} sur ${b.but}` }), jauge(b.fait / b.but)),
-  pret(b) ? el("button", { type: "button", className: "bt", onclick: (ev) => prendre(b, ev), textContent: "+" + pl(b.gain, "paquet") }) : null);
+  pret(b) ? el("button", { type: "button", className: "bt", onclick: (ev) => prendre(b, ev), textContent: `+${b.gain} Holo` }) : null);
 const badge = (b) => el("button", { type: "button", className: "badge" + (b.pris ? " gagne" : pret(b) ? " gagne pret" : ""), onclick: (ev) => (pret(b) ? prendre(b, ev) : toast(b.pris ? `Badge « ${b.nom} » gagné.` : `${b.nom} : ${b.fait} sur ${b.but}.`)) },
   el("span", {}, el("i", { style: c.image(b.image) })), b.nom, pret(b) ? el("b", { className: "bt-mini", textContent: "Prendre" }) : b.pris || b.but < 2 ? "" : el("small", { textContent: `${b.fait} sur ${b.but}` }));
 export function ecranBonus(e) {
   const l = listeBonus(e), etat = piocheEtat(e), lui = e.membres.find((m) => m.user_id !== e.moi)?.prenom;
   const pioche = lui ? el("div", { className: "li" }, el("span", { className: "do mini", ariaHidden: "true", textContent: "?" }), el("div", {}, el("span", { textContent: "Pioche merci" }), el("small", { textContent: { prete: "Une carte cachée à choisir parmi cinq", prise: "Reviens demain", attend: `Dis merci à ${lui} pour une tâche` }[etat] })),
     el("button", { type: "button", className: "bt", disabled: etat !== "prete", onclick: lancerPioche, textContent: etat === "prise" ? "Prise" : "Piocher" })) : null;
-  return [el("div", { className: "offres" }, ligne(l.jour, l.jour.pris ? ["Booster gratuit dans ", rebours(prochainGratuit(e))] : "Booster gratuit", "+1 Holo"), pioche),
+  return [el("div", { className: "offres" }, ligne(l.jour, l.jour.pris ? ["Booster gratuit dans ", rebours(prochainGratuit(e))] : "Booster gratuit", "+1 paquet"), pioche),
     el("h2", { className: "rang" }, el("span", { textContent: "Mes badges" }), el("span", { textContent: `${l.badges.filter((b) => b.pris).length} / ${l.badges.length}` })),
     el("p", { className: "sous", textContent: "Chaque badge donne un booster Holo." }), el("div", { className: "badges" }, ...l.badges.map(badge)),
-    el("h2", { textContent: "Cette semaine, à deux" }), el("p", { className: "sous", textContent: "Chaque quête finie donne 2 paquets à chacun." }), el("section", { className: "carte semaine" }, ...l.semaine.map(quete)),
+    el("h2", { textContent: "Cette semaine, à deux" }), el("p", { className: "sous", textContent: "Chaque quête finie donne 2 boosters Holo à chacun." }), el("section", { className: "carte semaine" }, ...l.semaine.map(quete)),
     bouton("Les chances de tirage", chances, { className: "lien" }), bouton("Photos et sons", photographes, { className: "lien" })].filter(Boolean);
 }
 function chances() {
   const pc = (n) => `${String(n).replace(".", ",")} %`, l = (nom, a, b) => el("p", { className: "chance" }, el("b", { textContent: nom }), el("span", { textContent: a }), el("span", { textContent: b }));
-  ouvrirFeuille([el("h3", { textContent: "Chaque carte", tabIndex: -1, autofocus: true }), l("", "Paquet", "Holo"), ...[6, 5, 4, 3, 2, 1].map((x) => l(c.RANGS[x], pc(c.CHANCE[x]), pc(c.CHANCE_HOLO[x]))), l("Brillante", `${c.BRILLANTES} %`, `${c.BRILLANTES_HOLO} %`),
+  ouvrirFeuille([el("h3", { textContent: "Chaque carte", tabIndex: -1, autofocus: true }), el("p", { textContent: "Une tâche, une quête ou un badge donne un booster Holo. Le booster gratuit, toutes les 12 heures, est un paquet normal." }), l("", "Normal", "Holo"), ...[6, 5, 4, 3, 2, 1].map((x) => l(c.RANGS[x], pc(c.CHANCE[x]), pc(c.CHANCE_HOLO[x]))), l("Brillante", `${c.BRILLANTES} %`, `${c.BRILLANTES_HOLO} %`),
     ...Object.values(c.RARES).map((x) => l(x.nom, pc(x.chance), pc(x.chance * 2))),
     el("p", { textContent: "Ces versions prennent la place d'une carte commune, rare ou épique, jamais d'une plus belle." }),
     el("p", { textContent: `La dernière carte est au moins rare, ou épique dans un Holo. Un légendaire est sûr en ${c.SUR_LEGENDAIRE} paquets, un chat ou un chien en ${c.SUR_MYTHIQUE}. La chance monte avant : dès ${c.MONTE_LEGENDAIRE} paquets sans légendaire, dès ${c.MONTE_MYTHIQUE} sans mythique.` }),
@@ -315,7 +314,7 @@ function chances() {
     el("p", { textContent: `Un paquet sur ${1 / (c.DIVIN / 100)} est divin : une famille entière d'un coup, rien que des versions rares ou brillantes.` }),
     el("p", { textContent: `Environ un paquet sur ${Math.round(100 / c.BEBES)} est un paquet bébé : trois bébés, et une ouverture un peu ridicule.` }),
     el("p", { textContent: `Un paquet sur 100 au moins est doré (2 sur 100 pour les Holo) : trois cartes légendaires ou mythiques. Cette chance monte à chaque paquet. Et les jours où vous faites tous les deux une tâche, vous pouvez en gagner un chacun.` }),
-    el("p", { textContent: "De temps en temps, un paquet normal est un booster Holo, et une carte échangée devient brillante." }),
+    el("p", { textContent: "De temps en temps, une carte échangée devient brillante." }),
     el("p", { textContent: "Certains animaux sortent un peu plus la nuit, le matin ou en hiver. Les chances de chaque rareté ne changent pas." }),
     el("p", { textContent: "Les paquets se gagnent avec le ménage, jamais avec de l'argent." }), bouton("Compris", fermerFeuille, { className: "principal" })]);
 }

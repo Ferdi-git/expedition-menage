@@ -228,7 +228,7 @@ const W9 = {
     ecrire(t, d ? (estPetit() ? "Noté !" : `${court(d.tache)} : noté !`) : "J’ai fait…", gras(estPetit() ? 15 : 18));
     t.addSpacer(null);
     if (d) { const b = ligne(t); b.backgroundColor = ENCRE; b.cornerRadius = 13; b.setPadding(5, estPetit() ? 8 : 14, 5, estPetit() ? 8 : 14); ecrire(b, "Annuler", gras(estPetit() ? 12 : 14), BLANC); toucher(b, "Annuler", "annuler", "menage"); }
-    else if (!estPetit()) ecrire(t, "+1 paquet", gras(16));
+    else if (!estPetit()) ecrire(t, "+1 booster", gras(16));
     w.addSpacer(9);
     const petit = estPetit(), noms = boutons(e);
     for (const rang of petit ? [noms.slice(0, 2), noms.slice(2)] : [noms]) {
