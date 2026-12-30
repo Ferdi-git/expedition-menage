@@ -104,7 +104,7 @@ test("la base", { skip: !racine && "PGLITE non défini" }, async (t) => {
     // Pas de paquet divin avant son propre test : il fausserait les comptes.
     await db.exec("insert into menage_divins (couple_id, qui, des) select couple_id, user_id, now() + interval '99 years' from menage_membres");
     // Les chances, les garanties et les croquettes, sur 3000 paquets.
-    await db.query("update menage_joueurs set bonus = 5000, sans = 0, sansm = 0, surprise = 1000000 where user_id = $1", [ana]);
+    await db.query("update menage_joueurs set bonus = ouverts - (select count(*) from menage_taches t where t.qui = user_id), normaux = 5000, sans = 0, sansm = 0 where user_id = $1", [ana]);
     const rangs = [0, 0, 0, 0, 0, 0, 0]; const versions = {}; let bebes = 0, brillantes = 0, sansL = 0, sansM = 0, dons = (await joueur(ana)).croquettes;
     for (let n = 0; n < 60; n++) {
       const l = (await db.transaction(async (tx) => { await tx.exec(`set local app.uid = '${ana}'`); return tx.query("select menage_ouvrir() l from generate_series(1, 50)"); })).rows;
@@ -148,9 +148,9 @@ test("la base", { skip: !racine && "PGLITE non défini" }, async (t) => {
     await db.query("delete from menage_cartes where carte = 'lion-t'"); await db.query("update menage_joueurs set croquettes = 299 where user_id=$1", [ana]); await refuse(comme(ana, "select menage_choisir('lion-t')"), /pas assez/);
     await db.query("update menage_joueurs set croquettes = 450 where user_id=$1", [ana]); await comme(ana, "select menage_choisir('lion-t')"); assert.equal((await db.query("select croquettes c from menage_joueurs where user_id=$1", [ana])).rows[0].c, 150);
     await comme(zoe, "select menage_bonus('jour')"); await refuse(comme(zoe, "select menage_bonus('jour')"), /déjà pris/);
-    const recule = (d) => db.query(`update menage_joueurs set cadeau_le = now() - interval '${d}' where user_id=$1`, [zoe]), hz = async () => (await comme(zoe, "select holo, cadeau_le from menage_joueurs where user_id=$1", [zoe]))[0];
+    const recule = (d) => db.query(`update menage_joueurs set cadeau_le = now() - interval '${d}' where user_id=$1`, [zoe]), hz = async () => (await comme(zoe, "select holo, normaux, cadeau_le from menage_joueurs where user_id=$1", [zoe]))[0];
     await recule("11 hours 59 minutes"); await refuse(comme(zoe, "select menage_bonus('jour')"), /déjà pris/);      // un booster gratuit toutes les 12 heures, même dans la même journée
-    const hz0 = (await hz()).holo; await recule("12 hours"); await comme(zoe, "select menage_bonus('jour')"); assert.equal((await hz()).holo, hz0 + 1); assert.ok(Date.now() - (await hz()).cadeau_le < 60e3);
+    const hz0 = await hz(); await recule("12 hours"); await comme(zoe, "select menage_bonus('jour')"); assert.deepEqual([(await hz()).holo, (await hz()).normaux], [hz0.holo, hz0.normaux + 1]); assert.ok(Date.now() - (await hz()).cadeau_le < 60e3);
     await refuse(comme(zoe, "select menage_choisir('lion-a')"), /pas assez/);
     await refuse(comme(zoe, "select menage_bonus('a:vingt')"), /pas encore/);
     await refuse(comme(zoe, "select menage_bonus('n''importe')"), /pas encore/);
@@ -310,8 +310,8 @@ test("la base", { skip: !racine && "PGLITE non défini" }, async (t) => {
       assert.ok(Math.abs(autre - (tous.length - eus.length) / tous.length) < 0.035);                      // l'album de l'autre ne change rien
     }
     // La chance d'un légendaire, puis d'un mythique, selon le nombre de paquets sans.
-    const part = async (sans, sansm, rang, holo = false) => { let n = 0; await db.query("update menage_joueurs set bonus = 100000, holo = 100000 where user_id=$1", [ana]);
-      await db.transaction(async (tx) => { await tx.exec(`set local app.uid = '${ana}'`); for (let i = 0; i < 400; i++) { await tx.query("update menage_joueurs set sans=$1, sansm=$2, sansd=0, surprise=1000000, recents='{}' where user_id=$3", [sans, sansm, ana]); n += (await tx.query("select menage_ouvrir($1) l", [holo])).rows[0].l.some((c) => /[ab]$/.test(c.carte) && c.rang >= rang); } });
+    const part = async (sans, sansm, rang, holo = false) => { let n = 0; await db.query("update menage_joueurs set bonus = ouverts - (select count(*) from menage_taches t where t.qui = user_id), normaux = 100000, holo = 100000 where user_id=$1", [ana]);
+      await db.transaction(async (tx) => { await tx.exec(`set local app.uid = '${ana}'`); for (let i = 0; i < 400; i++) { await tx.query("update menage_joueurs set sans=$1, sansm=$2, sansd=0, recents='{}' where user_id=$3", [sans, sansm, ana]); n += (await tx.query("select menage_ouvrir($1) l", [holo])).rows[0].l.some((c) => /[ab]$/.test(c.carte) && c.rang >= rang); } });
       return n / 400; };
     const [l0, l8, l11, l14, m39, m50, m59, h11] = [await part(MONTE_LEGENDAIRE - 1, 0, 4), await part(MONTE_LEGENDAIRE, 0, 4), await part(11, 0, 4), await part(14, 0, 4), await part(0, MONTE_MYTHIQUE - 1, 5), await part(0, 50, 5), await part(0, 59, 5), await part(11, 0, 4, true)];
     assert.ok(l0 > 0.08 && l0 < 0.22 && Math.abs(l8 - 0.21) < 0.08 && Math.abs(l11 - 0.42) < 0.09 && l14 === 1, [l0, l8, l11, l14].join()); assert.ok(m39 < 0.08 && Math.abs(m50 - 0.46) < 0.09 && m59 === 1, [m39, m50, m59].join()); assert.ok(h11 > l11, `${h11}`);
@@ -331,7 +331,7 @@ test("la base", { skip: !racine && "PGLITE non défini" }, async (t) => {
     const vraie = "create or replace function menage_chance(p double precision) returns boolean language sql volatile set search_path = '' as $$ select random() < p $$", force = (v) => db.exec(`create or replace function menage_chance(p double precision) returns boolean language sql volatile as $$ select ${v} $$`);
     const mettre = (qui, l) => db.query("insert into menage_cartes (couple_id, carte, qui) select $1, x, $2 from unnest($3::text[]) x", [couple, qui, l]), J = async (u) => (await db.query("select * from menage_joueurs where user_id=$1", [u])).rows[0];
     const regle = async (u, q) => {
-      await db.query("update menage_joueurs set bonus = 100000, sans = 0, sansm = 0, sansd = 0, dores = 0, surs = 0, secs = 0, surprise = 1000000, recents = '{}', ouvert_le = null where user_id=$1", [u]);
+      await db.query("update menage_joueurs set bonus = ouverts - (select count(*) from menage_taches t where t.qui = user_id), normaux = 100000, sans = 0, sansm = 0, sansd = 0, dores = 0, surs = 0, secs = 0, recents = '{}', ouvert_le = null where user_id=$1", [u]);
       if (q) await db.query(`update menage_joueurs set ${q} where user_id=$1`, [u]);
     };
     const ouvrir = async (u, holo = false) => (await comme(u, "select menage_ouvrir($1) l", [holo]))[0].l, noter1 = async (u, jour) => noter(u, "x", u, jour);
@@ -347,9 +347,11 @@ test("la base", { skip: !racine && "PGLITE non défini" }, async (t) => {
     // un doré trouvé compte, un doré gagné ensemble non
     await force("p > 0.0051"); await regle(ana, "sansd = 7"); assert.ok((await ouvrir(ana)).every((c) => c.rang >= 4)); let j = await J(ana); assert.deepEqual([j.dores, j.sansd], [1, 0]);
     await force("false"); await regle(ana, "surs = 2"); assert.ok((await ouvrir(ana)).every((c) => c.rang >= 4)); j = await J(ana); assert.deepEqual([j.dores, j.surs], [0, 1]);
-    // le Holo surprise : jamais de commun, il ne prend rien à la réserve, et le suivant vient 6 à 17 paquets plus loin
-    await regle(ana, "holo = 2, surprise = ouverts"); const o = (await J(ana)).ouverts; const l = await ouvrir(ana); assert.ok(l[2].rang >= 3 && l.every((c) => c.rang >= 2)); j = await J(ana);
-    assert.deepEqual([j.holo, j.ouverts], [2, o + 1]); assert.ok(j.surprise - o >= 6 && j.surprise - o <= 17);
+    // le ménage passe avant le gratuit : jamais de commun, et chaque paquet sort de la bonne réserve
+    await regle(ana, "holo = 2, bonus = bonus + 1, normaux = 1"); const o = (await J(ana)).ouverts; let l = await ouvrir(ana); assert.ok(l[2].rang >= 3 && l.every((c) => c.rang >= 2)); j = await J(ana);
+    assert.deepEqual([j.holo, j.ouverts, j.normaux], [2, o + 1, 1]); await ouvrir(ana); j = await J(ana); assert.deepEqual([j.holo, j.ouverts, j.normaux], [2, o + 2, 0]); await refuse(ouvrir(ana), /plus de paquet/);
+    // une tâche enlevée après coup reste à rattraper, même après un gratuit
+    await regle(ana, "holo = 0, bonus = bonus - 1, normaux = 1"); await ouvrir(ana); await noter1(ana, "2026-12-11"); await refuse(ouvrir(ana), /plus de paquet/);
     // moins de belles cartes que l'autre, ou de retour après trois jours : plus de légendaires
     const part = async (q) => { let n = 0; for (let i = 0; i < 500; i++) { await regle(ana, q); n += (await ouvrir(ana)).some((c) => /[ab]$/.test(c.carte) && c.rang >= 4); if (i % 20 === 0) await db.query("delete from menage_cartes where qui=$1", [ana]); } return n / 500; };
     await db.exec("delete from menage_cartes"); const egal = await part(), retour = await part("ouvert_le = now() - interval '4 days'"), hier = await part("ouvert_le = now() - interval '1 day'");

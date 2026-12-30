@@ -243,7 +243,7 @@ function ouvrirTache(faite) {
     store.creerTache(v);
     const gagne = r.titresDu(mois, store.etat().taches, uids(), store.etat().liste).find((t) => t.porteur === qui && t1.find((x) => x.tache === t.tache)?.porteur !== qui);
     if (gagne) toast(`${pourMoi ? "Te voilà" : prenom(qui) + " devient"} ${r.mot(membre(qui))} ${gagne.suite} !`);
-    toast(pourMoi ? "Merci ! Tu gagnes un paquet." : `Noté. ${prenom(qui)} gagne un paquet.`);
+    toast(pourMoi ? "Merci ! Tu gagnes un booster Holo." : `Noté. ${prenom(qui)} gagne un booster Holo.`);
     if (pourMoi) { aller("paquets"); jeu.paquetGagne(); }
   });
 }

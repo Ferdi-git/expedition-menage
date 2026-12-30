@@ -197,7 +197,7 @@ final class Dessin {
       rond(w - m - l, t / 2 + 3 - haut / 2, l, haut, haut / 2, ENCRE);
       ecrire("Annuler", w - m - l / 2, t / 2 + 3, 15, true, BLANC, 0, l - 14);
     } else {
-      float l = ecrire("+1 paquet", w - m - 2, t / 2 + 3, 17, true, ENCRE, 1, w * .4f);
+      float l = ecrire("+1 booster", w - m - 2, t / 2 + 3, 17, true, ENCRE, 1, w * .4f);
       ecrire("J'ai fait…", m + 2, t / 2 + 3, 18, true, ENCRE, -1, w - l - 3 * m);
     }
     List<String> b = d.boutons(jour);
