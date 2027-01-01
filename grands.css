@@ -39,3 +39,5 @@
 .poupon .pf em { color: #4b2340; font-size: 1.35em; }
 #ou.poupon .do { background: linear-gradient(135deg, #ffe08a, #ffb3d1 40%, #a8f0d0 75%, #a9d4ff); color: #4b2340; }
 .bulle { position: absolute; z-index: 30; white-space: nowrap; font-weight: 800; color: #fff; -webkit-text-stroke: 9px #4b2340; paint-order: stroke fill; pointer-events: none; }
+/* Le booster gratuit a deux cartes : elles se mettent au milieu. */
+.fin .gr:has(> .ct:nth-child(2):last-child) { grid-template-columns: repeat(2, 31%); justify-content: center; }
