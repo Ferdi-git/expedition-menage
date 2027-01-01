@@ -128,7 +128,7 @@ export async function lancerPioche() {
 const VUES = [..."abte123dro"];                          // la version montrée sur une page : la première qu'on a
 let filtre = "tous", tri = "rang", vue = "cartes", album = null, rangeeA = 0;      // rangeeA : où on en était dans la rangée des familles ; album : de qui on regarde l'album (null = le mien)
 const lAutre = (e) => e.membres.find((m) => m.user_id !== e.moi), regarde = (e) => (album && lAutre(e)?.user_id === album ? album : e.moi);
-const collections = (e, qui = e.moi) => { const l = new Set(cartesDe(e, qui).map((x) => x.carte.split("-")[0])), pris = e.joueurs.find((x) => x.user_id === qui)?.pris || []; return c.COLLECTIONS.map((k) => ({ ...k, holo: true, but: k.animaux.length, fait: k.animaux.filter((x) => l.has(x.cle)).length, pris: pris.includes(k.id) })); };
+const collections = (e, qui = e.moi) => { const l = new Set(cartesDe(e, qui).map((x) => x.carte.split("-")[0])), pris = e.joueurs.find((x) => x.user_id === qui)?.pris || []; return c.COLLECTIONS.map((k) => ({ ...k, croq: true, but: k.animaux.length, fait: k.animaux.filter((x) => l.has(x.cle)).length, pris: pris.includes(k.id) })); };
 export const collectionsPretes = (e) => collections(e).filter(pret).length;
 export function ecranAlbum(e) {
   const deux = (nom, liste, actuel, changer, classe = "") => el("div", { className: `periode${liste.length === 2 ? " deux" : ""}${classe}`, role: "group", ariaLabel: nom, style: `--pos:${liste.findIndex(([k]) => k === actuel)}` }, ...liste.map(([k, texte]) => bouton(texte, () => { changer(k); redessiner(); }, { className: k === actuel ? "on" : "", ariaPressed: String(k === actuel) })));
@@ -146,9 +146,9 @@ const DECOR = { ferme: 5, foret: 1, jungle: 5, ocean: 1, papillons: 1, canape: 5
 const planche = (nom, compte, classe, ...contenu) => el("section", { className: "carte planche" }, el("h2", { className: "rang" }, classe && el("i", { className: classe }), el("span", { textContent: nom }), el("span", { textContent: compte })), ...contenu);
 function pagesCollections(e, qui) {
   const moi = qui === e.moi, a = new Map(cartesDe(e, qui).map((x) => [x.carte, x.n])), ordre = (k) => (pret(k) ? 0 : k.pris ? 2 : 1);
-  return collections(e, qui).sort((x, y) => ordre(x) - ordre(y)).map((k) => el("section", { className: "carte page" }, el("i", { className: "flou", style: c.photo(k.animaux[DECOR[k.id] || 0], "a", false) }), el("div", { className: "tete-page" }, el("h2", { textContent: k.nom }), moi && pret(k) ? el("button", { type: "button", className: "bt", onclick: (ev) => prendre(k, ev), textContent: `+${k.gain} Holo` }) : el("b", { textContent: k.pris ? "Complète ✓" : `${k.fait} / ${k.but}` })),
+  return collections(e, qui).sort((x, y) => ordre(x) - ordre(y)).map((k) => el("section", { className: "carte page" }, el("i", { className: "flou", style: c.photo(k.animaux[DECOR[k.id] || 0], "a", false) }), el("div", { className: "tete-page" }, el("h2", { textContent: k.nom }), moi && pret(k) ? el("button", { type: "button", className: "bt", onclick: (ev) => prendre(k, ev), textContent: `+${k.gain} croquettes` }) : el("b", { textContent: k.pris ? "Complète ✓" : `${k.fait} / ${k.but}` })),
     el("div", { className: "six" }, ...k.animaux.map((x) => { const v = VUES.find((v) => a.has(`${x.cle}-${v}`)) || "a", n = a.get(`${x.cle}-${v}`) || 0; return el("button", { type: "button", onclick: () => fiche(`${x.cle}-${v}`, qui), ariaLabel: x.nom + (n ? "" : ", à trouver") }, html(n ? c.carte(x, v, false, n) : c.manquante(x, v))); })),
-    !moi || k.pris || pret(k) ? "" : el("small", { textContent: `Page complète : +${k.gain} boosters Holo` })));
+    !moi || k.pris || pret(k) ? "" : el("small", { textContent: `Page complète : +${k.gain} croquettes` })));
 }
 // Les versions rares : celles qui ont leur photo, à trouver ou trouvées, puis les arcs-en-ciel et les cartes en or déjà trouvés.
 function versionsRares(e, qui) {
@@ -247,7 +247,7 @@ function fiche(id, qui = store.etat().moi) {
 }
 
 // ---------- Bonus ----------
-// Le booster gratuit (toutes les 12 heures) est un paquet normal ; les quêtes de la semaine et les badges donnent des boosters Holo.
+// Le booster gratuit (toutes les 12 heures) est un paquet normal ; les quêtes de la semaine et les badges du ménage donnent des boosters Holo, l'album des croquettes.
 // L'heure du prochain booster gratuit, ou null s'il est prêt.
 const DOUZE = 12 * 3600e3;
 function prochainGratuit(e) { const le = joueur(e).cadeau_le, t = le ? Date.parse(le) + DOUZE : 0; return t > Date.now() ? new Date(t) : null; }
@@ -260,13 +260,13 @@ function rebours(fin) {
 let reveil;
 function listeBonus(e) {
   const j = joueur(e), sem = r.lundi(new Date()), v = r.versDate(sem), avant = r.iso(new Date(v.getFullYear(), v.getMonth(), v.getDate() - 7)), miennes = e.taches.filter((x) => x.qui === e.moi);
-  const semaine = (s, titre) => r.quetes(e.taches, uids(e), s).map((q) => ({ id: `s:${s}:${q.id}`, nom: q.nom + titre, fait: q.fait, but: q.but, gain: 2, holo: true, pris: j.pris.includes(`s:${s}:${q.id}`) }));
+  const semaine = (s, titre) => r.quetes(e.taches, uids(e), s).map((q) => ({ id: `s:${s}:${q.id}`, nom: q.nom + titre, fait: q.fait, but: q.but, gain: 1, holo: true, pris: j.pris.includes(`s:${s}:${q.id}`) }));
   const menage = { "m:touche": () => new Set(miennes.map((x) => r.cle(x.tache))).size, "m:serie": () => r.recordSerie(e.taches), "m:mercis": () => miennes.filter((x) => x.merci).length };
   const fait = (b) => (b.id.startsWith("a:") ? c.trouves(cartesDe(e), b.espece) : (menage[b.id] || (() => miennes.length))());
   return {
     jour: { id: "jour", pris: !!prochainGratuit(e), gain: 1, fait: 1, but: 1 },
     semaine: [...semaine(avant, ", semaine passée").filter((q) => q.fait >= q.but && !q.pris), ...semaine(sem, "")],
-    badges: c.BADGES.map((b) => ({ ...b, holo: true, fait: Math.min(b.but, fait(b)), pris: j.pris.includes(b.id) })),
+    badges: c.BADGES.map((b) => ({ ...b, holo: b.id.startsWith("m:"), croq: b.id.startsWith("a:"), fait: Math.min(b.but, fait(b)), pris: j.pris.includes(b.id) })),
   };
 }
 const pret = (b) => !b.pris && b.fait >= b.but;
@@ -281,8 +281,9 @@ async function prendre(b, ev) {
   try {
     const n = await store.prendreBonus(b.id);
     await store.synchroniser();
+    if (b.croq) { redessiner(); return toast(`${b.image ? "Badge" : "Collection"} « ${b.nom} » ! +${n} croquettes pour choisir une carte.`); }
     aller("paquets"); gagne();          // le paquet tombe sur la pile
-    toast(`${b.image ? `Badge « ${b.nom} » ! ` : b.animaux ? `Collection « ${b.nom} » ! ` : ""}+${b.holo ? pl(n, "booster") + " Holo" : pl(n, "paquet") + " normal"}`);
+    toast(`${b.image ? `Badge « ${b.nom} » ! ` : ""}+${b.holo ? pl(n, "booster") + " Holo" : pl(n, "paquet") + " normal"}`);
   } catch (err) { surErreur(err); redessiner(); }
 }
 const mini = (sorte) => { const p = html(c.paquet(1, "mini", sorte)); p.ariaHidden = "true"; return p; };
@@ -299,17 +300,17 @@ export function ecranBonus(e) {
     el("button", { type: "button", className: "bt", disabled: etat !== "prete", onclick: lancerPioche, textContent: etat === "prise" ? "Prise" : "Piocher" })) : null;
   return [el("div", { className: "offres" }, ligne(l.jour, l.jour.pris ? ["Booster gratuit dans ", rebours(prochainGratuit(e))] : "Booster gratuit", "+1 paquet"), pioche),
     el("h2", { className: "rang" }, el("span", { textContent: "Mes badges" }), el("span", { textContent: `${l.badges.filter((b) => b.pris).length} / ${l.badges.length}` })),
-    el("p", { className: "sous", textContent: "Chaque badge donne un booster Holo." }), el("div", { className: "badges" }, ...l.badges.map(badge)),
-    el("h2", { textContent: "Cette semaine, à deux" }), el("p", { className: "sous", textContent: "Chaque quête finie donne 2 boosters Holo à chacun." }), el("section", { className: "carte semaine" }, ...l.semaine.map(quete)),
+    el("p", { className: "sous", textContent: "Ceux du ménage donnent un booster Holo, ceux de l'album des croquettes." }), el("div", { className: "badges" }, ...l.badges.map(badge)),
+    el("h2", { textContent: "Cette semaine, à deux" }), el("p", { className: "sous", textContent: "Chaque quête finie donne un booster Holo à chacun." }), el("section", { className: "carte semaine" }, ...l.semaine.map(quete)),
     bouton("Les chances de tirage", chances, { className: "lien" }), bouton("Photos et sons", photographes, { className: "lien" })].filter(Boolean);
 }
 function chances() {
   const pc = (n) => `${String(n).replace(".", ",")} %`, l = (nom, a, b) => el("p", { className: "chance" }, el("b", { textContent: nom }), el("span", { textContent: a }), el("span", { textContent: b }));
-  ouvrirFeuille([el("h3", { textContent: "Chaque carte", tabIndex: -1, autofocus: true }), el("p", { textContent: "Une tâche, une quête ou un badge donne un booster Holo. Le booster gratuit, toutes les 12 heures, est un paquet normal." }), l("", "Normal", "Holo"), ...[6, 5, 4, 3, 2, 1].map((x) => l(c.RANGS[x], pc(c.CHANCE[x]), pc(c.CHANCE_HOLO[x]))), l("Brillante", `${c.BRILLANTES} %`, `${c.BRILLANTES_HOLO} %`),
+  ouvrirFeuille([el("h3", { textContent: "Chaque carte", tabIndex: -1, autofocus: true }), el("p", { textContent: "Une tâche, une quête ou un badge du ménage donne un booster Holo, de trois cartes. Le booster gratuit, toutes les 12 heures, est un paquet normal, de deux cartes. Les collections et les badges de l'album donnent des croquettes, pour choisir une carte." }), l("", "Normal", "Holo"), ...[6, 5, 4, 3, 2, 1].map((x) => l(c.RANGS[x], pc(c.CHANCE[x]), pc(c.CHANCE_HOLO[x]))), l("Brillante", `${c.BRILLANTES} %`, `${c.BRILLANTES_HOLO} %`),
     ...Object.values(c.RARES).map((x) => l(x.nom, pc(x.chance), pc(x.chance * 2))),
     el("p", { textContent: "Ces versions prennent la place d'une carte commune, rare ou épique, jamais d'une plus belle." }),
     el("p", { textContent: `La dernière carte est au moins rare, ou épique dans un Holo. Un légendaire est sûr en ${c.SUR_LEGENDAIRE} paquets, un chat ou un chien en ${c.SUR_MYTHIQUE}. La chance monte avant : dès ${c.MONTE_LEGENDAIRE} paquets sans légendaire, dès ${c.MONTE_MYTHIQUE} sans mythique.` }),
-    el("p", { textContent: "Un animal qui te manque sort plus souvent, surtout s'il est rare, si tu n'as rien eu de nouveau, ou s'il finit une page. Jamais deux fois le même animal dans un paquet." }),
+    el("p", { textContent: "Un animal qui te manque sort un peu plus souvent, surtout s'il est rare, si tu n'as rien eu de nouveau, ou s'il finit une page. Jamais deux fois le même animal dans un paquet." }),
     el("p", { textContent: "La chance s'équilibre entre vous deux : celui qui a eu moins de belles cartes, de paquets dorés ou d'animaux en a un peu plus." }),
     el("p", { textContent: `Un paquet sur ${1 / (c.DIVIN / 100)} est divin : une famille entière d'un coup, rien que des versions rares ou brillantes.` }),
     el("p", { textContent: `Environ un paquet sur ${Math.round(100 / c.BEBES)} est un paquet bébé : trois bébés, et une ouverture un peu ridicule.` }),
