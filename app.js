@@ -89,6 +89,7 @@ function marquerOnglets(nombres) {
 }
 let signature = "";
 function afficher(anime) {
+  if (jeu.boosterFerme() && !anime) return;          // redessiné dès que les cartes sont vues
   noterVisite();
   const ecran = $("#ecran"), p = jeu.paquets(e), b = jeu.bonusPrets(e), pages = jeu.collectionsPretes(e), neuves = onglet === "menage" ? 0 : e.taches.filter(estNouveau).length;
   ecran.className = onglet;
