@@ -34,6 +34,7 @@ export async function ouvrir(cartes, { avant = 0, reste = 0, n = 0, holo = false
     dore = !theme && !bebe && L[0].r >= 4,
     sorte = dore && su ? "dore" : holo ? "holo" : "";
   d.className = sorte;
+  d.oncontextmenu = (e) => e.preventDefault(); // un appui long sert à jouer
   d.setAttribute("role", "dialog");
   d.setAttribute("aria-label", "Ouverture du paquet");
   d.innerHTML = `<div class="ha"></div><div class="ry"><i></i><i></i></div><div class="sc"></div><div class="bl"></div><div class="hb"><button data-mu>${muet() ? "Son coupé" : "Son"}</button><button data-pa>Passer</button></div>`;
