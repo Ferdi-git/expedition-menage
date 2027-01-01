@@ -15,6 +15,44 @@ const pose = (parent, classe, style = "") => {
   return e;
 };
 
+// Le doigt sur l'écran : f("bas" | "bouge" | "haut", x, y), dans les mesures de l'app. Un seul doigt compte. Rend de quoi arrêter.
+export function suivre(d, f) {
+  let id = null;
+  const va = (sorte) => (ev) => {
+    if (sorte === "bas") {
+      if (id !== null || ev.target.closest(".hb")) return;
+      id = ev.pointerId;
+    } else if (ev.pointerId !== id) return;
+    if (sorte === "haut") id = null;
+    const b = app.getBoundingClientRect();
+    f(sorte, ev.clientX - b.left, ev.clientY - b.top);
+  };
+  d.onpointerdown = va("bas");
+  d.onpointermove = va("bouge");
+  d.onpointerup = d.onpointercancel = va("haut");
+  return () => {
+    if (id !== null) avaler(d);
+    d.onpointerdown = d.onpointermove = d.onpointerup = d.onpointercancel = null;
+  };
+}
+// Attend un vrai toucher au bon endroit, aussi longtemps qu'il faut. Rien ne se passe tout seul.
+export const toucher = ({ d, q }, bon = () => true) =>
+  q(
+    new Promise((ok) => {
+      const fin = suivre(d, (sorte, x, y) => {
+        if (sorte !== "bas" || !bon(x, y)) return;
+        fin();
+        ok([x, y]);
+      });
+    }),
+  );
+// Le doigt encore posé ne doit pas renvoyer la carte en se levant.
+export function avaler(d) {
+  const non = (ev) => ev.stopPropagation();
+  d.addEventListener("click", non, { capture: true, once: true });
+  d.addEventListener("pointerdown", () => d.removeEventListener("click", non, true), { capture: true, once: true });
+}
+
 export const ARC = ["#ff3d6e", "#ff9a3d", "#ffe14d", "#3ddc84", "#3da5ff", "#b44dff"],
   CIEL = ["#ffffff", "#19e0d0", "#b79bff", "#ff8fe0"];
 export const charge = (u) => {
@@ -69,11 +107,10 @@ async function panorama({ d, e, x, v, fond, w, q, an, flash, secoue, lieu: [cx, 
   await w(240);
 }
 
-// Le bébé : il passe la tête par les bords de l'écran, se cache, puis arrive en sautant. Le toucher l'attrape plus tôt.
-async function bebe({ d, e, inf, w, tap, an, flash, lieu: [cx, cy, l, h] }) {
+// Le bébé : il passe la tête par les bords de l'écran, se cache, et recommence jusqu'à ce qu'on l'attrape. Alors il arrive en sautant.
+async function bebe({ d, e, inf, w, q, an, flash, lieu: [cx, cy, l, h] }) {
   const W = app.clientWidth,
     H = app.clientHeight,
-    attrape = tap(),
     bas = H - (cy - h / 2);
   d.classList.add("bebe");
   FX.bulles(26, DOUX, 4);
@@ -85,21 +122,32 @@ async function bebe({ d, e, inf, w, tap, an, flash, lieu: [cx, cy, l, h] }) {
     [`translate(${W - cx + l * 0.75}px,-16%) rotate(-16deg)`, `translate(${W - cx - l * 0.1}px,-16%) rotate(-16deg)`],
     [`translate(${-cx - l * 0.75}px,12%) rotate(16deg)`, `translate(${-cx + l * 0.1}px,12%) rotate(16deg)`],
   ];
-  let pris = false;
-  attrape.then(() => (pris = true), () => {});
-  for (const [i, [cache, la]] of C.entries()) {
-    if (pris) break;
-    SON.couic(i);
+  let pris = false,
+    eu;
+  const attrape = new Promise((ok) => (eu = ok)),
+    M = 34, // un toucher juste à côté compte aussi
+    fin = suivre(d, (sorte, x, y) => {
+      const b = e.getBoundingClientRect(),
+        a = app.getBoundingClientRect();
+      if (pris || sorte !== "bas" || x < b.left - a.left - M || x > b.right - a.left + M || y < b.top - a.top - M || y > b.bottom - a.top + M) return;
+      pris = true;
+      fin();
+      eu();
+    });
+  for (let i = 0; !pris; i++) {
+    const [cache, la] = C[i % 3],
+      ms = Math.min(2600, 1250 + i * 150); // il se laisse attraper de plus en plus facilement
+    SON.couic(i % 3);
     vib(18);
-    inf.style.transform = i ? "" : "translateY(-34vh)";
-    inf.innerHTML = `<p class="appel">${["Coucou !", "Par ici !", "Attrape-moi !"][i]}</p>`;
-    const va = e.animate([{ transform: cache, easing: "cubic-bezier(.2,1.5,.4,1)" }, { transform: la, offset: 0.36 }, { transform: la + " rotate(5deg)", offset: 0.5 }, { transform: la + " rotate(-4deg)", offset: 0.62 }, { transform: la, offset: 0.72, easing: "ease-in" }, { transform: cache }], { duration: 1050, fill: "forwards" });
-    await Promise.race([w(1080), attrape]);
+    inf.style.transform = i % 3 ? "" : "translateY(-34vh)";
+    inf.innerHTML = `<p class="appel">${["Coucou !", "Par ici !", "Attrape-moi !"][Math.min(i, 2)]}</p>`;
+    const va = e.animate([{ transform: cache, easing: "cubic-bezier(.2,1.5,.4,1)" }, { transform: la, offset: 0.36 }, { transform: la + " rotate(5deg)", offset: 0.5 }, { transform: la + " rotate(-4deg)", offset: 0.62 }, { transform: la, offset: 0.72, easing: "ease-in" }, { transform: cache }], { duration: ms, fill: "forwards" });
+    await q(Promise.race([w(ms + 30), attrape]));
     va.commitStyles?.();
     va.cancel();
   }
   inf.innerHTML = inf.style.transform = "";
-  const de = pris ? e.style.transform || "none" : `translateY(${bas + 40}px)`;
+  const de = e.style.transform || "none";
   e.style.transform = "";
   SON.couic(3);
   vib([20, 60, 20, 60, 40]);
@@ -159,14 +207,7 @@ async function altart({ d, dk, e, x, v, inf, fond, q, flash, secoue, lieu: [cx, 
     R = 74;
   let der = null,
     note = 0,
-    doigt = false,
-    x0 = 0,
-    y0 = 0,
-    frotte = false,
-    touche = performance.now() + 500,
-    fini = 0,
-    seul = 0,
-    av = 0;
+    fini = 0;
   const passe = (px, py) => {
     const [ax, ay] = der || [px, py],
       n = Math.max(1, Math.ceil(Math.hypot(px - ax, py - ay) / 18));
@@ -191,30 +232,13 @@ async function altart({ d, dk, e, x, v, inf, fond, q, flash, secoue, lieu: [cx, 
       FX.feu(cx + (px - L / 2) * z, cy + (py - M / 2) * z, 6, IRIS, 260);
     }
   };
-  const ici = (ev) => {
-    if (!doigt || fini) return;
-    const b = vue.getBoundingClientRect();
-    if (Math.hypot(ev.clientX - x0, ev.clientY - y0) > 10) {
-      touche = performance.now();
-      frotte = true;
-    }
-    passe(((ev.clientX - b.left) / b.width) * L, ((ev.clientY - b.top) / b.height) * M);
-  };
-  d.onpointerdown = (ev) => {
-    if (ev.target.closest(".hb")) return;
-    doigt = true;
-    frotte = false;
-    x0 = ev.clientX;
-    y0 = ev.clientY;
-    der = null;
-    ici(ev);
-  };
-  d.onpointermove = ici;
-  d.onpointerup = d.onpointercancel = () => {
-    doigt = false;
-    der = null;
-    if (!frotte) touche = -1e9; // un simple toucher : la lumière fait le travail tout de suite
-  };
+  const arret = suivre(d, (sorte, x, y) => {
+    if (sorte === "haut") return void (der = null);
+    if (fini) return;
+    const b = vue.getBoundingClientRect(),
+      o = app.getBoundingClientRect();
+    passe(((x + o.left - b.left) / b.width) * L, ((y + o.top - b.top) / b.height) * M);
+  });
   const dessine = () => {
     m.globalCompositeOperation = "copy";
     m.drawImage(trace, 0, 0);
@@ -232,14 +256,6 @@ async function altart({ d, dk, e, x, v, inf, fond, q, flash, secoue, lieu: [cx, 
     new Promise((ok) => {
       const tour = (n) => {
         if (!vue.isConnected) return;
-        const dt = Math.min(40, n - (av || n));
-        av = n;
-        // sans doigt, la lumière se promène toute seule et finit le travail
-        if (!fini && n - touche > 900) {
-          if (!seul) der = null;
-          seul += dt / 2300;
-          passe(L / 2 + Math.sin(seul * 21) * 190, (seul % 1) * 640 - 20);
-        } else if (!fini && seul && doigt) seul = 0;
         if (!fini && vus.size > 108 * 0.72) {
           fini = n;
           inf.innerHTML = "";
@@ -279,13 +295,7 @@ async function altart({ d, dk, e, x, v, inf, fond, q, flash, secoue, lieu: [cx, 
       requestAnimationFrame(tour);
     }),
   );
-  // le doigt encore posé ne doit pas renvoyer la carte en se levant
-  if (doigt) {
-    const avale = (ev) => ev.stopPropagation();
-    d.addEventListener("click", avale, { capture: true, once: true });
-    d.addEventListener("pointerdown", () => d.removeEventListener("click", avale, true), { capture: true, once: true });
-  }
-  d.onpointerdown = d.onpointermove = d.onpointerup = d.onpointercancel = null;
+  arret();
   e.style.visibility = "";
   vue.remove();
   FX.feu(cx, cy, 120, IRIS, 1100);
@@ -440,7 +450,7 @@ async function foule({ e, f, x, fond, w, q, an, flash, bouquet, lieu: [cx, cy, l
 const secoue5 = (n) => n.animate(Array.from({ length: 14 }, (_, i) => ({ transform: i == 13 ? "none" : `translate(${(i % 2 ? 1 : -1) * (14 - i)}px,${((i % 3) - 1) * (12 - i)}px)` })), { duration: 700 });
 
 // Le fantastique : on brise le sceau, la carte vole en éclats dans le ciel, et les éclats reforment la créature.
-async function legende({ d, e, f, x, v, inf, fond, w, q, tap, an, flash, secoue, bouquet, lieu: [cx, cy, l, h] }) {
+async function legende({ d, e, f, x, v, inf, fond, w, q, an, flash, secoue, bouquet, lieu: [cx, cy, l, h] }) {
   const ph = await q(charge(fichier(x, v)));
   f.style.transform = "";
   e.style.visibility = "";
@@ -529,7 +539,7 @@ async function legende({ d, e, f, x, v, inf, fond, w, q, tap, an, flash, secoue,
       g.restore();
     }
   });
-  // 1. trois coups pour briser le sceau (tout seul si on ne touche pas)
+  // 1. trois coups pour briser le sceau
   const fe = document.createElement("canvas");
   fe.className = "fissure";
   fe.width = l * 2;
@@ -542,7 +552,7 @@ async function legende({ d, e, f, x, v, inf, fond, w, q, tap, an, flash, secoue,
   inf.innerHTML = '<p class="appel">Brise le sceau</p>';
   await w(450);
   for (let i = 0; i < 3; i++) {
-    await Promise.race([w(i ? 720 : 1000), tap()]);
+    await toucher({ d, q });
     SON.fissure(i);
     vib([40 + i * 25, 30, 30]);
     secoue(9 + i * 8, 340);
@@ -618,6 +628,7 @@ export async function scene(o) {
     jouer = o.surprise || choix(v, r);
   e.style.visibility = "hidden";
   f.style.transform = "rotateY(180deg)";
+  o.an(e, [{ transform: "none" }, { transform: "none" }], 1); // bien droite, pour que rien ne dépasse de ce qui la cache
   const fond = document.createElement("div");
   fond.className = `fond f${o.surprise ? "s" : jouer === foule ? "m" : jouer === legende ? "l" : jouer === panorama ? "p" : v}`;
   d.querySelector(".ry").after(fond);

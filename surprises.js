@@ -1,16 +1,18 @@
 // Les ouvertures au hasard : quand une belle carte arrive, une de ces scènes est tirée au sort, jamais deux fois la même de suite.
 // Chacune reçoit les outils de l'ouverture (voir scenes.js) et finit avec la carte posée face visible.
+// Règle de Ferdi : si une scène demande un geste, elle attend ce geste, sans limite de temps. Jamais de fin toute seule.
 import { ANIMAUX_LISTE, carte, fichier, garder, photo } from "./cartes.js";
 import { CALME, FX, SON, vib } from "./fx.js";
-import { charge, toileDe } from "./scenes.js";
+import { charge, suivre, toileDe, toucher } from "./scenes.js";
 import { aura } from "./effets.js";
+import { cadeau, coffre, energie, feuilles, lampe, secouer, zip } from "./mains.js";
 const app = document.getElementById("app"),
   RESS = "cubic-bezier(.3,1.7,.5,1)",
   al = (a, b) => a + Math.random() * (b - a),
   borne = (n, a = 0, b = 1) => Math.max(a, Math.min(b, n)),
   DOS = '<div class="do">Animaux<br>du monde</div>';
 // un élément posé sur la carte (nettoyé avec la scène)
-const pose = (parent, classe, style = "", dedans = "") => {
+export const pose = (parent, classe, style = "", dedans = "") => {
   const e = document.createElement("div");
   e.className = "sup " + classe;
   e.style.cssText = style;
@@ -19,7 +21,7 @@ const pose = (parent, classe, style = "", dedans = "") => {
   return e;
 };
 // f(secondes) à chaque image, jusqu'à false ou jusqu'à ce que `tant` ait disparu
-const boucle = (tant, f) =>
+export const boucle = (tant, f) =>
   new Promise((ok) => {
     let t0;
     const tour = (n) => {
@@ -29,10 +31,8 @@ const boucle = (tant, f) =>
     };
     requestAnimationFrame(tour);
   });
-// Trois coups à donner, au doigt ou tout seuls si on ne touche pas.
-const coup = (o, i, attente = 950) => Promise.race([o.w(i ? attente * 0.75 : attente), o.tap()]);
 // La carte arrive : le bouquet entier pour un légendaire, plus court pour les autres.
-async function arrive({ e, r, C, w, an, flash, secoue, bouquet, lieu: [cx, cy] }, de = "scale(.7)") {
+export async function arrive({ e, r, C, w, an, flash, secoue, bouquet, lieu: [cx, cy] }, de = "scale(.7)") {
   e.style.visibility = "";
   an(e, [{ transform: de }, { transform: "scale(1.1)", offset: 0.55 }, { transform: "scale(.97)", offset: 0.8 }, { transform: "none" }], 480);
   if (r > 3) bouquet();
@@ -125,15 +125,15 @@ export function cadre(im, x, v) {
   return p < 0 ? [0, 0, im.width, im.height] : [(p * im.width) / 3, 0, im.width / 3, im.height];
 }
 
-// La mise au point cherche l'animal dans le viseur. Le flou est une photo minuscule agrandie : léger pour le téléphone.
+// La mise au point cherche l'animal dans le viseur, puis on appuie pour prendre la photo. Le flou est une photo minuscule agrandie : léger pour le téléphone.
 async function appareil(o) {
-  const { d, fond, x, v, q, w, an, flash } = o, im = await q(charge(fichier(x, v)));
+  const { d, fond, x, v, inf, q, w, an, flash } = o, im = await q(charge(fichier(x, v)));
   if (!im) return arrive(o);
   const cad = cadre(im, x, v), petit = document.createElement("canvas"), { g, W, H, anime } = toileDe(fond), t0 = performance.now();
   petit.width = 15;
   petit.height = 20;
   petit.getContext("2d").drawImage(im, ...cad, 0, 0, 15, 20);
-  const vis = pose(d, "viseur", "", "<i></i><i></i><i></i><i></i><b></b><span>1/500 s</span>"), rond = vis.querySelector("b");
+  const vis = pose(d, "viseur", "", "<i></i><i></i><i></i><i></i><b></b><em></em>"), rond = vis.querySelector("b");
   let flou = 1;
   anime((n) => {
     const t = (n - t0) / 1000;
@@ -153,7 +153,10 @@ async function appareil(o) {
   SON.tic();
   await w(130);
   SON.tic();
-  await w(230);
+  vis.classList.add("prete");
+  inf.innerHTML = '<p class="appel">Prends la photo</p>';
+  await toucher(o);
+  inf.innerHTML = "";
   SON.declic();
   vib([30, 40, 60]);
   an(vis, [{ opacity: 1 }, { opacity: 0 }], 120);
@@ -226,9 +229,12 @@ async function brule(o) {
   await arrive(o, "scale(1)");
 }
 
-// Trois coups, et la vitre éclate.
+// Trois coups, et la vitre éclate. Les fissures partent de l'endroit du premier coup.
 async function verre(o) {
-  const { d, dk, e, inf, w, an, flash, secoue, lieu: [cx, cy, l, h] } = o, B = 11, R = [0, 0.17, 0.42, 1.35], A = Array.from({ length: B }, (_, i) => ((i + al(-0.3, 0.3)) / B) * 6.283), X = 50, Y = 44,
+  const { d, dk, inf, w, an, flash, secoue, lieu: [cx, cy, l, h] } = o, entiere = pose(dk, "vitre", "", DOS);
+  inf.innerHTML = '<p class="appel">Casse la vitre</p>';
+  const [ix, iy] = (await toucher(o)).map((n, i) => borne(n, [cx, cy][i] - [l, h][i] * 0.25, [cx, cy][i] + [l, h][i] * 0.25));
+  const B = 11, R = [0, 0.17, 0.42, 2], A = Array.from({ length: B }, (_, i) => ((i + al(-0.3, 0.3)) / B) * 6.283), X = 50 + ((ix - cx) / l) * 100, Y = 50 + ((iy - cy) / h) * 100,
     pt = (i, r) => [X + Math.cos(A[i % B]) * R[r] * 100 * (1 + 0.25 * Math.sin((i % B) * 7 + r)), Y + Math.sin(A[i % B]) * R[r] * 75 * (1 + 0.25 * Math.sin((i % B) * 7 + r))],
     v = pose(dk, "vitre"), M = [];
   for (let r = 0; r < 3; r++)
@@ -247,10 +253,9 @@ async function verre(o) {
   g.scale(c.width / 100, c.height / 100);
   g.strokeStyle = "#fff";
   g.lineWidth = 0.55;
-  inf.innerHTML = '<p class="appel">Casse la vitre</p>';
-  const ix = cx, iy = cy - h * 0.06;
+  entiere.remove();
   for (let k = 1; k < 4; k++) {
-    await coup(o, k - 1);
+    if (k > 1) await toucher(o);
     SON.fissure(k - 1);
     vib([40 + k * 20, 30, 30]);
     secoue(6 + k * 6, 260);
@@ -338,9 +343,10 @@ async function tornade(o) {
   await arrive(o, "scale(.2) rotate(200deg)");
 }
 
-// La carte arrive sous trois ballons à éclater.
+// La carte arrive sous trois ballons à éclater, un par un, au doigt. À côté, ils se balancent.
 async function ballons(o) {
-  const { d, dk, e, f, inf, w, q, an, tap, lieu: [cx, cy, l, h] } = o, G = pose(d, "ballons", `left:${cx}px;top:${cy - h * 0.1}px;--l:${l}px`, `<div class="dessous">${DOS}</div>`), K = l * 0.27;
+  const { d, inf, w, q, an, lieu: [cx, cy, l, h] } = o, K = l * 0.27, haut = Math.max(cy - h * 0.1, l * 0.52 + K * 0.6 + 62), G = pose(d, "ballons", `left:${cx}px;top:${haut}px;--l:${l}px`, `<div class="dessous">${DOS}</div>`);      // jamais sous les boutons du haut
+  inf.style.transform = `translateY(${haut - cy + h * 0.1}px)`;
   d.classList.add("ciel-bleu");
   // [couleur, x, y] du centre de chaque ballon, la ficelle rejoint le haut de la petite carte
   const N = [["#e8384f", -0.34, -0.52], ["#ffc93c", 0.02, -0.66], ["#3ddc84", 0.36, -0.5]].map(([c, bx, by]) => {
@@ -348,7 +354,7 @@ async function ballons(o) {
     b.style.cssText = `left:${X - K / 2}px;top:${Y - K * 0.6}px;width:${K}px;height:${K * 1.2}px;--c:${c}`;
     b.innerHTML = `<i style="height:${L}px;transform:rotate(${Math.atan2(X, y1 - Y - K * 0.6) * 57.3}deg)"></i><b></b>`;
     G.append(b);
-    return { b, c, x: cx + X, y: cy - h * 0.1 + Y };
+    return { b, c };
   });
   SON.vent();
   boucle(G, (t) => {
@@ -357,16 +363,26 @@ async function ballons(o) {
   });
   await w(1000);
   inf.innerHTML = '<p class="appel">Éclate les ballons</p>';
-  const reste = [...N];
-  for (let i = 0; i < 3; i++) {
-    const ou = await Promise.race([w(i ? 700 : 1100), tap()]), b = app.getBoundingClientRect(),
-      dist = (k) => (ou?.clientX == null ? 0 : Math.hypot(ou.clientX - b.left - k.x, ou.clientY - b.top - k.y)), k = reste.sort((p, s) => dist(p) - dist(s)).shift();
+  const reste = [...N], ou = ({ b }) => { const r = b.getBoundingClientRect(), a = app.getBoundingClientRect(); return [r.left - a.left + r.width / 2, r.top - a.top + r.height / 2]; };
+  while (reste.length) {
+    let k;
+    await toucher(o, (x, y) => {
+      const loin = (n) => Math.hypot(x - ou(n)[0], y - ou(n)[1]);
+      k = [...reste].sort((m, n) => loin(m) - loin(n))[0];
+      if (loin(k) < K * 0.85) return true;
+      SON.tic();
+      reste.forEach(({ b }, i) => an(b, [{ rotate: "0deg" }, { rotate: `${i % 2 ? 9 : -9}deg` }, { rotate: `${i % 2 ? -5 : 5}deg` }, { rotate: "0deg" }], 420));
+      return false;
+    });
+    const [x, y] = ou(k);
+    reste.splice(reste.indexOf(k), 1);
     k.b.remove();
     SON.pop();
     vib(35);
-    FX.conf(k.x, k.y, 30, [k.c, "#fff"], 460);
+    FX.conf(x, y, 30, [k.c, "#fff"], 460);
   }
-  inf.innerHTML = "";
+  await w(120);
+  inf.innerHTML = inf.style.transform = "";
   G.tombe = true;
   await q(an(G, [{ transform: "none" }, { transform: "translateY(-30px) rotate(20deg)", offset: 0.3 }, { transform: `translateY(${app.clientHeight}px) rotate(120deg)` }], 480, { easing: "ease-in" }));
   G.remove();
@@ -383,7 +399,7 @@ async function oeuf(o) {
   SON.tampon();
   inf.innerHTML = '<p class="appel">Toque sur l’œuf</p>';
   for (let i = 1; i < 4; i++) {
-    await coup(o, i - 1, 1000);
+    await toucher(o);
     const k = [0, 1, 2, 4][i];
     svg.firstChild.setAttribute("d", "M" + Z.slice(4 - k, 5 + k).map((p) => p.join(" ")).join("L"));
     an(b, [{ transform: "none" }, { transform: `rotate(${-5 * i}deg)` }, { transform: `rotate(${5 * i}deg)` }, { transform: `rotate(${-3 * i}deg)` }, { transform: "none" }], 380);
@@ -401,7 +417,7 @@ async function oeuf(o) {
   await arrive(o, "translateY(24%) scale(.2)");
 }
 
-// La carte est prise sous le givre : on frotte pour la libérer. Sans doigt, elle fond toute seule.
+// La carte est prise sous le givre : on frotte pour la libérer.
 async function glace(o) {
   const { d, dk, e, C, inf, q, an, w, lieu: [cx, cy, l, h] } = o, L = 300, M = 400, c = pose(dk, "givre").appendChild(document.createElement("canvas")), g = c.getContext("2d");
   c.width = L;
@@ -427,7 +443,7 @@ async function glace(o) {
   g.globalCompositeOperation = "destination-out";
   g.lineCap = "round";
   const vus = new Set();
-  let der = null, doigt = false, bouge = performance.now() + 700, seul = 0, av = 0, note = 0;
+  let der = null, note = 0;
   const frotte = (x, y) => {
     const [a, b] = der || [x, y];
     for (const [k, t] of [[84, 0.35], [58, 1]]) {
@@ -447,41 +463,20 @@ async function glace(o) {
       FX.ronds(cx + (x / L - 0.5) * l, cy + (y / M - 0.5) * h, 3, ["#fff", "#bfe3ff"], 200);
     }
   };
-  const ici = (ev) => {
-    if (!doigt) return;
-    const b = c.getBoundingClientRect();
-    bouge = performance.now();
-    frotte(((ev.clientX - b.left) / b.width) * L, ((ev.clientY - b.top) / b.height) * M);
-  };
-  d.onpointerdown = (ev) => { if (!ev.target.closest(".hb")) { doigt = true; der = null; ici(ev); } };
-  d.onpointermove = ici;
-  d.onpointerup = d.onpointercancel = () => { doigt = false; der = null; };
-  await q(
-    boucle(c, (t) => {
-      const n = performance.now();
-      if (!doigt && n - bouge > 700) {
-        if (!seul) der = null;
-        seul += Math.min(0.04, t - av) / 2.3;
-        frotte(L / 2 + Math.sin(seul * 21) * 125, (seul % 1) * (M + 20) - 10);
-      } else seul = 0;
-      av = t;
-      return vus.size < 108 * 0.74;
-    }),
-  );
-  if (doigt) avaler(d);
-  d.onpointerdown = d.onpointermove = d.onpointerup = d.onpointercancel = null;
+  await q(new Promise((ok) => {
+    const fin = suivre(d, (sorte, x, y) => {
+      if (sorte === "haut") return void (der = null);
+      frotte(((x - cx) / l + 0.5) * L, ((y - cy) / h + 0.5) * M);
+      if (vus.size < 108 * 0.74) return;
+      fin();
+      ok();
+    });
+  }));
   inf.innerHTML = "";
   an(c, [{ opacity: 1 }, { opacity: 0 }], 260).then(() => c.parentNode?.remove());
   FX.ronds(cx, cy, 40, ["#fff", "#bfe3ff", "#8ccbff"], 520);
   await arrive(o, "scale(1)");
 }
-// Le doigt encore posé ne doit pas renvoyer la carte en se levant.
-export function avaler(d) {
-  const non = (ev) => ev.stopPropagation();
-  d.addEventListener("click", non, { capture: true, once: true });
-  d.addEventListener("pointerdown", () => d.removeEventListener("click", non, true), { capture: true, once: true });
-}
-
 // La carte s'embrase, ou se charge d'éclairs, de plus en plus fort, puis se retourne d'un coup. L'effet reste jusqu'à la carte suivante.
 const charger = (sorte) => async (o) => {
   const { dk, e, f, C, w, an, flash, secoue, lieu: [cx, cy, l, h] } = o, feu = sorte === "flammes", K = feu ? ["#ffb300", "#ff5a1f", "#fff"] : ["#8ccbff", "#3da5ff", "#fff"], b = pose(dk, "charge"), c = aura(b, sorte);
@@ -512,9 +507,9 @@ const charger = (sorte) => async (o) => {
   c.force = 0.35;
 };
 
-export const SURPRISES = { flammes: charger("flammes"), foudre: charger("foudre"), puzzle, store, zoom, appareil, brule, verre, rouleaux, tornade, ballons, oeuf, glace };
+export const SURPRISES = { flammes: charger("flammes"), foudre: charger("foudre"), puzzle, store, zoom, appareil, brule, verre, rouleaux, tornade, ballons, oeuf, glace, feuilles, cadeau, lampe, zip, energie, coffre, secouer };
 // Choix de Ferdi : les plus spectaculaires pour Légendaire, Mythique et Fantastique, les plus simples pour Épique et Rare.
-export const GRANDES = ["flammes", "foudre", "brule", "verre", "tornade", "rouleaux", "glace"], SIMPLES = ["puzzle", "store", "zoom", "appareil", "ballons", "oeuf"];
+export const GRANDES = ["flammes", "foudre", "brule", "verre", "tornade", "rouleaux", "glace", "energie", "coffre", "secouer"], SIMPLES = ["puzzle", "store", "zoom", "appareil", "ballons", "oeuf", "feuilles", "cadeau", "lampe", "zip"];
 const nid = (x) => x.groupe === "o" || x.groupe === "r";
 let recentes = [];
 try { recentes = JSON.parse(localStorage.getItem("em-scenes")) || []; } catch { /* jamais rangé */ }
