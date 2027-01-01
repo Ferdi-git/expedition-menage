@@ -522,6 +522,14 @@ test("la base", { skip: !racine && "PGLITE non défini" }, async (t) => {
     assert.deepEqual([ca, cs], [15 + 2 * g[0], 8 + 2 * g[1]]);
   });
 
+  await t.test("le booster fini d'être vu : chacun pour soi", async () => {
+    const vu = async (u) => (await db.query("select vu_le >= ouvert_le fini from menage_joueurs where user_id = $1", [u])).rows[0].fini;
+    await db.query("update menage_joueurs set holo = 1, ouvert_le = null, vu_le = null where user_id = any ($1)", [[ana, sam]]);
+    await comme(ana, "select menage_ouvrir(true)"); await comme(sam, "select menage_ouvrir(true)"); await comme(ana, "select menage_vu()");
+    assert.equal(await vu(ana), true); assert.equal(await vu(sam), null);
+    await refuse(comme(ana, "update menage_joueurs set vu_le = now() where user_id = $1", [sam]), /permission/); await refuse(comme("", "select menage_vu()"), /permission/);
+  });
+
   await t.test("la liste des tâches : chacun écrit la sienne, le couple lit les deux", async () => {
     const l = (n) => JSON.stringify({ le: 1, taches: [{ base: "🧹 Passer le balai", nom: n }] });
     await comme(ana, "update menage_membres set liste = $1 where user_id = $2", [l("🧹 Passer l'aspirateur"), ana]);

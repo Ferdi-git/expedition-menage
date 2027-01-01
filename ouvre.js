@@ -17,9 +17,9 @@ const LENT = 1.63;
 const RESS = "cubic-bezier(.2,1.6,.35,1)",
   an = (e, k, d, o = {}) => e.animate(k, { duration: CALME ? 1 : d, fill: "forwards", easing: "ease-out", ...o }).finished.catch(() => {});
 // cartes : ce que la base a tiré. avant : cartes dans l'album juste avant. reste : paquets encore à ouvrir. holo : un booster Holo.
-// su : on savait déjà qu'il serait doré.
+// su : on savait déjà qu'il serait doré. vues : appelé quand toutes les cartes ont été montrées.
 // Rend true si on veut en ouvrir un autre.
-export async function ouvrir(cartes, { avant = 0, reste = 0, n = 0, holo = false, su = false } = {}) {
+export async function ouvrir(cartes, { avant = 0, reste = 0, n = 0, holo = false, su = false, vues = () => {} } = {}) {
   SON.pret();
   const L = cartes.map((c) => ({ ...lireCarte(c.carte), id: c.carte, nouv: c.nouv, don: c.don, n: c.n })).map((l) => ({ ...l, r: niveau(l.x, l.v) })),
     // Un paquet divin garde l'ordre de sa famille ; sinon la plus belle carte vient à la fin.
@@ -510,6 +510,7 @@ export async function ouvrir(cartes, { avant = 0, reste = 0, n = 0, holo = false
     if (z != "passe") console.error(z);
   }
   // 4. le bilan
+  vues();
   d.onpointerdown = d.onpointermove = d.onpointerup = null;
   FX.vide();
   ry.style.opacity = 0;
