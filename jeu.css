@@ -785,7 +785,9 @@
   z-index: 9;
   font-weight: 700;
 }
+.hb { pointer-events: none; } /* entre les deux boutons, le doigt touche la carte */
 .hb button {
+  pointer-events: auto;
   min-height: 44px;
   padding: 0 14px;
   border-radius: 14px;

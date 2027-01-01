@@ -4,8 +4,8 @@ const PHOTOS = "expedition-photos-1";      // les photos et les cris changent ra
 // Photos recadrées le 30/12/2026 : un téléphone qui a gardé les anciennes les reprend sur le site, une seule fois (LOT le retient). Pour un autre lot : changer LOT et la liste.
 const LOT = "lot-2026-12-30";
 const CHANGEES = [..."4 5 6 7 8 9 10 11 12 14 15 17 18 19 20 21 22 23 24 25 26 27 28 29 30 32 33 34 35 36 37 38 39 40 41 42 43 44 46 47 50 51 53 55 56 57 58 61 63 64 65 66 67 69 71 75 76 77 79 80 81 83 85 86 87 88 89 90 91 92 93 94 95 96 97 98 99".split(" ").map((n) => `g${n}`), ..."0123456789".split("").map((n) => `v${n}`), "w0", "cheval-p", "renne-p"].map((n) => `animaux/${n}.webp`);
-const CACHE = "expedition-v27";
-const FICHIERS = ["./", "index.html", "themes.js", "kiosque.css", "style.css", "jeu.css", "surprises.css", "grands.css", "app.js", "jeu.js", "cartes.js", "animaux.js", "versions.js", "ouvre.js", "scenes.js", "surprises.js", "grands.js", "effets.js", "fiches.js", "fetes.js", "couleurs.js", "gestes.js", "icones.js", "taches.js", "soir.js", "echanges.js", "decor.js", "jouer.js", "bataille.js", "cachettes.js", "fusion.js", "souvenirs.js", "cris.js", "faits.js", "pioche.js", "fx.js", "outils.js", "regles.js", "store.js", "config.js", "supabase.js",
+const CACHE = "expedition-v28";
+const FICHIERS = ["./", "index.html", "themes.js", "kiosque.css", "style.css", "jeu.css", "surprises.css", "grands.css", "app.js", "jeu.js", "cartes.js", "animaux.js", "versions.js", "ouvre.js", "scenes.js", "surprises.js", "mains.js", "grands.js", "effets.js", "fiches.js", "fetes.js", "couleurs.js", "gestes.js", "icones.js", "taches.js", "soir.js", "echanges.js", "decor.js", "jouer.js", "bataille.js", "cachettes.js", "fusion.js", "souvenirs.js", "cris.js", "faits.js", "pioche.js", "fx.js", "outils.js", "regles.js", "store.js", "config.js", "supabase.js",
   "polices/fredoka5.woff2", "polices/fredoka7.woff2", "polices/unbounded.woff2",
   "manifest.webmanifest", "icon-180.png", "icon-192.png", "icon-512.png"];
 
