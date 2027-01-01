@@ -62,7 +62,7 @@ async function lancer(moi) {
       try { cartes = await store.ouvrirPaquet(enReserve); } finally { tremble?.cancel(); }
       if (store.etat()?.moi !== moi) return;
       taire();
-      encore = await ouvrir(cartes, { avant, reste, n, holo, su });
+      encore = await ouvrir(cartes, { avant, reste, n, holo, su, vues: finirBooster });
     }
   } catch (err) { surErreur(err); } finally { occupe = false; redessiner(); suite.quoi(); }
 }
@@ -74,15 +74,28 @@ export function annoncerChance(e) {
   c.garder(cle, n);
   if (n > vu) toast("Jour de chance ! Un paquet doré pour chacun de vous.");
 }
-// Un bel animal trouvé par l'autre depuis la dernière fois. Les cartes d'un paquet arrivent une par une : on attend la dernière.
+// Dire à la base que j'ai vu toutes les cartes de mon booster. Sans réseau, on le redira au prochain changement.
+let aRedire = false;
+const finirBooster = async () => { aRedire = false; aRedire = !await store.toutVu(); };
+// Le booster que quelqu'un est en train d'ouvrir : l'heure où il l'a commencé, ou 0. Au bout d'une heure, il ne reviendra plus le finir.
+const HEURE = 3600e3, enOuverture = (j) => { const le = Date.parse(j?.ouvert_le) || 0; return le > (Date.parse(j?.vu_le) || 0) && Date.now() < le + HEURE ? le : 0; };
+// Un bel animal trouvé par l'autre depuis la dernière fois : on attend qu'il ait vu toutes les cartes de son booster, pour ne pas le savoir avant lui.
 let bientot = 0;
-export const annoncerTrouvailles = (e) => { clearTimeout(bientot); bientot = setTimeout(trouvailles, 1200, e); };
+export const annoncerTrouvailles = (e) => {
+  // J'avais fermé l'app au milieu d'un booster : ses cartes sont déjà dans mon album, il est fini.
+  const mien = enOuverture(joueur(e));
+  if (!occupe && (aRedire || (mien && mien < performance.timeOrigin))) finirBooster();
+  clearTimeout(bientot); bientot = setTimeout(trouvailles, 1200, e);
+};
 function trouvailles(e) {
-  const cle = "em-cartes-" + e.moi, vu = Number(localStorage.getItem(cle)), dernier = Math.max(0, ...e.cartes.map((x) => Date.parse(x.cree)));
-  if (document.hidden || dernier <= vu) return;
+  const ouvre = Math.max(0, ...e.joueurs.filter((j) => j.user_id !== e.moi).map(enOuverture));
+  if (ouvre) bientot = setTimeout(() => store.etat() && trouvailles(store.etat()), Math.max(1000, ouvre + HEURE - Date.now() + 500));
+  const siennes = e.cartes.filter((k) => k.qui && k.qui !== e.moi && !(ouvre && Date.parse(k.cree) >= ouvre));
+  const cle = "em-cartes-" + e.moi, garde = localStorage.getItem(cle), vu = Number(garde), dernier = Math.max(0, ...siennes.map((x) => Date.parse(x.cree)));
+  if (document.hidden || (garde !== null && dernier <= vu)) return;
   c.garder(cle, dernier);
-  if (!vu) return;
-  const siennes = e.cartes.filter((k) => k.qui && k.qui !== e.moi), neuves = siennes.filter((k) => Date.parse(k.cree) > vu);
+  if (garde === null) return;
+  const neuves = siennes.filter((k) => Date.parse(k.cree) > vu);
   const belles = neuves.map((k) => ({ qui: k.qui, ...c.lireCarte(k.carte) })).map((k) => ({ ...k, rang: k.x ? c.niveau(k.x, k.v) : 0 })).filter((k) => k.rang >= 4).sort((a, b) => b.rang - a.rang);
   if (!belles.length) return;
   // toute une famille, dont au moins trois cartes d'un coup : c'était un paquet divin

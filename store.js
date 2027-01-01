@@ -199,7 +199,10 @@ async function toutEnvoyer() {
   for (let i = 0; i < 40 && file.length; i++) { vider(); await new Promise((ok) => setTimeout(ok, 100)); }
   if (file.length) throw erreur("reseau");
 }
-export const ouvrirPaquet = async (holo) => { await toutEnvoyer(); return appeler("menage_ouvrir", { p_holo: holo }); };
+// Toutes les cartes du booster ont été vues : l'autre peut l'apprendre. Rend false si la base ne l'a pas reçu.
+let vu = null;
+export const toutVu = () => (vu = essayer(sb.rpc("menage_vu")).then((r) => !r.error));
+export const ouvrirPaquet = async (holo) => { await vu; await toutEnvoyer(); return appeler("menage_ouvrir", { p_holo: holo }); };
 export const prendreBonus = async (quoi) => { await toutEnvoyer(); return appeler("menage_bonus", { p_quoi: quoi }); };
 export const piocher = async () => { await toutEnvoyer(); return appeler("menage_pioche"); };
 export const faireVoeu = (cle) => appeler("menage_voeu", { p_cle: cle });
