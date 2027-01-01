@@ -25,7 +25,7 @@ export async function pageFinie(k) {
   await att(220);
   SON.boum(); SON.gain(4); vib([100, 40, 60, 40, 160]); FX.conf(W / 2, app.clientHeight * 0.4, 150, ARC, 1000); FX.pluie(80, ARC);
   if (!CALME) C.forEach((e, i) => e.animate([{ transform: "none" }, { transform: "translateY(-7px)" }], { duration: 620, delay: i * 90, direction: "alternate", iterations: Infinity, easing: "ease-in-out" }));
-  await pied(d, "Page terminée !", `+${k.gain} boosters Holo à prendre dans l'album`, "Voir la page");
+  await pied(d, "Page terminée !", `+${k.gain} croquettes à prendre dans l'album`, "Voir la page");
   demonter(d);
 }
 

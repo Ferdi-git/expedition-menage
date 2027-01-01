@@ -105,12 +105,13 @@ test("la base", { skip: !racine && "PGLITE non défini" }, async (t) => {
     await db.exec("insert into menage_divins (couple_id, qui, des) select couple_id, user_id, now() + interval '99 years' from menage_membres");
     // Les chances, les garanties et les croquettes, sur 3000 paquets.
     await db.query("update menage_joueurs set bonus = ouverts - (select count(*) from menage_taches t where t.qui = user_id), normaux = 5000, sans = 0, sansm = 0 where user_id = $1", [ana]);
-    const rangs = [0, 0, 0, 0, 0, 0, 0]; const versions = {}; let bebes = 0, brillantes = 0, sansL = 0, sansM = 0, dons = (await joueur(ana)).croquettes;
+    const rangs = [0, 0, 0, 0, 0, 0, 0]; const versions = {}; let bebes = 0, total = 0, brillantes = 0, sansL = 0, sansM = 0, dons = (await joueur(ana)).croquettes;
     for (let n = 0; n < 60; n++) {
       const l = (await db.transaction(async (tx) => { await tx.exec(`set local app.uid = '${ana}'`); return tx.query("select menage_ouvrir() l from generate_series(1, 50)"); })).rows;
       for (const { l: cartes } of l) {
         sansL = cartes.some((c) => /[ab]$/.test(c.carte) && c.rang >= 4) ? 0 : sansL + 1; sansM = cartes.some((c) => /[ab]$/.test(c.carte) && c.rang >= 5) ? 0 : sansM + 1;
-        assert.ok(sansL < 15 && sansM < 60 && cartes[2].rang >= 2);
+        assert.ok(sansL < 15 && sansM < 60 && cartes.at(-1).rang >= 2 && (cartes.length === 2 || (cartes.length === 3 && (cartes[0].sorte || cartes.every((c) => c.rang >= 4)))) );
+        total += cartes.length;
         if (cartes[0].sorte) { bebes++; assert.ok(cartes.every((c) => c.carte.endsWith("-e") && c.rang === 4) && new Set(cartes.map((c) => c.carte)).size === 3); for (const c of cartes) dons += c.don; continue; }
         for (const c of cartes) {
           const { x, v } = lireCarte(c.carte), sp = rare(v); assert.equal(niveau(x, v), c.rang); dons += c.don;
@@ -120,18 +121,18 @@ test("la base", { skip: !racine && "PGLITE non défini" }, async (t) => {
       }
     }
     assert.equal((await joueur(ana)).croquettes, dons);
-    assert.ok(Math.abs(brillantes / 9000 - 0.1) < 0.02); assert.ok(Math.abs(bebes / 30 - BEBES) < 0.9, `${bebes} paquets bébé`);
-    assert.ok(Math.abs(rangs[3] / 9000 - CHANCE[3] / 100) < 0.02 && rangs[4] / 9000 > 0.03 && rangs[5] / 9000 > 0.005 && rangs[5] / 9000 < 0.025 && rangs[6] > 4 && rangs[6] < 40, rangs.join());
-    for (const s of Object.values(RARES)) assert.ok(Math.abs(versions[s.nom] / 86.4 - s.chance) < 0.45, `${s.nom} : ${versions[s.nom]}`);
+    assert.ok(Math.abs(brillantes / total - 0.1) < 0.02); assert.ok(Math.abs(bebes / 30 - BEBES) < 0.9, `${bebes} paquets bébé`);
+    assert.ok(Math.abs(rangs[3] / total - CHANCE[3] / 100) < 0.02 && rangs[4] / total > 0.03 && rangs[5] / total > 0.005 && rangs[5] / total < 0.03 && rangs[6] > 4 && rangs[6] < 40, rangs.join());
+    for (const s of Object.values(RARES)) assert.ok(Math.abs(versions[s.nom] / (total * 0.0096) - s.chance) < 0.45, `${s.nom} : ${versions[s.nom]}`);
   });
 
   await t.test("les boosters Holo : meilleures chances, comptés à part", async () => {
     await refuse(comme(ana, "select menage_ouvrir(true)"), /plus de booster/);
-    const avant = (await db.query("update menage_joueurs set holo = 1000, sans = 0, sansm = 0 where user_id = $1 returning ouverts", [ana])).rows[0].ouverts, rangs = [0, 0, 0, 0, 0, 0, 0]; let brillantes = 0;
+    const avant = (await db.query("update menage_joueurs set holo = 1000, sans = 0, sansm = 0 where user_id = $1 returning ouverts", [ana])).rows[0].ouverts, rangs = [0, 0, 0, 0, 0, 0, 0]; let brillantes = 0, paquets = 0;          // sans compter les dorés ni les bébés
     const l = (await db.transaction(async (tx) => { await tx.exec(`set local app.uid = '${ana}'`); return tx.query("select menage_ouvrir(true) l from generate_series(1, 1000)"); })).rows;
-    for (const { l: cartes } of l) { assert.ok(cartes[2].rang >= 3); for (const c of cartes) brillantes += c.carte.endsWith("-b"); for (const c of cartes.slice(0, 2)) if (/[ab]$/.test(c.carte)) rangs[c.rang]++; }
+    for (const { l: cartes } of l) { assert.ok(cartes[2].rang >= 3); for (const c of cartes) brillantes += c.carte.endsWith("-b"); if (cartes.every((c) => c.rang >= 4)) continue; paquets++; for (const c of cartes.slice(0, 2)) if (/[ab]$/.test(c.carte)) rangs[c.rang]++; }
     const prise = Object.values(RARES).reduce((t, s) => t + s.chance * 2, 0) / 100;          // les versions rares prennent la place des rangs 1 à 3
-    CHANCE_HOLO.forEach((p, i) => assert.ok(Math.abs(rangs[i] / 20 - p * (i < 4 ? 1 - prise : 1)) < 4, rangs.join()));
+    CHANCE_HOLO.forEach((p, i) => assert.ok(Math.abs(rangs[i] / paquets * 50 - p * (i < 4 ? 1 - prise : 1)) < 4, rangs.join()));
     assert.ok(Math.abs(brillantes / 3000 - (BRILLANTES_HOLO / 100) * (1 - prise)) < 0.03);
     assert.deepEqual((await db.query("select holo, ouverts from menage_joueurs where user_id=$1", [ana])).rows[0], { holo: 0, ouverts: avant });
   });
@@ -159,8 +160,8 @@ test("la base", { skip: !racine && "PGLITE non défini" }, async (t) => {
     const [{ sem }] = (await db.query("select to_char(date_trunc('week', now() at time zone 'Europe/Paris'), 'YYYY-MM-DD') sem")).rows, q = (id) => `s:${sem}:${id}`;
     await refuse(comme(ana, "select menage_bonus($1)", [q("chacun")]), /pas encore/);
     for (let n = 0; n < 3; n++) { await noter(ana, "x", ana, sem); await noter(sam, "x", sam, sem); }
-    assert.equal((await comme(ana, "select menage_bonus($1) n", [q("chacun")]))[0].n, 2);
-    assert.equal((await comme(sam, "select menage_bonus($1) n", [q("chacun")]))[0].n, 2);
+    assert.equal((await comme(ana, "select menage_bonus($1) n", [q("chacun")]))[0].n, 1);
+    assert.equal((await comme(sam, "select menage_bonus($1) n", [q("chacun")]))[0].n, 1);
     await refuse(comme(ana, "select menage_bonus($1)", [q("dix")]), /pas encore/);
     await refuse(comme(ana, "select menage_bonus('s:2026-01-05:chacun')"), /passée/);
 
@@ -193,7 +194,8 @@ test("la base", { skip: !racine && "PGLITE non défini" }, async (t) => {
     await db.query("delete from menage_cartes where couple_id=$1", [couple]);
     for (const k of ["lion-a", "elephant-e", "girafe-o", "zebre-2", "guepard-a"]) await db.query("insert into menage_cartes (couple_id, carte, qui) values ($1, $2, $3)", [couple, k, ana]);
     await refuse(comme(ana, "select menage_bonus('c:savane')"), /pas encore/); await db.query("insert into menage_cartes (couple_id, carte, qui) values ($1, 'hippopotame-a', $2)", [couple, ana]);
-    const holo = (await j()).holo; assert.equal((await comme(ana, "select menage_bonus('c:savane') n"))[0].n, 2); assert.equal((await j()).holo, holo + 2);
+    const av = await j(); assert.equal((await comme(ana, "select menage_bonus('c:savane') n"))[0].n, COLLECTIONS.find((k) => k.id === "c:savane").gain); const ap = await j();
+    assert.deepEqual([ap.holo, ap.bonus, ap.croquettes], [av.holo, av.bonus, av.croquettes + 30]);          // des croquettes, pas de booster : une récompense n'en entraîne pas une autre
     await refuse(comme(ana, "select menage_bonus('c:savane')"), /déjà pris/); await refuse(comme(ana, "select menage_bonus('c:rien')"), /pas encore/);
     await refuse(comme(sam, "select menage_bonus('c:savane')"), /pas encore/);           // la page d'Ana ne compte pas pour Sam
     // La pioche : après un merci d'aujourd'hui, une fois par jour.
@@ -305,7 +307,7 @@ test("la base", { skip: !racine && "PGLITE non défini" }, async (t) => {
       await db.query("delete from menage_cartes"); await db.query("insert into menage_cartes (couple_id, carte, qui) select $1, x || case when random() < 0.5 then '-a' else '-b' end, $2 from unnest($3::text[]) x", [couple, ana, eus]);
       const part = (await db.query("select count(*)::int n from (select menage_tirer($1, $2, $3) c from generate_series(1, $4)) x where not c = any ($5)", [rang, ana, secs, N, eus])).rows[0].n / N;
       const manque = tous.filter((x) => !eus.includes(x)), presque = new Set(COLLECTIONS.map((k) => k.animaux.map((x) => x.cle).filter((x) => !eus.includes(x))).filter((l) => l.length < 3).flat());
-      const m = manque.reduce((t, x) => t + MANQUE[rang] * (1 + secs) * (presque.has(x) ? 2 : 1), 0), p = m / (m + eus.length); assert.ok(Math.abs(part - p) < 0.035, `rang ${rang}, ${secs} secs : ${part} au lieu de ${p}`);
+      const m = manque.reduce((t, x) => t + MANQUE[rang] * (1 + 0.5 * Math.min(secs, 2)) * (presque.has(x) ? 1.2 : 1), 0), p = m / (m + eus.length); assert.ok(Math.abs(part - p) < 0.035, `rang ${rang}, ${secs} secs : ${part} au lieu de ${p}`);
       const autre = (await db.query("select count(*)::int n from (select menage_tirer($1, $2, 0) c from generate_series(1, $3)) x where not c = any ($4)", [rang, sam, N, eus])).rows[0].n / N;
       assert.ok(Math.abs(autre - (tous.length - eus.length) / tous.length) < 0.035);                      // l'album de l'autre ne change rien
     }
@@ -314,7 +316,7 @@ test("la base", { skip: !racine && "PGLITE non défini" }, async (t) => {
       await db.transaction(async (tx) => { await tx.exec(`set local app.uid = '${ana}'`); for (let i = 0; i < 400; i++) { await tx.query("update menage_joueurs set sans=$1, sansm=$2, sansd=0, recents='{}' where user_id=$3", [sans, sansm, ana]); n += (await tx.query("select menage_ouvrir($1) l", [holo])).rows[0].l.some((c) => /[ab]$/.test(c.carte) && c.rang >= rang); } });
       return n / 400; };
     const [l0, l8, l11, l14, m39, m50, m59, h11] = [await part(MONTE_LEGENDAIRE - 1, 0, 4), await part(MONTE_LEGENDAIRE, 0, 4), await part(11, 0, 4), await part(14, 0, 4), await part(0, MONTE_MYTHIQUE - 1, 5), await part(0, 50, 5), await part(0, 59, 5), await part(11, 0, 4, true)];
-    assert.ok(l0 > 0.08 && l0 < 0.22 && Math.abs(l8 - 0.21) < 0.08 && Math.abs(l11 - 0.42) < 0.09 && l14 === 1, [l0, l8, l11, l14].join()); assert.ok(m39 < 0.08 && Math.abs(m50 - 0.46) < 0.09 && m59 === 1, [m39, m50, m59].join()); assert.ok(h11 > l11, `${h11}`);
+    assert.ok(l0 > 0.05 && l0 < 0.22 && Math.abs(l8 - 0.21) < 0.08 && Math.abs(l11 - 0.42) < 0.09 && l14 === 1, [l0, l8, l11, l14].join()); assert.ok(m39 < 0.08 && Math.abs(m50 - 0.46) < 0.09 && m59 === 1, [m39, m50, m59].join()); assert.ok(h11 > l11, `${h11}`);
     // « secs » compte les paquets sans rien de neuf, et repart à zéro.
     await db.query("delete from menage_cartes"); await db.query("update menage_joueurs set secs = 5, voeu = null where user_id=$1", [ana]);
     const secs = async () => (await db.query("select secs from menage_joueurs where user_id=$1", [ana])).rows[0].secs;
@@ -337,7 +339,7 @@ test("la base", { skip: !racine && "PGLITE non défini" }, async (t) => {
     const ouvrir = async (u, holo = false) => (await comme(u, "select menage_ouvrir($1) l", [holo]))[0].l, noter1 = async (u, jour) => noter(u, "x", u, jour);
     await db.exec("delete from menage_cartes"); await comme(sam, "select menage_ouvrir()").catch(() => {}); await regle(ana); await regle(sam);
     // jamais deux fois le même animal, même quand il ne manque rien
-    for (let i = 0; i < 150; i++) assert.equal(new Set((await ouvrir(ana)).map((c) => c.carte.split("-")[0])).size, 3);
+    for (let i = 0; i < 150; i++) assert.equal(new Set((await ouvrir(ana)).map((c) => c.carte.split("-")[0])).size, 2);
     assert.equal((await J(ana)).recents.length, 9); assert.ok((await J(ana)).ouvert_le);
     // la chance donnée au paquet doré : elle monte, et triple pour qui en a eu moins
     await db.exec("create table vues (p double precision); create or replace function menage_chance(p double precision) returns boolean language sql volatile as $$ insert into public.vues values (p); select false $$");
@@ -359,13 +361,13 @@ test("la base", { skip: !racine && "PGLITE non défini" }, async (t) => {
     assert.ok(retour - egal > 0.12 && Math.abs(hier - egal) < 0.09 && derriere > egal && derriere - egal < 0.2, [egal, retour, hier, derriere].join());
     // à qui a moins d'animaux que l'autre, ceux qui manquent sortent encore plus ; les derniers sortis, moins
     const tirages = async (dedans) => (await db.query("select count(*)::int n from (select menage_tirer(1, $1, 0) c from generate_series(1, 2000)) x where c = any ($2)", [ana, dedans])).rows[0].n / 2000;
-    const communs = ANIMAUX.filter((x) => x[3] === 1).map((x) => x[0]), eus = communs.slice(0, 36), manque = communs.slice(36), seuls = new Set(COLLECTIONS.map((k) => k.animaux.map((x) => x.cle).filter((x) => !eus.includes(x))).filter((l) => l.length < 3).flat()), poids = manque.reduce((t, x) => t + 1.5 * (seuls.has(x) ? 2 : 1), 0);
+    const communs = ANIMAUX.filter((x) => x[3] === 1).map((x) => x[0]), eus = communs.slice(0, 36), manque = communs.slice(36), seuls = new Set(COLLECTIONS.map((k) => k.animaux.map((x) => x.cle).filter((x) => !eus.includes(x))).filter((l) => l.length < 3).flat()), poids = manque.reduce((t, x) => t + 1.2 * (seuls.has(x) ? 1.2 : 1), 0);
     await db.exec("delete from menage_cartes"); await mettre(ana, eus.map((x) => x + "-a")); await regle(ana); const avant = await tirages(manque); assert.ok(Math.abs(avant - poids / (poids + 36)) < 0.035);
     await mettre(sam, communs.map((x) => x + "-a")); const apres = await tirages(manque); assert.ok(Math.abs(apres - (poids * 1.5) / (poids * 1.5 + 36)) < 0.035, `${avant} ${apres}`);
     await regle(ana, "recents = array['" + eus.slice(0, 9).join("','") + "']"); assert.ok((await tirages(eus.slice(0, 9))) < 0.09);
-    // il ne manque qu'un animal à une page : il sort deux fois plus
-    const page = COLLECTIONS.find((k) => k.animaux.filter((x) => x.rang === 1).length), der = page.animaux.find((x) => x.rang === 1).cle, loin = async () => (await db.query("select count(*)::int n from (select menage_tirer(1, $1, 0) c from generate_series(1, 5000)) x where c = $2", [ana, der])).rows[0].n;
-    await db.exec("delete from menage_cartes"); await regle(ana); const sans = await loin(); await mettre(ana, page.animaux.filter((x) => x.cle !== der).map((x) => x.cle + "-a")); const avec = await loin(); assert.ok(avec > sans * 1.35, `${sans} ${avec}`);
+    // il ne manque qu'un animal à une page : il sort 1,2 fois plus
+    const page = COLLECTIONS.find((k) => k.animaux.filter((x) => x.rang === 1).length), der = page.animaux.find((x) => x.rang === 1).cle, loin = async () => (await db.query("select count(*)::int n from (select menage_tirer(1, $1, 0) c from generate_series(1, 40000)) x where c = $2", [ana, der])).rows[0].n;
+    await db.exec("delete from menage_cartes"); await regle(ana); const sans = await loin(); await mettre(ana, page.animaux.filter((x) => x.cle !== der).map((x) => x.cle + "-a")); const avec = await loin(); assert.ok(avec > sans * 1.08, `${sans} ${avec}`);
     // une carte échangée peut devenir brillante, chez celui qui la reçoit, une seule des deux exemplaires
     await force("true"); await db.exec("delete from menage_cartes; delete from menage_echanges"); await mettre(ana, ["lion-a", "pie-b"]); await mettre(sam, ["lion-a", "husky-t", "loup-a"]);
     const [{ i }] = await comme(ana, "select menage_proposer($1, $2) i", [["lion-a", "pie-b"], ["husky-t", "loup-a"]]); assert.equal((await comme(sam, "select menage_repondre($1, true) r", [i]))[0].r, "accepte");

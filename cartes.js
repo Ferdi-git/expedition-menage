@@ -7,10 +7,10 @@ export const LUEURS = ["", "#a9a196", "#2f8fff", "#b44dff", "#ffb300", "#ff3d6e"
 // Ces chiffres sont aussi dans la base (menage_ouvrir, menage_choisir, menage_bonus) : c'est elle qui tire les cartes.
 export const CHANCE = [0, 56, 28, 11, 4, 0.8, 0.2], DON = [0, 1, 3, 6, 15, 40, 100], PRIX = [0, 15, 40, 90, 200, 500, 1500];
 // Le booster Holo : jamais de commun, plus de cartes brillantes, la dernière carte au moins épique.
-export const CHANCE_HOLO = [0, 0, 60, 27, 10, 2.5, 0.5], BRILLANTES_HOLO = 25;
+export const CHANCE_HOLO = [0, 0, 76, 18, 4.5, 1.2, 0.3], BRILLANTES_HOLO = 25;
 export const BRILLANTES = 10, SUR_LEGENDAIRE = 15, SUR_MYTHIQUE = 60, DORE = 1, DORE_HOLO = 2, VOEU = 30;
 // À rareté égale, un animal qui manque compte pour MANQUE[rang] au lieu de 1 (le reste des réglages est dans la base, menage_tirer et menage_ouvrir). La chance monte à partir de tant de paquets sans légendaire, ou sans mythique.
-export const MANQUE = [0, 1.5, 2, 3, 4, 4, 4], MONTE_LEGENDAIRE = 8, MONTE_MYTHIQUE = 40;
+export const MANQUE = [0, 1.2, 1.2, 1.2, 1.5, 1.5, 1.5], MONTE_LEGENDAIRE = 8, MONTE_MYTHIQUE = 40;
 export const GROUPES = [["tous", "Tous"], ["m", "Mammifères"], ["o", "Oiseaux"], ["e", "Mer"], ["r", "Reptiles"], ["i", "Insectes"]];
 
 export const ANIMAUX_LISTE = ANIMAUX.map(([cle, nom, groupe, rang, fait, a, b], i) => ({ cle, nom, espece: groupe, groupe: groupe.length > 1 ? "m" : groupe, rang, fait, photo: { a, b }, i }));
@@ -46,7 +46,7 @@ export const nomCarte = (x, v) => (v === "e" ? rareDe(x, v).nom : rare(v) === RA
 export const classiques = (cartes) => cartes.filter((c) => /-[ab]$/.test(c.carte)).length;
 export const prixDe = (x, v) => rare(v)?.prix || PRIX[x.rang] * (v === "b" ? 2 : 1);
 
-// Les badges : chacun gagne les siens, une seule fois, et reçoit `gain` boosters Holo. « m: » = ménage, « a: » = album.
+// Les badges : chacun gagne les siens, une seule fois, et reçoit `gain` : des boosters Holo pour le ménage (« m: »), des croquettes pour l'album (« a: »).
 export const BADGES = [
   { id: "m:premiere", nom: "Première tâche", but: 1, gain: 1, image: "coccinelle" },
   { id: "m:dix", nom: "10 tâches", but: 10, gain: 1, image: "ecureuil" },
@@ -55,16 +55,16 @@ export const BADGES = [
   { id: "m:touche", nom: "7 tâches différentes", but: 7, gain: 1, image: "pieuvre" },
   { id: "m:serie", nom: "7 jours d'affilée, à deux", but: 7, gain: 1, image: "loup" },
   { id: "m:mercis", nom: "10 mercis reçus", but: 10, gain: 1, image: "koala" },
-  { id: "a:vingt", nom: "20 animaux", but: 20, gain: 1, image: "girafe" },
-  { id: "a:soixante", nom: "60 animaux", but: 60, gain: 1, image: "zebre" },
-  { id: "a:cent", nom: "100 animaux", but: 100, gain: 2, image: "tigre" },
-  { id: "a:oiseaux", nom: "15 oiseaux", but: 15, gain: 1, espece: "o", image: "ara" },
-  { id: "a:mer", nom: "10 animaux de la mer", but: 10, gain: 1, espece: "e", image: "clown" },
-  { id: "a:chat", nom: "Un chat", but: 1, gain: 1, espece: "chat", image: "siamois" },
-  { id: "a:chien", nom: "Un chien", but: 1, gain: 1, espece: "chien", image: "golden" },
-  { id: "a:tous", nom: "Tous les animaux", but: ANIMAUX_LISTE.filter((x) => x.rang < 6).length, gain: 5, image: "lion" },
+  { id: "a:vingt", nom: "20 animaux", but: 20, gain: 30, image: "girafe" },
+  { id: "a:soixante", nom: "60 animaux", but: 60, gain: 30, image: "zebre" },
+  { id: "a:cent", nom: "100 animaux", but: 100, gain: 60, image: "tigre" },
+  { id: "a:oiseaux", nom: "15 oiseaux", but: 15, gain: 30, espece: "o", image: "ara" },
+  { id: "a:mer", nom: "10 animaux de la mer", but: 10, gain: 30, espece: "e", image: "clown" },
+  { id: "a:chat", nom: "Un chat", but: 1, gain: 30, espece: "chat", image: "siamois" },
+  { id: "a:chien", nom: "Un chien", but: 1, gain: 30, espece: "chien", image: "golden" },
+  { id: "a:tous", nom: "Tous les animaux", but: ANIMAUX_LISTE.filter((x) => x.rang < 6).length, gain: 300, image: "lion" },
 ];
-// Les collections : tous les animaux d'une page (normal ou brillant) = des boosters Holo. Même liste dans la table menage_collections.
+// Les collections : tous les animaux d'une page (normal ou brillant) = des croquettes. Même liste dans la table menage_collections.
 export const COLLECTIONS = [
   ["savane", "Savane", "lion elephant girafe zebre guepard hippopotame"],
   ["ferme", "Ferme", "vache cochon mouton chevre poule cheval"],
@@ -85,7 +85,7 @@ export const COLLECTIONS = [
   ["montagne", "Montagne", "bouquetin mouflon glouton belette vautour marmotte"],
   ["chats", "Tous les chats", "europeen roux noir siamois mainecoon ragdoll"],
   ["chiens", "Tous les chiens", "golden labrador husky corgi shiba berger"],
-].map(([id, nom, cles]) => ({ id: "c:" + id, nom, animaux: cles.split(" ").map((k) => PAR_CLE.get(k)), gain: id === "chats" || id === "chiens" ? 5 : 2 }));
+].map(([id, nom, cles]) => ({ id: "c:" + id, nom, animaux: cles.split(" ").map((k) => PAR_CLE.get(k)), gain: id === "chats" || id === "chiens" ? 100 : 30 }));
 // Les doubles donnent des étoiles à la carte.
 const ETOILES = [2, 4, 8];
 export const etoiles = (n) => ETOILES.filter((x) => n >= x).length;
@@ -113,7 +113,7 @@ export const carte = (x, v, grande, n = 1) => `<span class="ct ${rare(v) ? `v${r
 export const manquante = (x, v) => `<span class="ct mq"><span><b>${x.i + 1}${v === "b" ? " ✦" : ""}</b><br>${nomCarte(x, v)}</span></span>`;
 
 const TRIOS = [["panda", "roux", "macareux"], ["tigre", "golden", "ara"], ["ara", "lion", "pandaroux"], ["girafe", "loup", "rainette"], ["loup", "corgi", "clown"], ["lion", "rainette", "lapin"]];
-export const face = (n, sorte) => `<span class="pf"><span class="ph">${TRIOS[n % 6].map((k) => `<b><i style="${photo(PAR_CLE.get(k), "a", true)}"></i></b>`).join("")}</span><em><span>Animaux<br>du monde</span><small>${{ holo: "Booster Holo", dore: "Paquet doré" }[sorte] || "3 cartes"}</small></em><span class="vol"></span><span class="lu"></span></span>`;
+export const face = (n, sorte) => `<span class="pf"><span class="ph">${TRIOS[n % 6].map((k) => `<b><i style="${photo(PAR_CLE.get(k), "a", true)}"></i></b>`).join("")}</span><em><span>Animaux<br>du monde</span><small>${{ holo: "Booster Holo", dore: "Paquet doré" }[sorte] || "2 cartes"}</small></em><span class="vol"></span><span class="lu"></span></span>`;
 // Celui du paquet divin ne dit pas ce qu'il y a dedans : une étoile, et c'est tout.
 export const FACE_DIVINE = `<span class="pf"><svg class="etoile" viewBox="-50 -50 100 100"><path d="M0-48 9-14 34-34 14-9 48 0 14 9 34 34 9 14 0 48-9 14-34 34-14 9-48 0-14-9-34-34-9-14Z"/></svg><em><span>Paquet divin</span></em><span class="vol"></span><span class="lu"></span></span>`;
 // Celui du paquet bébé, qui se dandine : un caneton tout seul.
