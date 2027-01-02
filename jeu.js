@@ -36,6 +36,9 @@ const surErreur = (err) => toast(ERREURS[err.code] || "Ça n'a pas marché. Rée
 
 // ---------- Paquets ----------
 let occupe = false;
+// De la demande du booster jusqu'à sa dernière carte vue. L'app ne change rien à l'écran : un vœu qui disparaît ou un compteur de légendaire qui repart dirait ce qu'il y a dedans.
+let ferme = false;
+export const boosterFerme = () => ferme;
 // Le prochain paquet : doré un jour de chance ; sinon les Holo d'abord, puis les normaux.
 const dores = (e) => joueur(e).surs || 0;
 export const signaturePaquets = (e) => `${paquets(e)}/${holos(e)}/${joueur(e).ouverts}/${joueur(e).voeu}/${joueur(e).sans}/${dores(e)}`;     // l'écran n'est refait que si ceci change
@@ -59,12 +62,15 @@ async function lancer(moi) {
       const e = store.etat(), n = joueur(e).ouverts, su = dores(e) > 0, enReserve = joueur(e).holo > 0, holo = holos(e) > 0, reste = paquets(e) - 1, avant = c.classiques(cartesDe(e)), dessus = $(".pile .pq:last-child");
       const tremble = dessus?.animate([{ transform: "rotate(-2.5deg)" }, { transform: "rotate(2.5deg)" }], { duration: 90, direction: "alternate", iterations: Infinity });
       let cartes;
+      ferme = true;
       try { cartes = await store.ouvrirPaquet(enReserve); } finally { tremble?.cancel(); }
       if (store.etat()?.moi !== moi) return;
       taire();
       encore = await ouvrir(cartes, { avant, reste, n, holo, su, vues: finirBooster });
+      ferme = false;
+      redessiner();
     }
-  } catch (err) { surErreur(err); } finally { occupe = false; redessiner(); suite.quoi(); }
+  } catch (err) { surErreur(err); } finally { occupe = ferme = false; redessiner(); suite.quoi(); }
 }
 
 // Les deux ont fait une tâche aujourd'hui, et la base a tiré un jour de chance. Rangé sur le téléphone, pour ne le dire qu'une fois.
